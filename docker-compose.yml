@@ -1,0 +1,45 @@
+services:
+  terasusaha:
+    build:
+      context: .
+      args:
+        # Di-inline ke bundle klien saat build. Samakan dengan domain publik yang
+        # dipakai di browser & terdaftar di Google Cloud Console. Override lewat
+        # variabel shell NEXT_PUBLIC_APP_URL atau `docker compose build --build-arg`.
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://terasusaha.sensrvr.my.id}
+    image: terasusaha:latest
+    container_name: terasusaha
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    # Membaca rahasia runtime (SESSION_SECRET, GEMINI_API_KEY, GOOGLE_*, dll.)
+    # dari .env.local bila ada. `.env.local` tidak pernah ikut masuk ke image.
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      NODE_ENV: production
+      DATABASE_PATH: /app/data/terasusaha.db
+      DATA_DIR: /app/data
+      # SEED_DEMO tidak di-override di sini: atur SEED_DEMO=false di .env.local
+      # (dibaca via env_file) untuk menonaktifkan data demo di produksi.
+    volumes:
+      # Bind mount folder ./data di host ke /app/data di container:
+      #   ./data/terasusaha.db  -> database SQLite
+      #   ./data/uploads/       -> file unggahan (foto produk, bukti transfer)
+      # Entrypoint container menjalankan `chown -R nextjs:nodejs /app/data`
+      # (UID/GID 1001) sebelum aplikasi start, jadi izin folder disesuaikan
+      # otomatis — termasuk bila ./data dibuat oleh root/UID lain di host.
+      - ./data:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3

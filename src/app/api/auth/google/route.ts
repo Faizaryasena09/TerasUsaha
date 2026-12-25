@@ -1,12 +1,13 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { googleOrigin, googleRedirectUri, isGoogleConfigured } from "@/lib/auth/google";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
-  const origin = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "") || request.nextUrl.origin;
-  if (!clientId || !process.env.GOOGLE_CLIENT_SECRET?.trim()) {
+  const origin = googleOrigin(request);
+  if (!clientId || !isGoogleConfigured()) {
     return NextResponse.redirect(new URL("/login?error=google_not_configured", origin));
   }
   const state = randomBytes(24).toString("hex");
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
 
   const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authUrl.searchParams.set("client_id", clientId);
-  authUrl.searchParams.set("redirect_uri", `${origin}/api/auth/google/callback`);
+  authUrl.searchParams.set("redirect_uri", googleRedirectUri(request));
   authUrl.searchParams.set("response_type", "code");
   authUrl.searchParams.set("scope", "openid email profile");
   authUrl.searchParams.set("state", state);

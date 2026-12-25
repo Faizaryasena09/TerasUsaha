@@ -12,6 +12,7 @@ TerasUsaha adalah platform marketplace + manajemen usaha UMKM + dompet digital &
 - [Fitur Utama](#fitur-utama)
 - [Teknologi](#teknologi)
 - [Mulai Cepat](#mulai-cepat)
+- [Menjalankan dengan Docker](#menjalankan-dengan-docker)
 - [Konfigurasi Environment](#konfigurasi-environment)
 - [Status Integrasi Eksternal](#status-integrasi-eksternal)
 - [Akun Demo](#akun-demo)
@@ -35,11 +36,11 @@ TerasUsaha adalah platform marketplace + manajemen usaha UMKM + dompet digital &
 - **Direktori toko** (`/stores`) & **halaman toko** (`/stores/[id]`): peta OpenStreetMap, jam operasional, status buka/tutup, produk, tombol WhatsApp & rute.
 - **Keranjang** multi-toko (tamu & pengguna login, persists di `localStorage` + sinkron ke server untuk pengguna login), batas 99 item/produk.
 - **Checkout** (`/checkout`): satu pesanan per toko, tukar poin (300 poin = Rp1.000 diskon), bayar **Saldo TerasUsaha** (atomik) atau **Transfer/QRIS manual** + unggah bukti (opsional saat checkout, dapat menyusul), catatan, alamat.
-- **Pesanan saya** (`/customer/orders`, `/customer/orders/[id]`): status, rincian, unggah/ganti bukti transfer, batalkan pesanan belum terverifikasi, konfirmasi selesai, ajukan komplain.
+- **Pesanan saya** (`/customer/orders`, `/customer/orders/[id]`): status, rincian, unggah/ganti bukti transfer, batalkan pesanan belum terverifikasi/berbukti.
 - **Dompet** (`/customer/wallet`): saldo, top up (Rp10.000–Rp10.000.000), info pembayaran admin (QRIS/DANA/GoPay/bank), unggah bukti, riwayat transaksi.
 - **Poin & Reward** (`/customer/rewards`): riwayat poin, aturan perolehan & penukaran, paket Plus/Go (khusus mitra).
-- **Profil** (`/customer/profile`): data diri, alamat, ganti password, permintaan hapus akun (soft delete oleh admin).
-- **AI Koki** (di beranda/jelajah): rekomendasi menu & ide resep berbasis Gemini dengan kuota harian per paket.
+- **Profil** (`/customer/profile`): data diri, alamat, ubah password, informasi akun. Penghapusan akun (soft delete + anonimisasi) dilakukan admin dari `/admin/users`.
+- **AI Koki** (tombol di header situs): rekomendasi menu & ide resep berbasis Gemini dengan kuota harian per paket; kuota ditampilkan di dasbor mitra & pengaturan.
 - **Auth**: email + password, "Lupa password" (permintaan ditangani admin), Google OAuth (bila dikonfigurasi), onboarding nomor WhatsApp & alamat.
 - **Lupa password** (`/forgot-password`): mengirim permintaan reset ke admin (belum ada layanan email; lihat [Status Integrasi](#status-integrasi-eksternal)).
 
@@ -51,7 +52,7 @@ TerasUsaha adalah platform marketplace + manajemen usaha UMKM + dompet digital &
 - **Promosi** (`/mitra/promotions`): promosikan produk ke banner utama sesuai slot paket, tukar poin untuk slot bonus (250 poin banner, 200 poin produk unggulan Plus/Go).
 - **Analitik** (`/mitra/analytics`): omzet, jumlah pesanan, produk terlaris, biaya admin (informasional), ekspor CSV.
 - **Langganan** (`/mitra/membership`): beli/perpanjang Plus & Go, upgrade Plus → Go, riwayat langganan.
-- **Pengaturan** (`/mitra/settings`): profil, ganti password, info rekening.
+- **Pengaturan** (`/mitra/settings`): data pemilik, ubah password, informasi akun (paket, saldo, poin), pemakaian kuota AI Koki hari ini. Info pembayaran toko diatur di `/mitra/store`.
 
 ### Admin
 - **Ringkasan** (`/admin`): KPI dari data nyata (tanpa statistik palsu), pesanan terbaru, distribusi status, antrean verifikasi.
@@ -134,6 +135,58 @@ npm run test:e2e
 
 ---
 
+## Menjalankan dengan Docker
+
+Tersedia `Dockerfile` (multi-stage, Node 22 slim), `docker-entrypoint.sh`, dan `docker-compose.yml`. Aplikasi berjalan sebagai pengguna non-root `nextjs` (UID/GID **1001**); entrypoint hanya memakai root sebentar untuk menyesuaikan izin folder data lalu turun ke `nextjs` lewat `gosu`.
+
+```bash
+# build + jalankan di http://localhost:3000
+docker compose up -d --build
+
+# lihat log / status healthcheck
+docker compose logs -f terasusaha
+docker compose ps
+```
+
+Atau tanpa Compose (tetap dengan bind mount folder `./data`):
+
+```bash
+mkdir -p ./data
+docker build -t terasusaha:latest \
+  --build-arg NEXT_PUBLIC_APP_URL=https://terasusaha.sensrvr.my.id .
+docker run -d --name terasusaha -p 3000:3000 \
+  --env-file .env.local -e DATABASE_PATH=/app/data/terasusaha.db \
+  -v "$(pwd)/data:/app/data" terasusaha:latest
+```
+
+### Folder data (bind mount) & izin
+
+- **`./data` di host di-bind-mount ke `/app/data`** (bukan volume anonim), sehingga database dan upload bisa langsung dilihat, di-backup, dan tidak hilang saat container di-`rm` atau image di-rebuild:
+  - `./data/terasusaha.db` (+ `-wal`, `-shm`) → database SQLite (`DATABASE_PATH=/app/data/terasusaha.db`)
+  - `./data/uploads/` → file unggahan (foto produk, bukti transfer), relatif terhadap working directory `/app`
+- **Izin disesuaikan otomatis saat start.** Entrypoint (`docker-entrypoint.sh`) berjalan sebagai root, menjalankan `mkdir -p /app/data/uploads` lalu `chown -R nextjs:nodejs /app/data` (UID/GID 1001), kemudian menjalankan aplikasi sebagai `nextjs` via `gosu`. Jadi `./data` boleh dibuat oleh user mana pun di host (termasuk `root` atau UID 1000) dan tetap bisa ditulis aplikasi.
+- Jika Anda ingin menyesuaikan izin manual di host (mis. host non-root tanpa rootless Docker), jalankan `sudo chown -R 1001:1001 ./data` (atau `chmod -R g+rwX` dengan GID yang sesuai); ini opsional karena entrypoint sudah melakukannya.
+- Container bisa dijalankan dengan `--user 1001:1001` untuk melewati langkah root — entrypoint mendeteksi bukan root lalu langsung menjalankan aplikasi; pastikan `./data` sudah dimiliki UID 1001.
+- Override lokasi data di dalam container dengan `DATA_DIR` (default `/app/data`) bila memakai mount lain.
+
+Hal penting lainnya:
+
+- **Rahasia tidak ikut ter-bake.** `.env.local` dan `client_secret_*.json` dikecualikan lewat `.dockerignore`; Compose menyuntikkan `.env.local` saat runtime lewat `env_file` (opsional — bila tidak ada, isi variabel lingkungan lewat `environment`).
+- **`NEXT_PUBLIC_APP_URL` adalah build arg.** Nilai `NEXT_PUBLIC_*` di-inline ke bundle klien saat `next build`. Compose memakai default `https://terasusaha.sensrvr.my.id` (domain yang terdaftar di Google Cloud Console); override lewat `NEXT_PUBLIC_APP_URL=... docker compose build` atau `--build-arg`.
+- **Build tidak menyentuh database asli.** Tahap build memakai `DATABASE_PATH=/tmp/...` dan `SEED_DEMO=false`; database runtime baru dibuat di `./data` saat container pertama kali start.
+- **Produksi:** isi `SEED_DEMO=false` dan `SESSION_SECRET` acak di `.env.local` (atau environment container). Aktifkan `reverse proxy` HTTPS di depan port 3000.
+- Skrip tersedia di dalam container, misalnya:
+  ```bash
+  docker compose exec -u nextjs terasusaha node scripts/import-legacy.mjs /app/data-export
+  docker compose exec -u nextjs terasusaha node scripts/reset-db.mjs
+  ```
+  Salin folder export ke container terlebih dahulu (mis. `docker cp ./data-export terasusaha:/app/data-export`), dan lakukan impor saat database masih kosong. Jalankan sebagai `nextjs` agar file yang dibuat di `./data` tetap milik UID 1001.
+- Healthcheck container memanggil `GET /api/health`.
+
+> Catatan: SQLite + bind mount tunggal cocok untuk satu container. Jangan menjalankan beberapa replika container terhadap `./data` yang sama.
+
+---
+
 ## Konfigurasi Environment
 
 Semua variabel ada di `.env.example`. Salin ke `.env.local` (sudah di-`.gitignore`). **Jangan pernah commit `.env.local`.**
@@ -144,23 +197,26 @@ Semua variabel ada di `.env.example`. Salin ke `.env.local` (sudah di-`.gitignor
 | `SESSION_SECRET` | produksi | Rahasia penandatanganan/derivasi cookie sesi. Ganti dengan string acak ≥ 32 karakter di produksi |
 | `DATABASE_PATH` | tidak | Lokasi file SQLite. Kosong = `./data/terasusaha.db` |
 | `SEED_DEMO` | tidak | `"false"` untuk menonaktifkan data demo saat DB kosong |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | opsional | Google Sign-In. Redirect URI: `${NEXT_PUBLIC_APP_URL}/api/auth/google/callback` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | opsional | Google Sign-In (diisi dari file JSON client secret Google Cloud Console; file `client_secret_*.json` tidak boleh di-commit) |
+| `GOOGLE_REDIRECT_URI` | opsional | Override `redirect_uri` yang dikirim ke Google. Harus **sama persis** dengan "Authorized redirect URI" di Cloud Console. Default: `${NEXT_PUBLIC_APP_URL}/api/auth/google/callback`. Bila URI terdaftar berupa origin tanpa path (mis. `https://domain-anda`), isi nilai itu — halaman utama meneruskan `?code=...&state=...` ke `/api/auth/google/callback` secara internal |
 | `GEMINI_API_KEY` | opsional | Kunci Gemini **hanya server-side** (tidak pernah dikirim ke browser) |
 | `GEMINI_MODEL` | opsional | Default `gemini-2.5-flash` |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | opsional | Bila URL **dan** service role key terisi, upload disimpan ke Supabase Storage; jika tidak, ke `data/uploads` dan disajikan lewat `/api/files/...` |
-| `CRON_SECRET` | opsional | Rahasia untuk `POST /api/cron/maintenance` (header `x-cron-secret`). Bila kosong, endpoint hanya untuk admin login/dev |
+| `CRON_SECRET` | opsional | Rahasia untuk `GET`/`POST /api/cron/maintenance` (header `x-cron-secret: <secret>` atau `Authorization: Bearer <secret>`). Bila kosong, endpoint mengembalikan `503 CRON_NOT_CONFIGURED`; tanpa secret yang cocok `401`. Tidak ada bypass sesi admin |
 | `FIREBASE_*` (komentar) | tidak | Tidak dipakai aplikasi utama; hanya referensi untuk integrasi berikutnya |
 
 ### Catatan tentang `.env.local` di repo ini
 
 `.env.local` dibuat mengikuti nilai yang ditemukan di `index.html` lama, dengan penyesuaian keamanan:
 
-- `NEXT_PUBLIC_APP_URL=http://localhost:3000`
+- `NEXT_PUBLIC_APP_URL=https://terasusaha.sensrvr.my.id` (disamakan dengan domain yang dipakai di browser & terdaftar di Google Cloud Console).
 - `SESSION_SECRET` dan `CRON_SECRET` dibuat acak (acak ulang untuk produksi).
 - `DATABASE_PATH=` (kosong → `data/terasusaha.db`) dan `SEED_DEMO=true`.
 - `GEMINI_API_KEY` dan `GEMINI_MODEL=gemini-3-flash-preview` disalin dari `index.html` lama. **Kunci tersebut sebelumnya tertanam di HTML publik sehingga harus dianggap bocor — segera rotasi/ganti dengan kunci baru dari Google AI Studio.** Bila kunci tidak valid, endpoint AI mengembalikan error dan kuota harian tidak ikut terpotong.
 - `SUPABASE_URL` dan `SUPABASE_STORAGE_BUCKET=larisinyuk-storage` diisi dari `index.html`; **`SUPABASE_SERVICE_ROLE_KEY` kosong** karena kunci itu tidak ada di file lama (hanya publishable/anon key). Tanpa service role key, upload tetap memakai disk lokal.
-- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` kosong (tidak ada di file lama) → tombol Google dinonaktifkan dengan keterangan.
+- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` diambil dari `client_secret_793014710992-...apps.googleusercontent.com.json` (project `majestic-layout-434406-q4`). Client tersebut terdaftar dengan **Authorized JavaScript origin** dan **Authorized redirect URI** `https://terasusaha.sensrvr.my.id` (tanpa path), sehingga `GOOGLE_REDIRECT_URI=https://terasusaha.sensrvr.my.id`. Alur: Google kembali ke `https://terasusaha.sensrvr.my.id/?code=...&state=...` → halaman utama (`src/app/page.tsx`) meneruskan ke `/api/auth/google/callback` → token ditukar dengan `redirect_uri` yang sama → sesi dibuat → diarahkan ke halaman tujuan. Bila Anda menambahkan `https://terasusaha.sensrvr.my.id/api/auth/google/callback` di Cloud Console, kosongkan `GOOGLE_REDIRECT_URI` agar memakai default.
+  - **Login Google dari `http://localhost:3000`**: tambahkan dulu `http://localhost:3000/api/auth/google/callback` (dan origin `http://localhost:3000`) di Google Cloud Console → Credentials → OAuth client → Authorized redirect URIs, lalu untuk pengembangan lokal set `NEXT_PUBLIC_APP_URL=http://localhost:3000` dan kosongkan `GOOGLE_REDIRECT_URI`. Tanpa langkah console itu Google akan menolak dengan `redirect_uri_mismatch`.
+  - File JSON client secret dan `.env.local` sudah dikecualikan di `.gitignore` dan `.dockerignore` — **jangan pernah di-commit atau dibagikan**; pertimbangkan rotasi secret bila pernah terekspos.
 - Firebase web config dan publishable key lama hanya disimpan sebagai komentar, tidak dipakai.
 - Layanan email tidak dikonfigurasi, sehingga reset password ditangani admin.
 
@@ -177,7 +233,7 @@ Aplikasi ini jujur tentang apa yang aktif. Fitur yang belum dikonfigurasi tidak 
 | Database SQLite lokal | **Aktif** | — |
 | Penyimpanan upload disk lokal | **Aktif** (`data/uploads`, `/api/files/...`) | — |
 | Gemini AI Koki | **Dikonfigurasi** lewat `GEMINI_API_KEY` (kunci lama, rotasi disarankan) | `503 AI_NOT_CONFIGURED`; kuota tidak terpotong bila panggilan gagal |
-| Google Sign-In | **Belum dikonfigurasi** (kredensial kosong) | Tombol Google dinonaktifkan + keterangan; login email/password tetap jalan |
+| Google Sign-In | **Dikonfigurasi** (client `majestic-layout-434406-q4`, redirect URI = `https://terasusaha.sensrvr.my.id`) | Tombol Google dinonaktifkan + keterangan; login email/password tetap jalan |
 | Supabase Storage | **Belum dikonfigurasi** (service role key kosong) | Otomatis jatuh ke penyimpanan disk lokal |
 | Email (reset password, notifikasi) | **Belum dikonfigurasi** | Permintaan reset password masuk antrean admin di `/admin/users` |
 | OpenStreetMap / Nominatim | Aktif bila ada akses internet (tanpa kunci) | Peta/pencarian alamat menampilkan pesan gagal yang jelas |
@@ -319,7 +375,7 @@ Prinsip utama:
 | `/api/health`, `/api/products`, `/api/geo/search` | Publik |
 | `/api/ai/*`, `/api/cart`, `/api/upload` | Pengguna login |
 | `/api/orders/export` | Mitra (pesanannya) / admin (semua) |
-| `/api/cron/maintenance` | Header `x-cron-secret` atau admin |
+| `/api/cron/maintenance` | Hanya header `x-cron-secret` / `Authorization: Bearer` yang cocok dengan `CRON_SECRET` (`503` bila belum diset, `401` bila salah) |
 | `/api/files/[...path]` | Publik (file unggahan lokal) |
 
 ---
@@ -415,10 +471,10 @@ Urutan aman: `npm run db:reset` → jalankan impor sebelum membuka aplikasi → 
 - **SQLite lokal** cocok untuk satu instance server dengan disk persisten. Untuk multi-instance/serverless murni, `data/` harus berada di volume bersama atau backend perlu diganti.
 - **`node:sqlite` masih eksperimental** di Node 22 dan mencetak `ExperimentalWarning`; ini normal.
 - **Belum ada layanan email**: reset password manual oleh admin; tidak ada verifikasi email atau notifikasi email/WhatsApp otomatis (tombol WhatsApp membuka `wa.me`).
-- **Google OAuth & Supabase Storage belum dikonfigurasi** di `.env.local` saat ini (lihat [Status Integrasi](#status-integrasi-eksternal)).
+- **Supabase Storage belum dikonfigurasi** di `.env.local` saat ini (lihat [Status Integrasi](#status-integrasi-eksternal)). Google OAuth sudah dikonfigurasi, tetapi redirect URI-nya terikat pada domain `https://terasusaha.sensrvr.my.id` yang terdaftar di Google Cloud Console.
 - **Kunci Gemini lama** berasal dari HTML publik dan sebaiknya dirotasi.
 - **Upload disk lokal** (`data/uploads`) tidak ikut terhapus oleh `db:reset` kecuali dengan `--uploads`; file tidak memiliki pembersihan otomatis.
-- **Maintenance** berjalan otomatis (lazy, maks. tiap 15 detik per proses saat ada pengguna aktif) dan dapat dipicu lewat `POST /api/cron/maintenance`. Tanpa cron eksternal pun expiry tetap berjalan selama ada lalu lintas.
+- **Maintenance** berjalan otomatis (lazy, maks. tiap 15 detik per proses saat ada pengguna aktif) dan dapat dipicu lewat `GET`/`POST /api/cron/maintenance` dengan header rahasia `CRON_SECRET`. Tanpa cron eksternal pun expiry tetap berjalan selama ada lalu lintas.
 - **Peta & pencarian alamat** membutuhkan akses internet ke OpenStreetMap/Nominatim; tanpa internet, koordinat tetap bisa diisi manual atau lewat link Google Maps.
 - **AI Koki** bergantung pada ketersediaan & kuota kunci Gemini; kuota harian dihitung per pengguna per hari zona Asia/Jakarta dan hanya terpakai bila panggilan sukses.
 - **E2E** memakai data demo live; tidak diisolasi dengan database terpisah secara otomatis.
@@ -429,7 +485,7 @@ Urutan aman: `npm run db:reset` → jalankan impor sebelum membuka aplikasi → 
 ## Catatan Deploy Produksi
 
 1. Gunakan Node 22.20+; jalankan `npm ci && npm run build && npm run start` (atau deploy ke host yang mendukung Node 22).
-2. Setel environment produksi: `NEXT_PUBLIC_APP_URL`, `SESSION_SECRET` acak panjang, `SEED_DEMO=false`, opsional `DATABASE_PATH` ke volume persisten, serta kunci integrasi yang diinginkan.
+2. Setel environment produksi: `NEXT_PUBLIC_APP_URL` (domain publik yang juga terdaftar sebagai Authorized JavaScript origin & Authorized redirect URI di Google Cloud Console), `SESSION_SECRET` acak panjang, `SEED_DEMO=false`, opsional `DATABASE_PATH` ke volume persisten, `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`/`GOOGLE_REDIRECT_URI`, serta kunci integrasi yang diinginkan. Build ulang Docker dengan `--build-arg NEXT_PUBLIC_APP_URL=https://domain-anda`.
 3. **Jangan pernah menjalankan seed demo di produksi.** Jika database sudah berisi data (impor legacy), seed otomatis dilewati.
 4. Siapkan backup untuk file database + folder upload (atau gunakan Supabase Storage).
 5. (Opsional) Jadwalkan cron eksternal: `POST https://<domain>/api/cron/maintenance` dengan header `x-cron-secret: <CRON_SECRET>`.

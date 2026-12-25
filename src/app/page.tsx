@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   ArrowRight,
   BadgeCheck,
@@ -19,10 +20,23 @@ import { CategoryIcon } from "@/components/shared/category-icon";
 import { getHomeData } from "@/services/catalog.service";
 import { formatNumber } from "@/lib/format";
 import { SITE } from "@/config/site";
+import { googleInternalCallbackUrl } from "@/lib/auth/google";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // Bila GOOGLE_REDIRECT_URI diarahkan ke origin tanpa path (mis. https://domain-anda),
+  // Google mengembalikan ?code=...&state=... ke halaman ini. Teruskan ke handler
+  // OAuth internal; redirect_uri saat tukar token tetap sama dengan yang dikirim awal.
+  const sp = await searchParams;
+  if (typeof sp.code === "string" && typeof sp.state === "string") {
+    redirect(googleInternalCallbackUrl(sp.code, sp.state));
+  }
+
   const data = getHomeData();
   const featured = data.highlighted.length > 0 ? data.highlighted : data.popular.slice(0, 4);
   const heroProducts = featured.slice(0, 3);

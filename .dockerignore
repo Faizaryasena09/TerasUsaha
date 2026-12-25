@@ -1,0 +1,41 @@
+# dependensi & hasil build (diinstal/dibuat ulang di dalam image)
+node_modules
+.next
+out
+build
+next-env.d.ts
+*.tsbuildinfo
+
+# data lokal & rahasia — JANGAN pernah masuk image
+data
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+.env
+.env.local
+.env.*.local
+!.env.example
+client_secret_*.json
+
+# pengujian & artefak
+tests
+coverage
+test-results
+playwright-report
+blob-report
+playwright/.cache
+playwright.config.ts
+vitest.config.ts
+
+# dokumen & berkas referensi
+README.md
+index.html
+*.log
+.DS_Store
+
+# berkas Docker itu sendiri
+Dockerfile*
+.dockerignore
+docker-compose*.yml
+compose*.yml

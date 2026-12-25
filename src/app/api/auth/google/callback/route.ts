@@ -1,11 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { googleOrigin, googleRedirectUri } from "@/lib/auth/google";
 import { establishSession } from "@/lib/auth/session";
 import { loginWithGoogle } from "@/services/auth.service";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  const origin = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "") || request.nextUrl.origin;
+  const origin = googleOrigin(request);
+  const redirectUri = googleRedirectUri(request);
   const fail = (reason: string) => NextResponse.redirect(new URL(`/login?error=${reason}`, origin));
 
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
@@ -28,7 +30,7 @@ export async function GET(request: NextRequest) {
         code,
         client_id: clientId,
         client_secret: clientSecret,
-        redirect_uri: `${origin}/api/auth/google/callback`,
+        redirect_uri: redirectUri,
         grant_type: "authorization_code",
       }),
       signal: AbortSignal.timeout(15_000),

@@ -15,10 +15,11 @@ next-env.d.ts
 *.db-shm
 *.db-wal
 
-# env
+# env & kredensial OAuth yang diunduh dari Google Cloud Console
 .env
 .env.local
 .env.*.local
+client_secret_*.json
 
 # tests
 /coverage
