@@ -11,7 +11,6 @@ import {
   Loader2,
   Megaphone,
   Plus,
-  Sparkles,
   Ticket,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -175,7 +174,7 @@ export function PromotionsClient({
       {!canHighlight ? (
         <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2.5">
-            <Sparkles className="mt-0.5 size-5 shrink-0" />
+            <Crown className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
             <span>
               Promosi produk di banner utama hanya tersedia untuk mitra dengan paket <strong>Plus</strong> atau <strong>Go</strong> yang masih aktif. Saat ini Anda berada di paket Reguler.
             </span>
@@ -247,7 +246,7 @@ export function PromotionsClient({
                         ) : null}
                         {inactive ? <span className="text-[10px] text-muted">Aktifkan produk agar bisa dipromosikan.</span> : null}
                         {!inactive && !canHighlight ? <span className="text-[10px] text-muted">Perlu paket Plus/Go.</span> : null}
-                        {!inactive && canHighlight && slotFull ? <span className="text-[10px] text-muted">Slot penuh — hentikan promosi lain atau tukar poin.</span> : null}
+                        {!inactive && canHighlight && slotFull ? <span className="text-[10px] text-muted">Slot penuh. Hentikan promosi lain atau tukar poin.</span> : null}
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">

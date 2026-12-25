@@ -110,7 +110,7 @@ export default async function MitraAnalyticsPage({
                     </span>
                   </div>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-background">
-                    <div className="h-full rounded-full bg-gradient-to-r from-primary to-emerald-500" style={{ width: `${Math.max(6, Math.round((p.qty / maxQty) * 100))}%` }} />
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(6, Math.round((p.qty / maxQty) * 100))}%` }} />
                   </div>
                 </li>
               ))}
@@ -151,7 +151,7 @@ export default async function MitraAnalyticsPage({
           <p className="flex items-start gap-2 rounded-2xl border border-line bg-primary-soft px-4 py-3 text-xs leading-relaxed text-primary-dark">
             <Info className="mt-0.5 size-4 shrink-0" />
             <span>
-              <strong>Catatan:</strong> Omzet dihitung dari total yang dibayar pembeli pada pesanan selesai. Biaya admin dihitung dari porsi × tarif paket aktif saat pesanan diselesaikan dan hanya untuk pelaporan — tidak ada pemotongan saldo otomatis. Data diambil dari transaksi tersimpan, bukan estimasi.
+              <strong>Catatan:</strong> Omzet dihitung dari total yang dibayar pembeli pada pesanan selesai. Biaya admin dihitung dari porsi × tarif paket aktif saat pesanan diselesaikan dan hanya untuk pelaporan; tidak ada pemotongan saldo otomatis. Data diambil dari transaksi tersimpan, bukan estimasi.
             </span>
           </p>
         </div>

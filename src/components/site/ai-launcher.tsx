@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, Send, Sparkles, UtensilsCrossed, WandSparkles } from "lucide-react";
+import { ChefHat, Loader2, Send, UtensilsCrossed } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input, Field } from "@/components/ui/input";
@@ -97,17 +97,17 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
         type="button"
         onClick={openModal}
         aria-label="Buka AI Koki"
-        className="fixed bottom-20 right-4 z-30 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-white shadow-[var(--shadow-lift)] transition hover:bg-primary-dark md:bottom-6 md:right-6"
+        className="fixed bottom-20 right-4 z-30 flex items-center gap-2 rounded-xl border border-primary-dark/20 bg-primary px-4 py-3 text-sm font-semibold text-white shadow-[var(--shadow-soft)] transition-colors hover:bg-primary-dark md:bottom-6 md:right-6"
       >
-        <Sparkles className="size-4 text-amber-300" />
+        <ChefHat className="size-4 text-amber-300" aria-hidden="true" />
         <span className="hidden sm:inline">AI Koki</span>
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <span className="grid size-8 place-items-center rounded-xl bg-amber-100 text-amber-700"><Sparkles className="size-4" /></span>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <ChefHat className="size-5 text-primary" aria-hidden="true" />
               AI Koki TerasUsaha
             </DialogTitle>
             <DialogDescription>Rekomendasi menu sesuai budget atau ide resep dari bahan di dapurmu.</DialogDescription>
@@ -146,14 +146,14 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
 
                 {status && !configured ? (
                   <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                    AI Koki belum aktif di lingkungan ini karena <code className="rounded bg-white/70 px-1">GEMINI_API_KEY</code> belum diisi di server. Tidak ada jawaban palsu yang ditampilkan — isi kunci tersebut untuk mengaktifkannya.
+                    AI Koki belum aktif di lingkungan ini karena <code className="rounded bg-white/70 px-1">GEMINI_API_KEY</code> belum diisi di server. Tidak ada jawaban palsu yang ditampilkan. Isi kunci tersebut untuk mengaktifkannya.
                   </div>
                 ) : null}
 
                 <Tabs value={mode} onValueChange={(v) => { setMode(v as "recommend" | "recipe"); setAnswer(""); setError(""); }}>
                   <TabsList className="w-full">
                     <TabsTrigger value="recommend" className="flex-1"><UtensilsCrossed className="size-4" /> Rekomendasi Menu</TabsTrigger>
-                    <TabsTrigger value="recipe" className="flex-1"><WandSparkles className="size-4" /> Ide Resep</TabsTrigger>
+                    <TabsTrigger value="recipe" className="flex-1"><ChefHat className="size-4" /> Ide Resep</TabsTrigger>
                   </TabsList>
                   <TabsContent value="recommend" className="space-y-3">
                     <div className="grid gap-3 sm:grid-cols-2">
@@ -184,12 +184,12 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
 
                 {answer ? (
                   <div className="mt-4 rounded-2xl border border-line bg-background p-4">
-                    <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-primary">
-                      <Sparkles className="size-3.5" /> Saran AI Koki
+                    <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+                      <ChefHat className="size-3.5" aria-hidden="true" /> Saran AI Koki
                     </p>
                     <div className="ai-prose">{answer}</div>
-                    <p className="mt-3 border-t border-line pt-2 text-[11px] text-muted">
-                      Hasil AI dapat keliru — cek kembali harga dan ketersediaan produk sebelum memesan.
+                    <p className="mt-3 border-t border-line pt-2 text-[11px] leading-relaxed text-muted">
+                      Hasil AI dapat keliru. Cek kembali harga dan ketersediaan produk sebelum memesan.
                     </p>
                   </div>
                 ) : null}

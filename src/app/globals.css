@@ -7,9 +7,9 @@
   --color-primary: #166534;
   --color-primary-dark: #14532d;
   --color-primary-light: #dcfce7;
-  --color-primary-soft: #f0fdf4;
+  --color-primary-soft: #f0f7f1;
   --color-accent: #e9a23b;
-  --color-accent-soft: #fef3c7;
+  --color-accent-soft: #fdf3e1;
   --color-background: #fafaf7;
   --color-surface: #ffffff;
   --color-ink: #17231c;
@@ -19,8 +19,9 @@
   --color-danger-soft: #fee2e2;
 
   --radius-xl2: 1.25rem;
-  --shadow-soft: 0 1px 2px rgba(23, 35, 28, 0.04), 0 8px 24px -12px rgba(23, 35, 28, 0.12);
-  --shadow-lift: 0 2px 4px rgba(23, 35, 28, 0.05), 0 18px 40px -18px rgba(23, 35, 28, 0.22);
+  /* Bayangan dibuat hemat: garis tipis dulu, bayangan hanya untuk elevasi nyata. */
+  --shadow-soft: 0 1px 2px rgba(23, 35, 28, 0.04);
+  --shadow-lift: 0 2px 4px rgba(23, 35, 28, 0.04), 0 24px 48px -28px rgba(20, 83, 45, 0.35);
 }
 
 @layer base {
@@ -29,12 +30,15 @@
   }
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
   }
   body {
     background-color: var(--color-background);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -45,7 +49,11 @@
   h5,
   h6 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
   ::selection {
     background: var(--color-primary-light);
@@ -55,20 +63,43 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
+  /* Kontrol yang bisa dipakai selalu menampilkan kursor tangan; yang nonaktif ditolak. */
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  label[for] {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
 }
 
 @layer components {
   .container-page {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8;
+  }
+  /* Label editorial di atas judul bagian, pengganti pil-eyebrow dekoratif. */
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-primary;
   }
   .card-surface {
-    @apply rounded-2xl border border-line bg-surface shadow-[var(--shadow-soft)];
+    @apply rounded-2xl border border-line bg-surface;
   }
   .field-label {
     @apply mb-1.5 block text-sm font-medium text-ink;
   }
   .ai-prose {
     @apply whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ink;
+  }
+  .link-quiet {
+    @apply text-muted underline decoration-line underline-offset-4 transition-colors hover:text-primary hover:decoration-primary;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -83,7 +114,7 @@
 .leaflet-container {
   font-family: var(--font-sans);
   z-index: 0;
-  border-radius: 1rem;
+  border-radius: 0.75rem;
 }
 .leaflet-pane,
 .leaflet-top,

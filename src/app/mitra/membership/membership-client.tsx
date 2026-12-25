@@ -13,7 +13,6 @@ import {
   Loader2,
   Rocket,
   ShieldCheck,
-  Sparkles,
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -112,7 +111,7 @@ export function MembershipClient({
   const comparison = [
     { label: "Harga", reguler: "Gratis", plus: `${formatRupiah(plusDef.price)} / ${plusDef.durationDays} hari`, go: `${formatRupiah(goDef.price)} / ${goDef.durationDays} hari` },
     { label: "Biaya admin per porsi", reguler: formatRupiah(REGULER_LIMITS.adminFeePerPortion), plus: formatRupiah(plusDef.adminFeePerPortion), go: formatRupiah(goDef.adminFeePerPortion) },
-    { label: "Halaman toko eksklusif", reguler: "—", plus: "Termasuk", go: "Termasuk" },
+    { label: "Halaman toko eksklusif", reguler: "Tidak tersedia", plus: "Termasuk", go: "Termasuk" },
     { label: "Slot produk di banner utama", reguler: "0", plus: `${plusDef.bannerSlots} slot`, go: `${goDef.bannerSlots} slot` },
     { label: "Kuota AI Koki", reguler: `${REGULER_LIMITS.aiDailyLimit}× / hari`, plus: `${plusDef.aiDailyLimit}× / hari`, go: `${goDef.aiDailyLimit}× / hari` },
   ];
@@ -130,7 +129,7 @@ export function MembershipClient({
       />
 
       {/* Paket aktif */}
-      <section className="rounded-3xl border border-line bg-gradient-to-br from-primary-dark via-primary to-emerald-700 p-6 text-white shadow-[var(--shadow-lift)]">
+      <section className="rounded-2xl bg-primary-dark p-6 text-white sm:p-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <p className="flex items-center gap-2 text-sm font-medium text-emerald-100">
@@ -147,19 +146,19 @@ export function MembershipClient({
               </p>
             )}
             <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-2xl bg-white/10 px-3.5 py-3">
+              <div className="rounded-xl bg-white/10 px-3.5 py-3">
                 <p className="text-[11px] text-emerald-100">Biaya admin</p>
                 <p className="mt-0.5 font-display text-lg font-extrabold">{formatRupiah(limits.adminFeePerPortion)}<span className="text-xs font-medium text-emerald-100">/porsi</span></p>
               </div>
-              <div className="rounded-2xl bg-white/10 px-3.5 py-3">
+              <div className="rounded-xl bg-white/10 px-3.5 py-3">
                 <p className="text-[11px] text-emerald-100">Slot banner</p>
                 <p className="mt-0.5 font-display text-lg font-extrabold">{limits.bannerSlots} <span className="text-xs font-medium text-emerald-100">slot</span></p>
               </div>
-              <div className="rounded-2xl bg-white/10 px-3.5 py-3">
+              <div className="rounded-xl bg-white/10 px-3.5 py-3">
                 <p className="text-[11px] text-emerald-100">Kuota AI Koki</p>
                 <p className="mt-0.5 font-display text-lg font-extrabold">{limits.aiDailyLimit}× <span className="text-xs font-medium text-emerald-100">/hari</span></p>
               </div>
-              <div className="rounded-2xl bg-white/10 px-3.5 py-3">
+              <div className="rounded-xl bg-white/10 px-3.5 py-3">
                 <p className="text-[11px] text-emerald-100">Halaman toko</p>
                 <p className="mt-0.5 font-display text-lg font-extrabold">{plan === "reguler" ? "Tidak" : "Aktif"}</p>
               </div>
@@ -187,7 +186,7 @@ export function MembershipClient({
         <section className={cn("relative flex flex-col rounded-3xl border bg-surface p-6 shadow-[var(--shadow-soft)]", plan === "plus" ? "border-primary ring-2 ring-primary/15" : "border-line")}>
           {plan === "plus" ? <Badge className="absolute right-5 top-5">Paket aktif</Badge> : null}
           <div className="flex items-center gap-2">
-            <span className="grid size-10 place-items-center rounded-xl bg-primary-light text-primary-dark"><Sparkles className="size-5" /></span>
+            <span className="grid size-10 place-items-center rounded-lg bg-primary-soft text-primary-dark"><Crown className="size-5" aria-hidden="true" /></span>
             <div>
               <h2 className="font-display text-xl font-extrabold text-ink">{plusDef.name}</h2>
               <p className="text-xs text-muted">{plusDef.tagline}</p>
@@ -234,7 +233,7 @@ export function MembershipClient({
           </p>
           {goIsUpgrade ? (
             <p className="mt-1 text-xs font-medium text-amber-800">
-              Harga normal {formatRupiah(prices.goRegular)}. Anda mendapat harga upgrade {formatRupiah(prices.goUpgrade)} karena Plus sedang aktif — paket Plus diakhiri dan masa aktif Go dimulai hari ini.
+              Harga normal {formatRupiah(prices.goRegular)}. Anda mendapat harga upgrade {formatRupiah(prices.goUpgrade)} karena Plus sedang aktif. Paket Plus diakhiri dan masa aktif Go dimulai hari ini.
             </p>
           ) : null}
           <ul className="mt-4 space-y-2.5 text-sm">

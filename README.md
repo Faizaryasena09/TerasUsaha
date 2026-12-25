@@ -65,6 +65,10 @@ TerasUsaha adalah platform marketplace + manajemen usaha UMKM + dompet digital &
 - **Kategori** (`/admin/categories`): CRUD kategori.
 - **Pengaturan sistem** (`/admin/settings`): status integrasi, jalankan maintenance, status cron, ekspor pesanan.
 
+### Desain & Kredit Pembuat
+- Mengikuti prinsip **anti-slop**: tipografi kuat (Plus Jakarta Sans untuk judul, Inter untuk isi), palet hijau hutan dengan aksen amber yang hemat, garis tipis, radius terkendali, ruang kosong lega, tanpa gradasi dekoratif, glow, atau blur berlebihan. Semua data yang tampil berasal dari database nyata.
+- Watermark kredit ditampilkan halus dan menyatu (tidak menutupi konten) di footer situs, sidebar dasbor mitra/admin, dan panel halaman autentikasi dengan teks persis: **"Web ini dibuat oleh Faiz Resta Aryasena dan Girindhra Luhpari Absullah"**.
+
 ---
 
 ## Teknologi

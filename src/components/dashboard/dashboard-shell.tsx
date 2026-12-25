@@ -61,6 +61,8 @@ export interface DashNavItem {
   match?: string;
 }
 
+const CREDIT = "Web ini dibuat oleh Faiz Resta Aryasena dan Girindhra Luhpari Absullah";
+
 export function DashboardShell({
   brandLabel,
   items,
@@ -105,15 +107,15 @@ export function DashboardShell({
         <div className="flex h-16 items-center border-b border-line px-5">
           <Logo href="/" />
         </div>
-        <div className="px-4 pt-4">
-          <span
+        <div className="px-5 pt-5">
+          <p
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide",
-              accent === "amber" ? "bg-amber-100 text-amber-800" : "bg-primary-light text-primary-dark",
+              "text-[11px] font-semibold uppercase tracking-[0.16em]",
+              accent === "amber" ? "text-amber-700" : "text-primary",
             )}
           >
             {brandLabel}
-          </span>
+          </p>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label={`Navigasi ${brandLabel}`}>
           {items.map((item) => {
@@ -125,15 +127,15 @@ export function DashboardShell({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                   active
                     ? accent === "amber"
-                      ? "bg-amber-50 text-amber-900"
-                      : "bg-primary-light text-primary-dark"
+                      ? "bg-amber-50 font-semibold text-amber-900"
+                      : "bg-primary-soft font-semibold text-primary-dark"
                     : "text-muted hover:bg-primary-soft hover:text-primary-dark",
                 )}
               >
-                <Icon className="size-[18px] shrink-0" />
+                <Icon className={cn("size-[18px] shrink-0", active ? "" : "opacity-75")} aria-hidden="true" />
                 {item.label}
               </Link>
             );
@@ -141,7 +143,7 @@ export function DashboardShell({
         </nav>
         <div className="border-t border-line p-4">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-xs font-bold text-white">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-xs font-bold text-white">
               {initials(user.name)}
             </span>
             <div className="min-w-0 flex-1">
@@ -159,12 +161,14 @@ export function DashboardShell({
               <LogOut className="size-3.5" /> {loggingOut ? "Keluar…" : "Keluar"}
             </Button>
           </div>
+          {/* Kredit pembuat: halus, tidak mengganggu navigasi */}
+          <p className="mt-4 border-t border-line pt-3 text-[10px] leading-relaxed text-muted/80">{CREDIT}</p>
         </div>
       </aside>
 
       {/* Konten */}
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-md">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface">
           <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3 lg:hidden">
               <Logo href="/" />
@@ -172,8 +176,8 @@ export function DashboardShell({
             <div className="hidden lg:block">
               <span
                 className={cn(
-                  "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold",
-                  accent === "amber" ? "bg-amber-50 text-amber-800" : "bg-primary-soft text-primary-dark",
+                  "text-[11px] font-semibold uppercase tracking-[0.16em]",
+                  accent === "amber" ? "text-amber-700" : "text-primary",
                 )}
               >
                 {brandLabel}
@@ -188,7 +192,7 @@ export function DashboardShell({
               <Button variant="ghost" size="sm" className="text-danger hover:bg-red-50 hover:text-danger lg:hidden" onClick={() => void handleLogout()} disabled={loggingOut}>
                 <LogOut className="size-3.5" /> {loggingOut ? "Keluar…" : "Keluar"}
               </Button>
-              <span className="hidden size-9 place-items-center rounded-xl bg-primary text-xs font-bold text-white sm:grid lg:hidden">
+              <span className="hidden size-9 place-items-center rounded-lg bg-primary text-xs font-bold text-white sm:grid lg:hidden">
                 {initials(user.name)}
               </span>
             </div>
@@ -202,16 +206,17 @@ export function DashboardShell({
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors",
+                    "flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors",
                     active
                       ? accent === "amber"
-                        ? "bg-amber-100 text-amber-900"
-                        : "bg-primary-light text-primary-dark"
+                        ? "bg-amber-50 text-amber-900"
+                        : "bg-primary-soft text-primary-dark"
                       : "text-muted hover:bg-primary-soft",
                   )}
                 >
-                  <Icon className="size-4" />
+                  <Icon className="size-4" aria-hidden="true" />
                   {item.label}
                 </Link>
               );
@@ -234,10 +239,10 @@ export function PageHeading({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{title}</h1>
-        {description ? <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p> : null}
+        <h1 className="font-display text-2xl font-extrabold leading-tight tracking-[-0.025em] text-ink sm:text-[2rem]">{title}</h1>
+        {description ? <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>

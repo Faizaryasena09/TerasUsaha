@@ -88,7 +88,7 @@ export function CartDrawer() {
                         </button>
                       </div>
                     </div>
-                    {!item.storeOpen ? <p className="mt-1 text-[11px] font-medium text-danger">Toko sedang tutup — hapus sebelum checkout.</p> : null}
+                    {!item.storeOpen ? <p className="mt-1 text-[11px] font-medium text-danger">Toko sedang tutup. Hapus sebelum checkout.</p> : null}
                   </div>
                 </li>
               ))}

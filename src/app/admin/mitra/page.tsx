@@ -63,7 +63,7 @@ export default async function AdminMitraPage() {
             <Crown className="size-3.5 text-amber-500" /> Biaya Admin Tercatat
           </p>
           <p className="mt-1.5 font-display text-2xl font-extrabold text-ink">{formatRupiah(totals.adminFee)}</p>
-          <p className="mt-1 text-[11px] text-muted">Pelaporan saja — tidak dipotong otomatis</p>
+          <p className="mt-1 text-[11px] text-muted">Pelaporan saja, tidak dipotong otomatis</p>
         </div>
         <div className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
           <p className="flex items-center gap-2 text-xs font-medium text-muted">

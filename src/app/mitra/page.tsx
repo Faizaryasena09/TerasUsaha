@@ -10,7 +10,6 @@ import {
   Package,
   Plus,
   ShoppingBag,
-  Sparkles,
   Store,
   TrendingUp,
   Wallet,
@@ -70,7 +69,7 @@ export default async function MitraDashboardPage() {
       {overview.plan === "reguler" ? (
         <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2.5">
-            <Sparkles className="mt-0.5 size-5 shrink-0" />
+            <Crown className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
             <span>Paket Reguler belum memiliki halaman toko eksklusif dan slot banner. Upgrade ke Plus atau Go untuk menjangkau lebih banyak pembeli.</span>
           </p>
           <Button asChild size="sm" variant="accent" className="shrink-0">

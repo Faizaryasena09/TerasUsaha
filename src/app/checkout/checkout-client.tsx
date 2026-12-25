@@ -164,7 +164,7 @@ export function CheckoutClient({ user }: { user: CheckoutUser }) {
                 </li>
               ))}
             </ul>
-            {!g.storeOpen ? <p className="bg-red-50 px-5 py-2 text-xs text-red-700">Toko ini sedang tutup — hapus produknya dari keranjang untuk melanjutkan.</p> : null}
+            {!g.storeOpen ? <p className="bg-red-50 px-5 py-2 text-xs text-red-700">Toko ini sedang tutup. Hapus produknya dari keranjang untuk melanjutkan.</p> : null}
           </section>
         ))}
 

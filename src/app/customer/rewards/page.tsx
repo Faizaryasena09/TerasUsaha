@@ -9,7 +9,6 @@ import {
   History,
   Megaphone,
   ShoppingBag,
-  Sparkles,
   Store,
   Ticket,
   UserPlus,
@@ -162,7 +161,7 @@ export default async function CustomerRewardsPage() {
           ) : (
             <>
               <p className="flex items-center gap-2 text-sm font-medium text-muted">
-                <Sparkles className="size-4 text-amber-500" /> Punya Usaha Sendiri?
+                <Store className="size-4 text-primary" aria-hidden="true" /> Punya Usaha Sendiri?
               </p>
               <p className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Tumbuh bersama TerasUsaha</p>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">

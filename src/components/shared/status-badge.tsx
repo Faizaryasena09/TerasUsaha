@@ -6,7 +6,7 @@ export function OrderStatusBadge({ status, className }: { status: string; classN
   const label = ORDER_STATUS_LABEL[key] ?? status;
   const tone = ORDER_STATUS_TONE[key] ?? "bg-slate-100 text-slate-600 border-slate-200";
   return (
-    <span className={cn("inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold leading-5", tone, className)}>
+    <span className={cn("inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-semibold leading-5", tone, className)}>
       {label}
     </span>
   );
@@ -17,7 +17,7 @@ export function TopupStatusBadge({ status, className }: { status: string; classN
   const label = TOPUP_STATUS_LABEL[key] ?? status;
   const tone = TOPUP_STATUS_TONE[key] ?? "bg-slate-100 text-slate-600 border-slate-200";
   return (
-    <span className={cn("inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold leading-5", tone, className)}>
+    <span className={cn("inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-semibold leading-5", tone, className)}>
       {label}
     </span>
   );

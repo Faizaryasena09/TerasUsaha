@@ -241,7 +241,7 @@ export function CategoriesAdminClient({ categories }: { categories: CategoryRow[
       <p className="mt-4 flex items-start gap-2 rounded-2xl border border-line bg-primary-soft px-4 py-3 text-xs leading-relaxed text-primary-dark">
         <FolderTree className="mt-0.5 size-4 shrink-0" />
         <span>
-          Kategori dengan produk tidak dapat dihapus — nonaktifkan saja agar produk lama tetap memiliki kategori. Kategori &ldquo;Sayur &amp; Bahan Segar&rdquo; dipakai fitur ide resep AI Koki.
+          Kategori dengan produk tidak dapat dihapus. Nonaktifkan saja agar produk lama tetap memiliki kategori. Kategori &ldquo;Sayur &amp; Bahan Segar&rdquo; dipakai fitur ide resep AI Koki.
         </span>
       </p>
 

@@ -149,7 +149,7 @@ export function OrdersClient({ orders, justCreated }: { orders: OrderWithItems[]
               <li key={order.id}>
                 <Link
                   href={`/customer/orders/${order.id}`}
-                  className="block rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[var(--shadow-lift)] sm:p-5"
+                  className="block rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-primary/40 sm:p-5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">

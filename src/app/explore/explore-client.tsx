@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductGrid } from "@/components/shared/product-card";
 import { CategoryIcon } from "@/components/shared/category-icon";
@@ -147,14 +146,14 @@ export function ExploreClient({ categories, initial }: { categories: (Category &
 
   return (
     <div>
-      <section className="border-b border-line bg-gradient-to-r from-primary-soft to-amber-50/50">
+      <section className="border-b border-line bg-background">
         <div className="container-page py-9 sm:py-12">
-          <Badge className="mb-3"><Search /> Katalog Produk</Badge>
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Jelajahi Produk Lokal</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted sm:text-base">
+          <p className="eyebrow">Katalog Produk</p>
+          <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-[2.5rem]">Jelajahi Produk Lokal</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
             Temukan makanan, minuman, kue, hingga bahan segar dari mitra UMKM. Gunakan filter untuk menemukan yang paling pas.
           </p>
-          <div className="mt-6 flex max-w-2xl gap-2 rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-soft)]">
+          <div className="mt-7 flex max-w-2xl gap-1.5 rounded-xl border border-line bg-surface p-1.5">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
               <Input
@@ -169,7 +168,7 @@ export function ExploreClient({ categories, initial }: { categories: (Category &
               />
             </div>
             {q ? (
-              <button type="button" onClick={() => updateFilter(setQ, "")} aria-label="Bersihkan pencarian" className="grid size-11 place-items-center rounded-xl text-muted hover:bg-primary-soft">
+              <button type="button" onClick={() => updateFilter(setQ, "")} aria-label="Bersihkan pencarian" className="grid size-11 place-items-center rounded-lg text-muted hover:bg-primary-soft">
                 <X className="size-4" />
               </button>
             ) : null}
@@ -183,9 +182,9 @@ export function ExploreClient({ categories, initial }: { categories: (Category &
       <div className="container-page grid gap-8 py-8 lg:grid-cols-[260px_1fr]">
         {/* Sidebar filter */}
         <aside className={`${showFilters ? "block" : "hidden"} lg:block`}>
-          <div className="sticky top-24 space-y-5 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-soft)]">
+          <div className="sticky top-24 space-y-5 rounded-2xl border border-line bg-surface p-4">
             <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">Kategori</p>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Kategori</p>
               <div className="space-y-1">
                 <button
                   type="button"

@@ -57,11 +57,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       <div className="mt-5 grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
         {/* Gambar */}
         <div>
-          <div className="relative overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-soft)]">
+          <div className="relative overflow-hidden rounded-2xl border border-line bg-surface">
             <div className="relative aspect-[4/3] overflow-hidden bg-primary-soft">
               <img src={product.imageUrl || "/images/placeholder-food.svg"} alt={product.name} className="size-full object-cover" />
               <div className="absolute left-4 top-4 flex flex-wrap gap-2">
-                {product.highlighted ? <Badge className="bg-accent text-ink shadow-sm">🔥 Promo Banner Utama</Badge> : null}
+                {product.highlighted ? <Badge className="bg-accent text-ink">Promo Banner Utama</Badge> : null}
                 {product.storeIsClosed ? <Badge variant="danger">Toko sedang tutup</Badge> : null}
                 {product.stock <= 0 ? <Badge variant="muted">Stok habis</Badge> : null}
               </div>
@@ -69,17 +69,17 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </div>
 
           <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-2xl border border-line bg-surface p-3">
+            <div className="rounded-xl border border-line bg-surface p-3">
               <PackageCheck className="mx-auto size-5 text-primary" />
               <p className="mt-1.5 text-sm font-bold text-ink">{product.stock > 0 ? `${product.stock} tersisa` : "Habis"}</p>
               <p className="text-[11px] text-muted">Stok terkini</p>
             </div>
-            <div className="rounded-2xl border border-line bg-surface p-3">
+            <div className="rounded-xl border border-line bg-surface p-3">
               <Gift className="mx-auto size-5 text-primary" />
               <p className="mt-1.5 text-sm font-bold text-ink">+5 poin / porsi</p>
               <p className="text-[11px] text-muted">Diberikan saat pesanan selesai</p>
             </div>
-            <div className="rounded-2xl border border-line bg-surface p-3">
+            <div className="rounded-xl border border-line bg-surface p-3">
               <ShieldCheck className="mx-auto size-5 text-primary" />
               <p className="mt-1.5 text-sm font-bold text-ink">Bayar aman</p>
               <p className="text-[11px] text-muted">Saldo / transfer manual</p>
@@ -98,7 +98,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           <p className="mt-3 font-display text-3xl font-extrabold tracking-tight text-primary">{formatRupiah(product.price)}</p>
           <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-muted">{product.description || "Belum ada deskripsi produk."}</p>
 
-          <div className="mt-6 rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-soft)]">
+          <div className="mt-6 rounded-2xl border border-line bg-surface p-5">
             <AddToCart product={product} />
             <div className="mt-4 flex items-start gap-2 border-t border-line pt-4 text-xs leading-relaxed text-muted">
               <Truck className="mt-0.5 size-4 shrink-0 text-primary" />
@@ -109,9 +109,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </div>
 
           {/* Kartu toko */}
-          <div className="mt-5 rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-soft)]">
+          <div className="mt-5 rounded-2xl border border-line bg-surface p-5">
             <div className="flex items-start gap-3">
-              <img src={product.storePhoto || "/images/placeholder-food.svg"} alt="" className="size-14 shrink-0 rounded-2xl border border-line object-cover" />
+              <img src={product.storePhoto || "/images/placeholder-food.svg"} alt="" className="size-14 shrink-0 rounded-lg border border-line object-cover" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
                   <Store className="size-4 shrink-0 text-primary" />

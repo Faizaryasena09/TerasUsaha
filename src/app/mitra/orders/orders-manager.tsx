@@ -255,7 +255,7 @@ export function OrdersManager({
                       )
                     ) : (
                       <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs leading-relaxed text-emerald-900">
-                        Dibayar dengan <strong>Saldo TerasUsaha</strong> — dana sudah terpotong dari pembeli, tidak perlu verifikasi bukti transfer.
+                        Dibayar dengan <strong>Saldo TerasUsaha</strong>. Dana sudah terpotong dari pembeli, tidak perlu verifikasi bukti transfer.
                       </p>
                     )}
 

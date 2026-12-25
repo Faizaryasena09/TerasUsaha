@@ -369,7 +369,7 @@ export function OrdersAdminClient({
                       </div>
                     ) : (
                       <p className="border-t border-line pt-3 text-xs text-muted">
-                        Pesanan berstatus <strong className="text-ink">{ORDER_STATUS_LABEL[order.status]}</strong> — tidak ada tindakan lanjutan.
+                        Pesanan berstatus <strong className="text-ink">{ORDER_STATUS_LABEL[order.status]}</strong>. Tidak ada tindakan lanjutan.
                       </p>
                     )}
                   </div>

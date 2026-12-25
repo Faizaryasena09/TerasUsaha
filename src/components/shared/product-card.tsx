@@ -46,7 +46,7 @@ export function ProductCard({ product, className }: { product: ProductView; clas
   return (
     <article
       className={cn(
-        "group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[var(--shadow-lift)]",
+        "group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-200 hover:border-primary/35",
         className,
       )}
     >
@@ -62,15 +62,15 @@ export function ProductCard({ product, className }: { product: ProductView; clas
         />
         <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
           {product.highlighted ? (
-            <Badge className="border-amber-300/60 bg-accent text-ink shadow-sm">
-              <Flame /> Promo
+            <Badge className="border-amber-300/60 bg-accent text-ink">
+              <Flame aria-hidden="true" /> Promo
             </Badge>
           ) : null}
-          {soldOut ? <Badge variant="muted" className="shadow-sm">Stok habis</Badge> : null}
-          {closed ? <Badge variant="danger" className="shadow-sm">Toko tutup</Badge> : null}
+          {soldOut ? <Badge variant="muted">Stok habis</Badge> : null}
+          {closed ? <Badge variant="danger">Toko tutup</Badge> : null}
         </div>
         {product.distanceKm != null ? (
-          <span className="absolute bottom-2.5 right-2.5 rounded-full bg-ink/75 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur">
+          <span className="absolute bottom-2.5 right-2.5 rounded-md bg-ink/80 px-2 py-0.5 text-[11px] font-semibold leading-4 text-white">
             {product.distanceKm < 1 ? `${Math.round(product.distanceKm * 1000)} m` : `${product.distanceKm.toFixed(1)} km`}
           </span>
         ) : null}
@@ -78,7 +78,7 @@ export function ProductCard({ product, className }: { product: ProductView; clas
 
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-primary">{product.categoryName}</span>
+          <span className="truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">{product.categoryName}</span>
           {product.soldCount > 0 ? (
             <span className="shrink-0 text-[11px] text-muted">{formatNumber(product.soldCount)} terjual</span>
           ) : null}
@@ -110,9 +110,9 @@ export function ProductCard({ product, className }: { product: ProductView; clas
             onClick={handleAdd}
             disabled={soldOut || closed}
             aria-label={`Tambah ${product.name} ke keranjang`}
-            className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-white shadow-sm transition hover:bg-primary-dark active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-300"
+            className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:bg-slate-300"
           >
-            <Plus className="size-5" />
+            <Plus className="size-5" aria-hidden="true" />
           </button>
         </div>
       </div>

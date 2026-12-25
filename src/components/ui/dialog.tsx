@@ -13,7 +13,7 @@ export const DialogPortal = DialogPrimitive.Portal;
 export function DialogOverlay({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
   return (
     <DialogPrimitive.Overlay
-      className={cn("fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out", className)}
+      className={cn("fixed inset-0 z-50 bg-ink/45 data-[state=open]:animate-in data-[state=closed]:animate-out", className)}
       {...props}
     />
   );
@@ -30,7 +30,7 @@ export function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-lift)] focus:outline-none",
+          "fixed left-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-lift)] focus:outline-none",
           className,
         )}
         {...props}
@@ -39,7 +39,7 @@ export function DialogContent({
         {!hideClose ? (
           <DialogPrimitive.Close
             aria-label="Tutup"
-            className="absolute right-4 top-4 z-10 grid size-8 place-items-center rounded-full bg-white/90 text-muted transition hover:bg-primary-light hover:text-primary-dark"
+            className="absolute right-4 top-4 z-10 grid size-8 place-items-center rounded-lg border border-line bg-surface text-muted transition-colors hover:bg-primary-soft hover:text-primary-dark"
           >
             <X className="size-4" />
           </DialogPrimitive.Close>

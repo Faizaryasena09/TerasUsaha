@@ -29,15 +29,15 @@ export default async function StoreDetailPage({ params }: { params: Promise<{ id
         <img src={store.cover || store.photo || "/images/placeholder-food.svg"} alt={`Sampul ${store.name}`} className="size-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/20 to-transparent" />
         <div className="container-page absolute inset-x-0 bottom-4 flex items-center justify-between gap-3">
-          <Badge className="border-white/20 bg-white/90 text-primary-dark backdrop-blur"><BadgeCheck /> Mitra {store.plan === "go" ? "TerasUsaha Go" : "TerasUsaha Plus"}</Badge>
-          <span className="rounded-full bg-ink/60 px-3 py-1 text-xs font-medium text-white backdrop-blur">{store.openTime}–{store.closeTime} WIB</span>
+          <Badge className="bg-surface/90 text-primary-dark"><BadgeCheck aria-hidden="true" /> Mitra {store.plan === "go" ? "TerasUsaha Go" : "TerasUsaha Plus"}</Badge>
+          <span className="rounded-md bg-ink/80 px-2.5 py-1 text-xs font-medium text-white">{store.openTime}–{store.closeTime} WIB</span>
         </div>
       </div>
 
       <div className="container-page -mt-10 relative">
-        <div className="rounded-3xl border border-line bg-surface p-5 shadow-[var(--shadow-lift)] sm:p-6">
+        <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-            <img src={store.photo || "/images/placeholder-food.svg"} alt="" className="size-20 shrink-0 rounded-2xl border-4 border-surface object-cover shadow-sm ring-1 ring-line sm:size-24" />
+            <img src={store.photo || "/images/placeholder-food.svg"} alt="" className="size-20 shrink-0 rounded-xl border-4 border-surface object-cover ring-1 ring-line sm:size-24" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{store.name}</h1>
@@ -74,7 +74,7 @@ export default async function StoreDetailPage({ params }: { params: Promise<{ id
           <section className="min-w-0">
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">Etalase</p>
+                <p className="eyebrow">Etalase</p>
                 <h2 className="mt-1 font-display text-2xl font-extrabold text-ink">Produk {store.name}</h2>
               </div>
             </div>
@@ -82,7 +82,7 @@ export default async function StoreDetailPage({ params }: { params: Promise<{ id
           </section>
 
           <aside className="space-y-5">
-            <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-soft)]">
+            <div className="rounded-2xl border border-line bg-surface p-5">
               <h3 className="font-display font-bold text-ink">Lokasi toko</h3>
               <div className="mt-3">
                 <StoreMap lat={store.lat} lon={store.lon} height={220} zoom={15} label={store.name} />

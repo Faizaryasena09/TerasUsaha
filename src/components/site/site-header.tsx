@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
+  ChefHat,
   ChevronDown,
   LayoutDashboard,
   LogOut,
@@ -11,7 +12,6 @@ import {
   Package,
   Search,
   ShoppingBag,
-  Sparkles,
   Store,
   User as UserIcon,
   Wallet,
@@ -74,19 +74,22 @@ export function SiteHeader({ user }: { user: SafeUser | null }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-line/80 bg-surface/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface">
         <div className="container-page flex h-16 items-center gap-3">
           <Logo />
-          <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
+          <nav className="ml-5 hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
             {NAV.map((item) => {
               const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-xl px-3.5 py-2 text-sm font-medium transition-colors",
-                    active ? "bg-primary-light text-primary-dark" : "text-muted hover:bg-primary-soft hover:text-primary-dark",
+                    "relative flex h-16 items-center px-3 text-sm transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-primary after:transition-opacity",
+                    active
+                      ? "font-semibold text-ink after:opacity-100"
+                      : "font-medium text-muted after:opacity-0 hover:text-ink",
                   )}
                 >
                   {item.label}
@@ -96,12 +99,12 @@ export function SiteHeader({ user }: { user: SafeUser | null }) {
           </nav>
 
           <form action="/explore" className="relative ml-auto hidden w-56 xl:block">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
             <input
               name="q"
-              placeholder="Cari nasi goreng, kopi…"
+              placeholder="Cari produk atau toko"
               aria-label="Cari produk"
-              className="h-9 w-full rounded-xl border border-line bg-background pl-9 pr-3 text-sm outline-none transition focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15"
+              className="h-9 w-full rounded-lg border border-line bg-background pl-9 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/80 focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/10"
             />
           </form>
 
@@ -109,20 +112,20 @@ export function SiteHeader({ user }: { user: SafeUser | null }) {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event(OPEN_AI_EVENT))}
-              className="hidden items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800 transition hover:bg-amber-100 sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink transition-colors hover:border-primary/40 hover:bg-primary-soft sm:inline-flex"
             >
-              <Sparkles className="size-4" /> AI Koki
+              <ChefHat className="size-4 text-accent" aria-hidden="true" /> AI Koki
             </button>
 
             <button
               type="button"
               onClick={openDrawer}
               aria-label={`Buka keranjang (${count} item)`}
-              className="relative grid size-10 place-items-center rounded-xl border border-line bg-surface text-ink transition hover:border-primary/40 hover:bg-primary-soft"
+              className="relative grid size-10 place-items-center rounded-lg border border-line bg-surface text-ink transition-colors hover:border-primary/40 hover:bg-primary-soft"
             >
-              <ShoppingBag className="size-[18px]" />
+              <ShoppingBag className="size-[18px]" aria-hidden="true" />
               {hydrated && count > 0 ? (
-                <span className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold leading-5 text-ink shadow-sm">
+                <span className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold leading-5 text-ink">
                   {count > 99 ? "99+" : count}
                 </span>
               ) : null}
@@ -133,14 +136,14 @@ export function SiteHeader({ user }: { user: SafeUser | null }) {
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="flex items-center gap-2 rounded-xl border border-line bg-surface py-1.5 pl-1.5 pr-2.5 text-left transition hover:border-primary/40 hover:bg-primary-soft"
+                    className="flex items-center gap-2 rounded-lg border border-line bg-surface py-1.5 pl-1.5 pr-2.5 text-left transition-colors hover:border-primary/40 hover:bg-primary-soft"
                     aria-label="Menu akun"
                   >
-                    <span className="grid size-7 place-items-center rounded-lg bg-primary text-xs font-bold text-white">
+                    <span className="grid size-7 place-items-center rounded-md bg-primary text-xs font-bold text-white">
                       {initials(user.name)}
                     </span>
                     <span className="hidden max-w-24 truncate text-sm font-semibold sm:block">{user.name.split(" ")[0]}</span>
-                    <ChevronDown className="size-3.5 text-muted" />
+                    <ChevronDown className="size-3.5 text-muted" aria-hidden="true" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-60">
@@ -210,7 +213,7 @@ export function SiteHeader({ user }: { user: SafeUser | null }) {
 
       {/* Navigasi bawah khusus mobile */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="Navigasi bawah"
       >
         <div className="grid grid-cols-5">
@@ -227,12 +230,13 @@ export function SiteHeader({ user }: { user: SafeUser | null }) {
               <Link
                 key={item.label}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium",
-                  active ? "text-primary" : "text-muted",
+                  "flex min-h-12 flex-col items-center justify-center gap-0.5 py-2 text-[11px] transition-colors",
+                  active ? "font-semibold text-primary" : "font-medium text-muted hover:text-ink",
                 )}
               >
-                <Icon className="size-5" />
+                <Icon className="size-5" aria-hidden="true" />
                 {item.label}
               </Link>
             );

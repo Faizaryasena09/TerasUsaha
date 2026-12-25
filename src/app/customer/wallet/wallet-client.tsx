@@ -316,37 +316,31 @@ export function WalletClient({
 
       {/* Ringkasan saldo */}
       <div className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary-dark via-primary to-emerald-700 p-6 text-white shadow-[var(--shadow-lift)]">
-          <div className="absolute -right-10 -top-10 size-40 rounded-full bg-white/10" aria-hidden="true" />
-          <div className="absolute -bottom-14 right-16 size-32 rounded-full bg-accent/20" aria-hidden="true" />
-          <div className="relative">
-            <p className="flex items-center gap-2 text-sm font-medium text-emerald-100">
-              <Wallet className="size-4" /> Saldo TerasUsaha
-            </p>
-            <p className="mt-2 font-display text-4xl font-extrabold tracking-tight">{formatRupiah(balance)}</p>
-            <p className="mt-1.5 text-xs text-emerald-100/90">Saldo dapat dipakai untuk belanja di semua mitra dan membeli langganan Plus/Go.</p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Button asChild variant="accent" size="sm">
-                <a href="#topup-form">
-                  <Plus className="size-3.5" /> Top Up Saldo
-                </a>
-              </Button>
-              <Button asChild size="sm" variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white">
-                <Link href="/explore">Belanja Sekarang</Link>
-              </Button>
-            </div>
+        <section className="overflow-hidden rounded-2xl bg-primary-dark p-6 text-white sm:p-8">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-200">Saldo TerasUsaha</p>
+          <p className="mt-3 font-display text-4xl font-extrabold tracking-tight">{formatRupiah(balance)}</p>
+          <p className="mt-2 max-w-md text-xs leading-relaxed text-emerald-50/80">Saldo dapat dipakai untuk belanja di semua mitra dan membeli langganan Plus/Go.</p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Button asChild variant="accent" size="sm">
+              <a href="#topup-form">
+                <Plus className="size-3.5" /> Top Up Saldo
+              </a>
+            </Button>
+            <Button asChild size="sm" variant="outline" className="border-white/30 bg-transparent text-white hover:border-white hover:bg-white/10 hover:text-white">
+              <Link href="/explore">Belanja Sekarang</Link>
+            </Button>
           </div>
         </section>
 
-        <section className="rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-soft)]">
-          <p className="flex items-center gap-2 text-sm font-medium text-muted">
-            <Gift className="size-4 text-amber-500" /> Poin Loyalitas
+        <section className="rounded-2xl border border-line bg-surface p-6">
+          <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+            <Gift className="size-3.5 text-amber-600" aria-hidden="true" /> Poin Loyalitas
           </p>
-          <p className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink">{formatNumber(points)} poin</p>
-          <p className="mt-1.5 text-xs leading-relaxed text-muted">
+          <p className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink">{formatNumber(points)} poin</p>
+          <p className="mt-2 text-xs leading-relaxed text-muted">
             Setara diskon hingga <strong className="text-ink">{formatRupiah(Math.floor(points / 300) * 1000)}</strong> (300 poin = Rp1.000).
           </p>
-          <Button asChild variant="secondary" size="sm" className="mt-4">
+          <Button asChild variant="outline" size="sm" className="mt-5">
             <Link href="/customer/rewards">Lihat Poin &amp; Reward</Link>
           </Button>
         </section>
@@ -408,7 +402,7 @@ export function WalletClient({
 
           {/* Tagihan aktif */}
           {activeTopup ? (
-            <section className="rounded-2xl border-2 border-primary/30 bg-surface p-5 shadow-[var(--shadow-lift)] sm:p-6">
+            <section className="rounded-2xl border border-primary/30 bg-surface p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="flex items-center gap-2 font-display text-lg font-bold text-ink">
