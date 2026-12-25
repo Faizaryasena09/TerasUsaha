@@ -15,14 +15,14 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-plus-j
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name} · ${SITE.tagline}`,
+    default: SITE.name,
     template: `%s · ${SITE.name}`,
   },
   description: SITE.description,
   applicationName: SITE.name,
   icons: { icon: "/brand/logo-mark.svg" },
   openGraph: {
-    title: `${SITE.name} · ${SITE.tagline}`,
+    title: SITE.name,
     description: SITE.description,
     type: "website",
     locale: "id_ID",

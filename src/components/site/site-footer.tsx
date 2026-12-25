@@ -53,7 +53,6 @@ export function SiteFooter() {
       <div className="border-t border-line">
         <div className="container-page flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} {SITE.name}. Seluruh hak dilindungi.</span>
-          <span className="order-last sm:order-none">{SITE.tagline}</span>
           <span className="text-[11px] text-muted/90">{CREDIT}</span>
         </div>
       </div>

@@ -54,6 +54,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
 COPY --from=builder --chown=nextjs:nodejs /app/package-lock.json ./package-lock.json
 COPY --from=builder --chown=nextjs:nodejs /app/next.config.ts ./next.config.ts
 COPY --from=builder --chown=nextjs:nodejs /app/tsconfig.json ./tsconfig.json
+# Server kustom Next.js + WebSocket chat internal pada port yang sama (PORT/3000).
+COPY --from=builder --chown=nextjs:nodejs /app/server.mjs ./server.mjs
 # schema.sql dibaca saat runtime oleh src/lib/db/connection.ts
 COPY --from=builder --chown=nextjs:nodejs /app/src/lib/db/schema.sql ./src/lib/db/schema.sql
 # Skrip opsional: reset DB & impor data LarisinYuk (jalankan via `docker compose exec`)
@@ -69,7 +71,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
 # Entrypoint berjalan sebagai root -> chown -R /app/data ke nextjs:nodejs ->
-# turun ke user `nextjs` lewat gosu -> menjalankan Next langsung (bukan lewat
-# npm) agar SIGTERM diteruskan dengan benar.
+# turun ke user `nextjs` lewat gosu -> menjalankan server kustom (Next.js +
+# WebSocket chat) dengan Node langsung agar SIGTERM diteruskan dengan benar.
 ENTRYPOINT ["docker-entrypoint.sh"]
-CMD ["node_modules/.bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]
+CMD ["node", "server.mjs"]

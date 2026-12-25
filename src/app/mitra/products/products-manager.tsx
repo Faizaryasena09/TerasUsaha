@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { RupiahInput } from "@/components/ui/rupiah-input";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ImageUpload } from "@/components/shared/image-upload";
 import { EmptyState } from "@/components/shared/charts";
@@ -346,7 +347,7 @@ export function ProductsManager({
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Harga (Rp)" htmlFor="product-price">
-                      <Input id="product-price" type="number" inputMode="numeric" min={0} step={1} value={price} onChange={(e) => setPrice(e.target.value)} required placeholder="15000" />
+                      <RupiahInput id="product-price" value={price} onValueChange={setPrice} maxDigits={11} required placeholder="15.000" />
                     </Field>
                     <Field label="Stok (porsi)" htmlFor="product-stock">
                       <Input id="product-stock" type="number" inputMode="numeric" min={0} step={1} value={stock} onChange={(e) => setStock(e.target.value)} required placeholder="20" />

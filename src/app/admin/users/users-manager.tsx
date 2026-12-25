@@ -200,7 +200,7 @@ export function UsersManager({
             <KeyRound className="size-5" /> Permintaan Reset Password ({resetRequests.length})
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-sky-900">
-            Layanan email belum dikonfigurasi. Tetapkan password baru untuk pengguna berikut, lalu sampaikan melalui saluran aman (mis. WhatsApp). Semua sesi pengguna tersebut otomatis diakhiri.
+            Layanan email belum dikonfigurasi. Tetapkan password baru untuk pengguna berikut, lalu sampaikan melalui saluran aman. Semua sesi pengguna tersebut otomatis diakhiri.
           </p>
           <ul className="mt-3 grid gap-2.5 md:grid-cols-2">
             {resetRequests.map((r) => (

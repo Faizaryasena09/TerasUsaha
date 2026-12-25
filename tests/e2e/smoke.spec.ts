@@ -23,7 +23,8 @@ test.describe("halaman publik", () => {
   test("beranda, jelajah, direktori toko, dan detail produk tampil", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/TerasUsaha|Temukan Produk Lokal/i);
-    await expect(page.locator("body")).toContainText("Tumbuh Bersama, Mulai dari Teras.");
+    await expect(page.locator("body")).toContainText("TerasUsaha");
+    await expect(page.locator("body")).not.toContainText("Tumbuh Bersama");
 
     await page.goto("/explore");
     await expect(page.locator("body")).toContainText("Kopi Susu Gula Aren");

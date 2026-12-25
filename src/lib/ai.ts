@@ -5,7 +5,12 @@ import { localDateKey } from "@/lib/format";
 import { getOne } from "@/services/ledger.service";
 import type { User } from "@/types/models";
 
-export const AI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const AI_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-flash-latest";
+/** Model cadangan bila model utama tidak tersedia untuk kunci API ini. */
+function modelCandidates(): string[] {
+  const list = [AI_MODEL, "gemini-flash-latest", "gemini-2.5-flash"];
+  return Array.from(new Set(list.filter(Boolean)));
+}
 
 export function isAiConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY?.trim());
@@ -54,14 +59,10 @@ function releaseQuota(userId: string): void {
   }
 }
 
-async function callGemini(system: string, prompt: string): Promise<string> {
-  const key = process.env.GEMINI_API_KEY?.trim();
-  if (!key) throw new AppError("AI_NOT_CONFIGURED", "AI Koki belum dikonfigurasi. Isi GEMINI_API_KEY di environment server untuk mengaktifkannya.", 503);
-
-  let res: Response;
+async function requestGemini(model: string, key: string, system: string, prompt: string): Promise<Response> {
   try {
-    res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(AI_MODEL)}:generateContent`,
+    return await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -77,18 +78,39 @@ async function callGemini(system: string, prompt: string): Promise<string> {
     console.error("[TerasUsaha] Gemini network error:", error);
     throw new AppError("AI_PROVIDER_ERROR", "AI Koki sedang tidak dapat dihubungi. Coba lagi beberapa saat.", 502);
   }
+}
 
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    console.error("[TerasUsaha] Gemini error:", res.status, body.slice(0, 300));
-    if (res.status === 429) throw new AppError("AI_RATE_LIMITED", "Layanan AI sedang sibuk (rate limit). Coba lagi sebentar.", 429);
+async function callGemini(system: string, prompt: string): Promise<string> {
+  const key = process.env.GEMINI_API_KEY?.trim();
+  if (!key) throw new AppError("AI_NOT_CONFIGURED", "AI Koki belum dikonfigurasi. Isi GEMINI_API_KEY di environment server untuk mengaktifkannya.", 503);
+
+  let res: Response | null = null;
+  let lastError: AppError | null = null;
+  for (const model of modelCandidates()) {
+    const candidate = await requestGemini(model, key, system, prompt);
+    if (candidate.ok) {
+      res = candidate;
+      break;
+    }
+    const body = await candidate.text().catch(() => "");
+    console.error("[TerasUsaha] Gemini error:", model, candidate.status, body.slice(0, 300));
+    if (candidate.status === 429) {
+      throw new AppError("AI_RATE_LIMITED", "Layanan AI sedang sibuk (rate limit). Coba lagi sebentar.", 429);
+    }
+    // 404/400 untuk model tertentu: coba model cadangan sebelum menyerah.
+    if (candidate.status === 404 || candidate.status === 400) {
+      lastError = new AppError("AI_PROVIDER_ERROR", "AI Koki gagal memberikan jawaban. Coba lagi beberapa saat.", 502);
+      continue;
+    }
     throw new AppError("AI_PROVIDER_ERROR", "AI Koki gagal memberikan jawaban. Coba lagi beberapa saat.", 502);
   }
+  if (!res) throw lastError ?? new AppError("AI_PROVIDER_ERROR", "AI Koki gagal memberikan jawaban. Coba lagi beberapa saat.", 502);
 
-  const json = (await res.json()) as {
+  const json = (await res.json().catch(() => null)) as {
     candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
     promptFeedback?: { blockReason?: string };
-  };
+  } | null;
+  if (!json) throw new AppError("AI_PROVIDER_ERROR", "Jawaban AI Koki tidak dapat dibaca. Coba lagi.", 502);
   const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("").trim();
   if (!text) {
     if (json.promptFeedback?.blockReason) {

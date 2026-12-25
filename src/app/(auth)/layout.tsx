@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, ChefHat, Gift, ShieldCheck, Wallet } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { SITE } from "@/config/site";
 
 const CREDIT = "Web ini dibuat oleh Faiz Resta Aryasena dan Girindhra Luhpari Absullah";
 
@@ -25,7 +24,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <h1 className="mt-4 max-w-md font-display text-[2.5rem] font-extrabold leading-[1.12] tracking-[-0.03em]">
             Setiap usaha punya cerita. Setiap usaha punya tempat untuk tumbuh.
           </h1>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-emerald-50/80">{SITE.tagline}</p>
           <ul className="mt-10 max-w-md divide-y divide-white/15 border-y border-white/15 text-sm">
             {[
               { icon: Wallet, title: "Saldo & pembayaran transparan", desc: "Top up saldo, bayar pesanan, dan pantau setiap transaksi." },

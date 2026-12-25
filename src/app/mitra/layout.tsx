@@ -5,6 +5,7 @@ const NAV: DashNavItem[] = [
   { label: "Dashboard", href: "/mitra", icon: "dashboard", match: "/mitra" },
   { label: "Produk", href: "/mitra/products", icon: "products" },
   { label: "Pesanan", href: "/mitra/orders", icon: "orders" },
+  { label: "Chat", href: "/chat", icon: "chat" },
   { label: "Toko", href: "/mitra/store", icon: "store" },
   { label: "Promosi", href: "/mitra/promotions", icon: "promotions" },
   { label: "Analitik", href: "/mitra/analytics", icon: "analytics" },

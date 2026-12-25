@@ -23,7 +23,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input, Label, Textarea } from "@/components/ui/input";
+import { Label, Textarea } from "@/components/ui/input";
+import { RupiahInput } from "@/components/ui/rupiah-input";
 import { Badge } from "@/components/ui/badge";
 import { ImageUpload } from "@/components/shared/image-upload";
 import { Countdown } from "@/components/shared/countdown";
@@ -376,12 +377,12 @@ export function WalletClient({
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div>
                 <Label htmlFor="topup-amount">Nominal lain (Rp)</Label>
-                <Input
+                <RupiahInput
                   id="topup-amount"
-                  inputMode="numeric"
                   value={amountInput}
-                  onChange={(e) => setAmountInput(e.target.value.replace(/[^\d]/g, ""))}
-                  placeholder="Contoh: 75000"
+                  onValueChange={setAmountInput}
+                  maxDigits={10}
+                  placeholder="Contoh: 75.000"
                 />
                 <p className="mt-1.5 text-xs text-muted">
                   Min. {formatRupiah(BUSINESS.topupMinAmount)} · Maks. {formatRupiah(BUSINESS.topupMaxAmount)}

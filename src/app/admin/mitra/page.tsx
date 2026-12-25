@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/shared/charts";
 import { PageHeading } from "@/components/dashboard/dashboard-shell";
 import { requireRole } from "@/lib/auth/session";
 import { listAdminMitras } from "@/services/admin.service";
-import { formatDate, formatRupiah, toWhatsAppNumber } from "@/lib/format";
+import { formatDate, formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Kelola Mitra" };
@@ -140,17 +140,11 @@ export default async function AdminMitraPage() {
                         </Link>
                       </Button>
                     ) : null}
-                    {m.phone ? (
-                      <Button asChild variant="outline" size="sm">
-                        <a
-                          href={`https://wa.me/${toWhatsAppNumber(m.phone)}?text=${encodeURIComponent(`Halo ${m.name}, kami dari Admin TerasUsaha.`)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          <MessageCircle className="size-3.5" /> WhatsApp
-                        </a>
-                      </Button>
-                    ) : null}
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={`/chat?with=${encodeURIComponent(m.id)}`}>
+                        <MessageCircle className="size-3.5" /> Chat Mitra
+                      </Link>
+                    </Button>
                     <Button asChild variant="ghost" size="sm">
                       <Link href={`/admin/users?q=${encodeURIComponent(m.email)}`}>Kelola Akun</Link>
                     </Button>

@@ -565,7 +565,7 @@ export function getSystemStatus() {
       gemini: {
         active: Boolean(process.env.GEMINI_API_KEY),
         label: "AI Koki (Gemini)",
-        note: process.env.GEMINI_API_KEY ? `Aktif (${process.env.GEMINI_MODEL || "gemini-2.5-flash"})` : "Belum dikonfigurasi",
+        note: process.env.GEMINI_API_KEY ? "Aktif (server-side)" : "Belum dikonfigurasi",
       },
       email: { active: false, label: "Layanan email", note: "Belum dikonfigurasi - reset password diproses admin" },
       nominatim: { active: true, label: "Pencarian lokasi (OpenStreetMap Nominatim)", note: "Aktif dengan rate limit" },

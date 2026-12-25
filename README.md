@@ -33,20 +33,21 @@ TerasUsaha adalah platform marketplace + manajemen usaha UMKM + dompet digital &
 - **Beranda** dengan banner promosi aktif (slots), kategori, produk unggulan dari mitra Plus/Go aktif, dan direktori toko.
 - **Jelajahi produk** (`/explore`): pencarian, filter kategori, rentang harga, ketersediaan, hanya promo, urutan (terbaru, termurah, termahal, terpopuler, terdekat dari lokasi GPS), paginasi, sinkron dengan URL.
 - **Detail produk** (`/products/[id]`): qty, tambah ke keranjang, "Beli Sekarang", produk terkait.
-- **Direktori toko** (`/stores`) & **halaman toko** (`/stores/[id]`): peta OpenStreetMap, jam operasional, status buka/tutup, produk, tombol WhatsApp & rute.
+- **Direktori toko** (`/stores`) & **halaman toko** (`/stores/[id]`): peta OpenStreetMap, jam operasional, status buka/tutup, produk, tombol **Chat Penjual** (chat internal) & telepon/rute.
+- **Chat internal** (`/chat`): percakapan 1-on-1 antara pembeli, mitra, dan admin di dalam web (tanpa WhatsApp), real-time lewat WebSocket di **port yang sama** (`/api/chat/ws`), tersimpan di SQLite, status terkirim/dibaca, dan fallback REST saat koneksi menyambung ulang. Bisa dimulai dari halaman toko, detail pesanan, daftar pesanan mitra, atau daftar mitra admin.
 - **Keranjang** multi-toko (tamu & pengguna login, persists di `localStorage` + sinkron ke server untuk pengguna login), batas 99 item/produk.
 - **Checkout** (`/checkout`): satu pesanan per toko, tukar poin (300 poin = Rp1.000 diskon), bayar **Saldo TerasUsaha** (atomik) atau **Transfer/QRIS manual** + unggah bukti (opsional saat checkout, dapat menyusul), catatan, alamat.
 - **Pesanan saya** (`/customer/orders`, `/customer/orders/[id]`): status, rincian, unggah/ganti bukti transfer, batalkan pesanan belum terverifikasi/berbukti.
 - **Dompet** (`/customer/wallet`): saldo, top up (Rp10.000–Rp10.000.000), info pembayaran admin (QRIS/DANA/GoPay/bank), unggah bukti, riwayat transaksi.
 - **Poin & Reward** (`/customer/rewards`): riwayat poin, aturan perolehan & penukaran, paket Plus/Go (khusus mitra).
 - **Profil** (`/customer/profile`): data diri, alamat, ubah password, informasi akun. Penghapusan akun (soft delete + anonimisasi) dilakukan admin dari `/admin/users`.
-- **AI Koki** (tombol di header situs): rekomendasi menu & ide resep berbasis Gemini dengan kuota harian per paket; kuota ditampilkan di dasbor mitra & pengaturan.
+- **AI Koki** (tombol di header situs): rekomendasi menu & ide resep berbasis Gemini dengan kuota harian per paket; nama model tidak ditampilkan di UI (konfigurasi hanya di server) dan otomatis mencoba model cadangan bila model utama tidak tersedia untuk kunci tersebut.
 - **Auth**: email + password, "Lupa password" (permintaan ditangani admin), Google OAuth (bila dikonfigurasi), onboarding nomor WhatsApp & alamat.
 - **Lupa password** (`/forgot-password`): mengirim permintaan reset ke admin (belum ada layanan email; lihat [Status Integrasi](#status-integrasi-eksternal)).
 
 ### Mitra
 - **Dasbor mitra** (`/mitra`): ringkasan omzet, pesanan masuk, stok menipis, status toko, paket langganan, status pesanan.
-- **Produk** (`/mitra/products`): CRUD produk (harga, stok, kategori, deskripsi, foto terkompresi), nonaktifkan/hapus lunak, stok.
+- **Produk** (`/mitra/products`): CRUD produk (harga, stok, kategori, deskripsi, foto terkompresi), nonaktifkan/hapus lunak, stok. Input harga rupiah otomatis berformat titik ribuan (mis. `15.000`) sementara nilai yang dikirim tetap angka murni.
 - **Pesanan** (`/mitra/orders`): verifikasi bukti transfer → proses → siap → selesai; tolak dengan alasan wajib (stok & saldo/poin otomatis dikembalikan).
 - **Toko** (`/mitra/store`): nama, deskripsi, foto/cover toko, alamat, peta (pilih lokasi / tempel link Google Maps), jam buka-tutup (informasional), **buka/tutup toko manual**, info pembayaran.
 - **Promosi** (`/mitra/promotions`): promosikan produk ke banner utama sesuai slot paket, tukar poin untuk slot bonus (250 poin banner, 200 poin produk unggulan Plus/Go).
@@ -82,6 +83,7 @@ TerasUsaha adalah platform marketplace + manajemen usaha UMKM + dompet digital &
 | State & data | Zustand (keranjang), TanStack Query (katalog) |
 | Form & validasi | React Hook Form + Zod (di sisi server action juga) |
 | Database | SQLite lokal via `node:sqlite` (bawaan Node 22), WAL, transaksi `BEGIN IMMEDIATE` |
+| Server & realtime | `server.mjs` kustom: Next.js + `ws` WebSocket chat (`/api/chat/ws`) pada **satu port** yang sama (tanpa port tambahan) |
 | Auth | Sesi sendiri (tabel `sessions`, cookie `httpOnly` `teras_session`, 30 hari), hash `scrypt` |
 | Upload | Kompresi gambar di klien (canvas) → `/api/upload` → disk lokal (`data/uploads`) atau Supabase Storage (opsional) |
 | AI | Google Gemini REST **hanya server-side** |
@@ -107,7 +109,9 @@ npm run dev
 # buka http://localhost:3000
 ```
 
-Saat pertama kali dijalankan, database `data/terasusaha.db` dibuat otomatis, skema dijalankan, dan **data demo** diisi (kecuali `SEED_DEMO=false`). Tidak perlu langkah migrasi terpisah.
+Saat pertama kali dijalankan, database `data/terasusaha.db` dibuat otomatis, skema dijalankan (termasuk tabel `chat_threads` & `chat_messages`), dan **data demo** diisi (kecuali `SEED_DEMO=false`). Tidak perlu langkah migrasi terpisah.
+
+`npm run dev` dan `npm run start` menjalankan `node server.mjs` (Next.js + WebSocket chat di port `PORT`, default `3000`). Tidak ada port tambahan: browser terhubung ke `ws(s)://<host>/api/chat/ws` pada origin yang sama, sehingga aman di belakang tunnel/reverse proxy HTTPS. Permintaan upgrade non-chat (termasuk HMR Next.js saat dev) diteruskan ke Next.
 
 Perintah lain:
 
@@ -186,6 +190,7 @@ Hal penting lainnya:
   ```
   Salin folder export ke container terlebih dahulu (mis. `docker cp ./data-export terasusaha:/app/data-export`), dan lakukan impor saat database masih kosong. Jalankan sebagai `nextjs` agar file yang dibuat di `./data` tetap milik UID 1001.
 - Healthcheck container memanggil `GET /api/health`.
+- **WebSocket chat memakai port 3000 yang sama** (`CMD ["node", "server.mjs"]`), jadi tidak perlu menambah `ports` atau port tunnel baru. Reverse proxy (Traefik/Coolify/Nginx) cukup meneruskan header `Upgrade`/`Connection` pada port tersebut seperti biasa. Skema tabel chat dibuat otomatis saat start berikutnya.
 
 > Catatan: SQLite + bind mount tunggal cocok untuk satu container. Jangan menjalankan beberapa replika container terhadap `./data` yang sama.
 
@@ -204,7 +209,7 @@ Semua variabel ada di `.env.example`. Salin ke `.env.local` (sudah di-`.gitignor
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | opsional | Google Sign-In (diisi dari file JSON client secret Google Cloud Console; file `client_secret_*.json` tidak boleh di-commit) |
 | `GOOGLE_REDIRECT_URI` | opsional | Override `redirect_uri` yang dikirim ke Google. Harus **sama persis** dengan "Authorized redirect URI" di Cloud Console. Default: `${NEXT_PUBLIC_APP_URL}/api/auth/google/callback`. Bila URI terdaftar berupa origin tanpa path (mis. `https://domain-anda`), isi nilai itu — halaman utama meneruskan `?code=...&state=...` ke `/api/auth/google/callback` secara internal |
 | `GEMINI_API_KEY` | opsional | Kunci Gemini **hanya server-side** (tidak pernah dikirim ke browser) |
-| `GEMINI_MODEL` | opsional | Default `gemini-2.5-flash` |
+| `GEMINI_MODEL` | opsional | Default `gemini-flash-latest` (bila kosong). Bila model tidak tersedia untuk kunci terkait, server otomatis mencoba `gemini-flash-latest` lalu `gemini-2.5-flash`. Nama model tidak ditampilkan di UI |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | opsional | Bila URL **dan** service role key terisi, upload disimpan ke Supabase Storage; jika tidak, ke `data/uploads` dan disajikan lewat `/api/files/...` |
 | `CRON_SECRET` | opsional | Rahasia untuk `GET`/`POST /api/cron/maintenance` (header `x-cron-secret: <secret>` atau `Authorization: Bearer <secret>`). Bila kosong, endpoint mengembalikan `503 CRON_NOT_CONFIGURED`; tanpa secret yang cocok `401`. Tidak ada bypass sesi admin |
 | `FIREBASE_*` (komentar) | tidak | Tidak dipakai aplikasi utama; hanya referensi untuk integrasi berikutnya |
@@ -216,7 +221,8 @@ Semua variabel ada di `.env.example`. Salin ke `.env.local` (sudah di-`.gitignor
 - `NEXT_PUBLIC_APP_URL=https://terasusaha.sensrvr.my.id` (disamakan dengan domain yang dipakai di browser & terdaftar di Google Cloud Console).
 - `SESSION_SECRET` dan `CRON_SECRET` dibuat acak (acak ulang untuk produksi).
 - `DATABASE_PATH=` (kosong → `data/terasusaha.db`) dan `SEED_DEMO=true`.
-- `GEMINI_API_KEY` memakai **kunci baru hasil rotasi** (kunci lama yang tertanam di `index.html` publik sudah tidak dipakai) dengan `GEMINI_MODEL=gemini-3-flash-preview`. Kunci hanya ada di environment server. Bila kunci tidak valid, endpoint AI mengembalikan error dan kuota harian tidak ikut terpotong.
+- `GEMINI_API_KEY` memakai **kunci baru hasil rotasi** (kunci lama yang tertanam di `index.html` publik sudah tidak dipakai) dengan `GEMINI_MODEL=gemini-3-flash-preview`. Kunci hanya ada di environment server. Bila kunci tidak valid, endpoint AI mengembalikan error dan kuota harian tidak ikut terpotong. **Penting:** nilai `GEMINI_API_KEY` (dan opsional `GEMINI_MODEL`) yang sama juga harus diisi di environment panel deploy (Coolify), lalu aplikasi di-redeploy. Nama model tidak pernah dikirim ke klien; status UI hanya menampilkan "Aktif".
+- **Input rupiah berformat titik** (komponen `RupiahInput`): harga produk, budget AI Koki, filter rentang harga di Jelajahi, dan nominal top up dompet menampilkan pemisah ribuan otomatis (`15000` → `15.000`) sementara state/aksi tetap menerima digit mentah.
 - `SUPABASE_URL` dan `SUPABASE_STORAGE_BUCKET=larisinyuk-storage` diisi dari `index.html`; **`SUPABASE_SERVICE_ROLE_KEY` kosong** karena kunci itu tidak ada di file lama (hanya publishable/anon key). Tanpa service role key, upload tetap memakai disk lokal.
 - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` diambil dari `client_secret_793014710992-...apps.googleusercontent.com.json` (project `majestic-layout-434406-q4`). Client tersebut terdaftar dengan **Authorized JavaScript origin** dan **Authorized redirect URI** `https://terasusaha.sensrvr.my.id` (tanpa path), sehingga `GOOGLE_REDIRECT_URI=https://terasusaha.sensrvr.my.id`. Alur: Google kembali ke `https://terasusaha.sensrvr.my.id/?code=...&state=...` → halaman utama (`src/app/page.tsx`) meneruskan ke `/api/auth/google/callback` → token ditukar dengan `redirect_uri` yang sama → sesi dibuat → diarahkan ke halaman tujuan. Bila Anda menambahkan `https://terasusaha.sensrvr.my.id/api/auth/google/callback` di Cloud Console, kosongkan `GOOGLE_REDIRECT_URI` agar memakai default.
   - **Login Google dari `http://localhost:3000`**: tambahkan dulu `http://localhost:3000/api/auth/google/callback` (dan origin `http://localhost:3000`) di Google Cloud Console → Credentials → OAuth client → Authorized redirect URIs, lalu untuk pengembangan lokal set `NEXT_PUBLIC_APP_URL=http://localhost:3000` dan kosongkan `GOOGLE_REDIRECT_URI`. Tanpa langkah console itu Google akan menolak dengan `redirect_uri_mismatch`.
@@ -236,7 +242,7 @@ Aplikasi ini jujur tentang apa yang aktif. Fitur yang belum dikonfigurasi tidak 
 |---|---|---|
 | Database SQLite lokal | **Aktif** | — |
 | Penyimpanan upload disk lokal | **Aktif** (`data/uploads`, `/api/files/...`) | — |
-| Gemini AI Koki | **Dikonfigurasi** lewat `GEMINI_API_KEY` (kunci baru) + `GEMINI_MODEL=gemini-3-flash-preview` | `503 AI_NOT_CONFIGURED`; kuota tidak terpotong bila panggilan gagal |
+| Gemini AI Koki | **Dikonfigurasi** lewat `GEMINI_API_KEY` (kunci baru) + `GEMINI_MODEL=gemini-3-flash-preview`; model otomatis fallback bila tidak tersedia | `503 AI_NOT_CONFIGURED`; kuota tidak terpotong bila panggilan gagal |
 | Google Sign-In | **Dikonfigurasi** (client `majestic-layout-434406-q4`, redirect URI = `https://terasusaha.sensrvr.my.id`) | Tombol Google dinonaktifkan + keterangan; login email/password tetap jalan |
 | Supabase Storage | **Belum dikonfigurasi** (service role key kosong) | Otomatis jatuh ke penyimpanan disk lokal |
 | Email (reset password, notifikasi) | **Belum dikonfigurasi** | Permintaan reset password masuk antrean admin di `/admin/users` |
@@ -336,20 +342,22 @@ src/
     admin/                 # dasbor admin (9 halaman)
     mitra/                 # dasbor mitra (8 halaman)
     customer/              # pesanan, dompet, reward, profil
-    api/                   # auth/google, ai/*, cart, products, orders/export, upload, files, geo/search, cron/maintenance, health
+    chat/                  # chat internal (daftar percakapan + panel WebSocket)
+    api/                   # auth/google, ai/*, chat/* (termasuk WS /api/chat/ws), cart, products, orders/export, upload, files, geo/search, cron/maintenance, health
     products/[id]/, stores/, stores/[id]/, explore/, checkout/, onboarding/
   actions/                 # Server Actions (auth, order, wallet, mitra, admin)
-  components/              # brand, dashboard, maps, shared, site, ui (primitives)
+  components/              # brand, dashboard, maps, shared, site, ui (primitives + rupiah-input)
   config/business.ts       # SEMUA aturan bisnis teraudit
   constants/               # status maps (termasuk label LarisinYuk), demo accounts, site
   lib/
     auth/                  # password (scrypt), session (cookie), guard
     business/              # pricing, order-status (matriks transisi)
     db/                    # schema.sql, connection (SQLite + transaksi), seed
-    ai.ts, csv.ts, format.ts, maps.ts, storage.ts, utils.ts, errors.ts
-  services/                # logika bisnis server (checkout, order, wallet, membership, mitra, admin, catalog, cart, auth, ledger, maintenance)
+    ai.ts, chat-broadcast.ts, csv.ts, format.ts, maps.ts, storage.ts, utils.ts, errors.ts
+  services/                # logika bisnis server (checkout, order, wallet, membership, mitra, admin, catalog, cart, auth, ledger, maintenance, chat)
   stores/cart-store.ts     # Zustand + persist
   types/models.ts          # tipe domain
+server.mjs                 # server kustom Next.js + WebSocket chat di port yang sama
 scripts/                   # reset-db.mjs, import-legacy.mjs
 tests/
   unit/                    # business rules, format, keamanan, peta, CSV
@@ -376,8 +384,10 @@ Prinsip utama:
 | `/checkout`, `/customer/*` | Pelanggan yang login (checkout juga butuh no. WA & alamat) |
 | `/mitra/*` | Mitra yang login |
 | `/admin/*` | Admin yang login |
+| `/chat` | Semua pengguna login (chat internal; `?with=<userId>` membuka percakapan) |
 | `/api/health`, `/api/products`, `/api/geo/search` | Publik |
 | `/api/ai/*`, `/api/cart`, `/api/upload` | Pengguna login |
+| `/api/chat/threads`, `/api/chat/messages`, `/api/chat/read`, `/api/chat/ws` | Pengguna login (WS diautentikasi lewat cookie sesi saat upgrade) |
 | `/api/orders/export` | Mitra (pesanannya) / admin (semua) |
 | `/api/cron/maintenance` | Hanya header `x-cron-secret` / `Authorization: Bearer` yang cocok dengan `CRON_SECRET` (`503` bila belum diset, `401` bila salah) |
 | `/api/files/[...path]` | Publik (file unggahan lokal) |
@@ -474,7 +484,7 @@ Urutan aman: `npm run db:reset` → jalankan impor sebelum membuka aplikasi → 
 
 - **SQLite lokal** cocok untuk satu instance server dengan disk persisten. Untuk multi-instance/serverless murni, `data/` harus berada di volume bersama atau backend perlu diganti.
 - **`node:sqlite` masih eksperimental** di Node 22 dan mencetak `ExperimentalWarning`; ini normal.
-- **Belum ada layanan email**: reset password manual oleh admin; tidak ada verifikasi email atau notifikasi email/WhatsApp otomatis (tombol WhatsApp membuka `wa.me`).
+- **Belum ada layanan email**: reset password manual oleh admin; tidak ada verifikasi email atau notifikasi email otomatis. Tombol chat ke mitra/pembeli/admin kini memakai **chat internal** (`/chat`, WebSocket di port utama), bukan tautan `wa.me`; nomor WhatsApp tetap disimpan sebagai data kontak/telepon.
 - **Supabase Storage belum dikonfigurasi** di `.env.local` saat ini (lihat [Status Integrasi](#status-integrasi-eksternal)). Google OAuth sudah dikonfigurasi, tetapi redirect URI-nya terikat pada domain `https://terasusaha.sensrvr.my.id` yang terdaftar di Google Cloud Console.
 - **Kunci Gemini sudah dirotasi**; kunci lama yang berasal dari HTML publik tidak lagi dipakai dan sebaiknya dinonaktifkan di Google AI Studio.
 - **Upload disk lokal** (`data/uploads`) tidak ikut terhapus oleh `db:reset` kecuali dengan `--uploads`; file tidak memiliki pembersihan otomatis.
@@ -493,7 +503,7 @@ Urutan aman: `npm run db:reset` → jalankan impor sebelum membuka aplikasi → 
 3. **Jangan pernah menjalankan seed demo di produksi.** Jika database sudah berisi data (impor legacy), seed otomatis dilewati.
 4. Siapkan backup untuk file database + folder upload (atau gunakan Supabase Storage).
 5. (Opsional) Jadwalkan cron eksternal: `POST https://<domain>/api/cron/maintenance` dengan header `x-cron-secret: <CRON_SECRET>`.
-6. Pastikan kunci Gemini hanya diisi lewat environment variable server (Coolify/host), bukan di kode atau file yang ikut ter-commit; nonaktifkan kunci lama yang pernah tertanam di `index.html`.
+6. Pastikan kunci Gemini hanya diisi lewat environment variable server (Coolify/host), bukan di kode atau file yang ikut ter-commit; nonaktifkan kunci lama yang pernah tertanam di `index.html`. Untuk perbaikan AI Koki di produksi: perbarui `GEMINI_API_KEY` (kunci baru) dan opsional `GEMINI_MODEL=gemini-3-flash-preview` di Coolify, lalu **redeploy** image terbaru (yang memuat `server.mjs`, `ws`, input rupiah berformat titik, dan chat internal). Tidak perlu membuka port baru; cukup pastikan domain HTTPS meneruskan WebSocket di port yang sama. Setelah deploy, cek `/api/health`, login, buka `/chat`, dan coba AI Koki sekali.
 
 ---
 

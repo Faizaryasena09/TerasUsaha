@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StoreMap } from "@/components/maps";
 import { getStoreById, isStorePageVisible, listProducts } from "@/services/catalog.service";
-import { toWhatsAppNumber } from "@/lib/format";
 import { StoreProducts } from "./store-products";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +20,6 @@ export default async function StoreDetailPage({ params }: { params: Promise<{ id
   const store = getStoreById(id);
   if (!store || !isStorePageVisible(store)) notFound();
   const products = listProducts({ storeId: store.id, limit: 60, sort: "populer" }).items;
-  const wa = toWhatsAppNumber(store.phone);
 
   return (
     <div>
@@ -52,14 +50,16 @@ export default async function StoreDetailPage({ params }: { params: Promise<{ id
               </div>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
-              {wa ? (
-                <Button asChild variant="secondary">
-                  <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer"><MessageCircle className="size-4" /> WhatsApp</a>
+              <Button asChild>
+                <Link href={`/chat?with=${encodeURIComponent(store.id)}`}>
+                  <MessageCircle className="size-4" /> Chat Penjual
+                </Link>
+              </Button>
+              {store.phone ? (
+                <Button asChild variant="outline">
+                  <a href={`tel:${store.phone}`}><Phone className="size-4" /> Telepon</a>
                 </Button>
               ) : null}
-              <Button asChild variant="outline">
-                <a href={`tel:${store.phone}`}><Phone className="size-4" /> Telepon</a>
-              </Button>
             </div>
           </div>
 

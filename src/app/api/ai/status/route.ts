@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getActionUser } from "@/lib/auth/session";
-import { AI_MODEL, getAiUsage, isAiConfigured } from "@/lib/ai";
+import { getAiUsage, isAiConfigured } from "@/lib/ai";
 import { getDb } from "@/lib/db/connection";
 import { getOne } from "@/services/ledger.service";
 import type { User } from "@/types/models";
@@ -15,7 +15,6 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     configured: isAiConfigured(),
-    model: AI_MODEL,
     usage: getAiUsage(fresh),
     note: isAiConfigured()
       ? "AI Koki aktif menggunakan Gemini (server-side)."

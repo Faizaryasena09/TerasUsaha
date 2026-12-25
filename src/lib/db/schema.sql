@@ -246,3 +246,25 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   createdAt TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(createdAt);
+
+-- Chat internal (WebSocket + REST). Satu thread per pasangan pengguna; userAId < userBId.
+CREATE TABLE IF NOT EXISTS chat_threads (
+  id TEXT PRIMARY KEY,
+  userAId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  userBId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL,
+  UNIQUE (userAId, userBId)
+);
+CREATE INDEX IF NOT EXISTS idx_chat_threads_a ON chat_threads(userAId);
+CREATE INDEX IF NOT EXISTS idx_chat_threads_b ON chat_threads(userBId);
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id TEXT PRIMARY KEY,
+  threadId TEXT NOT NULL REFERENCES chat_threads(id) ON DELETE CASCADE,
+  senderId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  createdAt TEXT NOT NULL,
+  readAt TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_chat_messages_thread ON chat_messages(threadId, createdAt);

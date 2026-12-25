@@ -6,13 +6,14 @@ import { ChefHat, Loader2, Send, UtensilsCrossed } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input, Field } from "@/components/ui/input";
+import { RupiahInput } from "@/components/ui/rupiah-input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { SafeUser } from "@/types/models";
 
 export const OPEN_AI_EVENT = "teras:open-ai";
 
 type AiUsage = { used: number; limit: number; remaining: number; plan?: string };
-type AiStatus = { configured: boolean; model: string; usage: AiUsage; note: string };
+type AiStatus = { configured: boolean; usage: AiUsage; note: string };
 
 export function AiLauncher({ user }: { user: SafeUser | null }) {
   const [open, setOpen] = useState(false);
@@ -74,16 +75,35 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(45_000),
       });
-      const json = (await res.json()) as { ok: boolean; text?: string; error?: string; usage?: AiUsage };
-      if (!json.ok) {
+      const raw = await res.text();
+      let json: { ok?: boolean; text?: string; error?: string; usage?: AiUsage } | null = null;
+      try {
+        json = JSON.parse(raw) as { ok?: boolean; text?: string; error?: string; usage?: AiUsage };
+      } catch {
+        console.error("[TerasUsaha] Respons AI tidak valid:", res.status, raw.slice(0, 200));
+      }
+      if (!json) {
+        setError(
+          res.status === 504 || res.status === 502
+            ? "Server AI Koki sedang sibuk atau waktu habis. Coba lagi sebentar."
+            : `AI Koki gagal dihubungi (HTTP ${res.status}). Coba lagi atau hubungi admin bila berulang.`,
+        );
+      } else if (!json.ok) {
         setError(json.error ?? "AI Koki gagal menjawab.");
       } else {
         setAnswer(json.text ?? "");
         if (json.usage) setUsage(json.usage);
       }
-    } catch {
-      setError("Tidak dapat terhubung ke AI Koki. Periksa koneksi Anda.");
+    } catch (error) {
+      console.error("[TerasUsaha] Gagal menghubungi AI Koki:", error);
+      const timedOut = error instanceof DOMException && (error.name === "TimeoutError" || error.name === "AbortError");
+      setError(
+        timedOut
+          ? "Waktu tunggu AI Koki habis. Coba lagi sebentar."
+          : "Tidak dapat terhubung ke AI Koki. Periksa koneksi Anda atau coba lagi beberapa saat.",
+      );
     } finally {
       setLoading(false);
     }
@@ -132,7 +152,7 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
                     {loadingStatus ? (
                       "memeriksa…"
                     ) : configured ? (
-                      <span className="font-semibold text-primary">Aktif · {status?.model}</span>
+                      <span className="font-semibold text-primary">Aktif</span>
                     ) : (
                       <span className="font-semibold text-amber-700">Belum dikonfigurasi</span>
                     )}
@@ -158,7 +178,7 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
                   <TabsContent value="recommend" className="space-y-3">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <Field label="Budget (opsional)" htmlFor="ai-budget">
-                        <Input id="ai-budget" inputMode="numeric" placeholder="Contoh: 50.000" value={budget} onChange={(e) => setBudget(e.target.value)} />
+                        <RupiahInput id="ai-budget" placeholder="Contoh: 50.000" value={budget} onValueChange={setBudget} maxDigits={9} />
                       </Field>
                       <Field label="Preferensi rasa / menu" htmlFor="ai-pref">
                         <Input id="ai-pref" placeholder="Pedas, gurih, kopi, sayur…" value={preference} onChange={(e) => setPreference(e.target.value)} maxLength={120} />

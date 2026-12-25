@@ -7,7 +7,6 @@ import { ProductGrid } from "@/components/shared/product-card";
 import { CategoryIcon } from "@/components/shared/category-icon";
 import { getHomeData } from "@/services/catalog.service";
 import { formatNumber } from "@/lib/format";
-import { SITE } from "@/config/site";
 import { googleInternalCallbackUrl } from "@/lib/auth/google";
 
 export const dynamic = "force-dynamic";
@@ -335,7 +334,6 @@ export default async function HomePage({
             </ul>
           </div>
         </div>
-        <p className="mt-5 text-center text-xs text-muted">{SITE.tagline} · {SITE.name}</p>
       </section>
     </div>
   );

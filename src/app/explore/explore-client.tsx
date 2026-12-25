@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, LocateFixed, Search, SlidersHorizontal, X } 
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
+import { RupiahInput } from "@/components/ui/rupiah-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductGrid } from "@/components/shared/product-card";
@@ -225,9 +226,9 @@ export function ExploreClient({ categories, initial }: { categories: (Category &
             <div className="border-t border-line pt-4">
               <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">Rentang Harga</p>
               <div className="flex items-center gap-2">
-                <Input inputMode="numeric" placeholder="Min" value={minPrice} onChange={(e) => { setMinPrice(e.target.value.replace(/\D/g, "")); setPage(1); }} aria-label="Harga minimum" />
+                <RupiahInput maxDigits={10} placeholder="Min" value={minPrice} onValueChange={(v) => { setMinPrice(v); setPage(1); }} aria-label="Harga minimum" />
                 <span className="text-muted">–</span>
-                <Input inputMode="numeric" placeholder="Maks" value={maxPrice} onChange={(e) => { setMaxPrice(e.target.value.replace(/\D/g, "")); setPage(1); }} aria-label="Harga maksimum" />
+                <RupiahInput maxDigits={10} placeholder="Maks" value={maxPrice} onValueChange={(v) => { setMaxPrice(v); setPage(1); }} aria-label="Harga maksimum" />
               </div>
             </div>
 

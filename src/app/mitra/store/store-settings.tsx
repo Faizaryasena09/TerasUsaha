@@ -245,7 +245,7 @@ export function StoreSettings({
                 <Input id="store-close" type="time" value={form.closeTime} onChange={(e) => update("closeTime", e.target.value)} required />
               </Field>
               <div className="sm:col-span-2">
-                <Field label="Nomor WhatsApp Toko" htmlFor="store-phone" hint="Dipakai pembeli untuk menghubungi Anda & tombol chat di detail pesanan.">
+                <Field label="Nomor WhatsApp Toko" htmlFor="store-phone" hint="Kontak telepon toko. Pembeli menghubungi Anda lewat fitur Chat internal di web.">
                   <Input id="store-phone" value={form.phone} onChange={(e) => update("phone", e.target.value)} maxLength={20} inputMode="tel" required placeholder="08xxxxxxxxxx" />
                 </Field>
               </div>

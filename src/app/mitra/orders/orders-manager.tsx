@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   Banknote,
@@ -26,7 +27,7 @@ import { PageHeading } from "@/components/dashboard/dashboard-shell";
 import { transitionOrderAction } from "@/actions/order.actions";
 import { ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL, type OrderStatus } from "@/constants/status";
 import { POINT_RULES } from "@/config/business";
-import { formatDateTime, formatRupiah, toWhatsAppNumber } from "@/lib/format";
+import { formatDateTime, formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { OrderWithItems } from "@/types/models";
 
@@ -225,16 +226,12 @@ export function OrdersManager({
                         </span>
                       </p>
                       {order.note ? <p className="mt-2 border-t border-line pt-2 text-xs leading-relaxed text-muted">Catatan: <span className="text-ink">{order.note}</span></p> : null}
-                      {order.userPhone ? (
-                        <a
-                          href={`https://wa.me/${toWhatsAppNumber(order.userPhone)}?text=${encodeURIComponent(`Halo ${order.userName}, terkait pesanan ${order.orderNumber} di ${order.storeName}.`)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
-                        >
-                          <MessageCircle className="size-3.5" /> Chat pembeli
-                        </a>
-                      ) : null}
+                      <Link
+                        href={`/chat?with=${encodeURIComponent(order.userId)}`}
+                        className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary-soft px-2.5 py-1.5 text-xs font-semibold text-primary-dark transition-colors hover:border-primary/40 hover:bg-primary/10"
+                      >
+                        <MessageCircle className="size-3.5" /> Chat pembeli
+                      </Link>
                     </div>
 
                     {order.paymentMethod === "transfer" ? (

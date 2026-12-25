@@ -7,6 +7,7 @@ const NAV: DashNavItem[] = [
   { label: "Mitra", href: "/admin/mitra", icon: "store" },
   { label: "Produk", href: "/admin/products", icon: "products" },
   { label: "Pesanan", href: "/admin/orders", icon: "orders" },
+  { label: "Chat", href: "/chat", icon: "chat" },
   { label: "Transaksi", href: "/admin/transactions", icon: "transactions" },
   { label: "Promosi", href: "/admin/promotions", icon: "promotions" },
   { label: "Kategori", href: "/admin/categories", icon: "categories" },

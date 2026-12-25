@@ -34,7 +34,7 @@ import { Countdown } from "@/components/shared/countdown";
 import { transitionOrderAction, uploadOrderProofAction } from "@/actions/order.actions";
 import { ORDER_STATUS_DESCRIPTION, ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL, type OrderStatus } from "@/constants/status";
 import { POINT_RULES } from "@/config/business";
-import { formatDateTime, formatRupiah, toWhatsAppNumber } from "@/lib/format";
+import { formatDateTime, formatRupiah } from "@/lib/format";
 import type { OrderWithItems } from "@/types/models";
 import type { MitraPaymentInfo } from "@/services/order.service";
 
@@ -251,19 +251,15 @@ export function OrderDetailClient({
                     </div>
                   ) : (
                     <p className="mt-2 text-sm text-muted">
-                      Mitra belum mengisi data rekening/e-wallet. Silakan hubungi mitra melalui WhatsApp untuk informasi pembayaran.
+                      Mitra belum mengisi data rekening/e-wallet. Silakan hubungi mitra melalui Chat internal untuk informasi pembayaran.
                     </p>
                   )}
-                  {payment?.phone ? (
-                    <a
-                      href={`https://wa.me/${toWhatsAppNumber(payment.phone)}?text=${encodeURIComponent(`Halo ${order.storeName}, saya ingin konfirmasi pembayaran pesanan ${order.orderNumber}.`)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-4 inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
-                    >
-                      <MessageCircle className="size-4" /> Hubungi mitra via WhatsApp
-                    </a>
-                  ) : null}
+                  <Link
+                    href={`/chat?with=${encodeURIComponent(order.mitraId)}`}
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-primary-soft px-3 py-2 text-xs font-semibold text-primary-dark transition-colors hover:border-primary/40 hover:bg-primary/10"
+                  >
+                    <MessageCircle className="size-4" /> Hubungi mitra via Chat
+                  </Link>
                 </div>
 
                 <div className="rounded-2xl border border-line bg-background p-4">

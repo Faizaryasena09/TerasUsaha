@@ -13,11 +13,8 @@ export function Logo({ className, href = "/", compact = false }: { className?: s
         </svg>
       </span>
       {!compact ? (
-        <span className="flex flex-col leading-none">
-          <span className="font-display text-lg font-extrabold tracking-tight text-ink">
-            Teras<span className="text-primary">Usaha</span>
-          </span>
-          <span className="mt-1 text-[10px] font-medium tracking-wide text-muted">Tumbuh Bersama, Mulai dari Teras.</span>
+        <span className="font-display text-lg font-extrabold tracking-tight text-ink">
+          Teras<span className="text-primary">Usaha</span>
         </span>
       ) : null}
     </span>

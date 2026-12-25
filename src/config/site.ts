@@ -1,6 +1,5 @@
 export const SITE = {
   name: "TerasUsaha",
-  tagline: "Tumbuh Bersama, Mulai dari Teras.",
   description:
     "TerasUsaha mempertemukan pelanggan dengan pelaku usaha lokal sekaligus membantu UMKM mengelola dan mengembangkan bisnisnya.",
   url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",

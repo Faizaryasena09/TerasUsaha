@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   MapPin,
+  MessageCircle,
   Package,
   Search,
   ShoppingBag,
@@ -117,6 +118,16 @@ export function SiteHeader({ user }: { user: SafeUser | null }) {
               <ChefHat className="size-4 text-accent" aria-hidden="true" /> AI Koki
             </button>
 
+            {user ? (
+              <Link
+                href="/chat"
+                aria-label="Chat internal"
+                className="relative grid size-10 place-items-center rounded-lg border border-line bg-surface text-ink transition-colors hover:border-primary/40 hover:bg-primary-soft"
+              >
+                <MessageCircle className="size-[18px]" aria-hidden="true" />
+              </Link>
+            ) : null}
+
             <button
               type="button"
               onClick={openDrawer}
@@ -155,6 +166,11 @@ export function SiteHeader({ user }: { user: SafeUser | null }) {
                   <DropdownMenuItem asChild>
                     <Link href={dashboardHref}>
                       <LayoutDashboard /> {user.role === "admin" ? "Dashboard Admin" : user.role === "mitra" ? "Dashboard Mitra" : "Pesanan Saya"}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/chat">
+                      <MessageCircle /> Chat Internal
                     </Link>
                   </DropdownMenuItem>
                   {user.role !== "admin" ? (

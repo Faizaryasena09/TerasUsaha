@@ -1,0 +1,266 @@
+import { randomUUID } from "node:crypto";
+import { getDb, nowIso, transaction } from "@/lib/db/connection";
+import { AppError } from "@/lib/errors";
+import type { UserRole } from "@/constants/status";
+
+export interface ChatPartner {
+  id: string;
+  name: string;
+  role: UserRole;
+  storeName: string | null;
+  avatarUrl: string | null;
+}
+
+export interface ChatMessageView {
+  id: string;
+  threadId: string;
+  senderId: string;
+  body: string;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface ChatThreadView {
+  id: string;
+  other: ChatPartner;
+  lastMessage: ChatMessageView | null;
+  unreadCount: number;
+  updatedAt: string;
+}
+
+type PartnerRow = {
+  id: string;
+  name: string;
+  role: UserRole;
+  storeName: string | null;
+  avatarUrl: string | null;
+};
+
+type ThreadRow = {
+  id: string;
+  userAId: string;
+  userBId: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+type MessageRow = ChatMessageView;
+
+const MAX_MESSAGE_LENGTH = 2000;
+
+function pair(a: string, b: string): [string, string] {
+  return a < b ? [a, b] : [b, a];
+}
+
+function getPartnerOrThrow(userId: string, otherId: string): PartnerRow {
+  if (!otherId) throw new AppError("VALIDATION_ERROR", "Pilih pengguna yang ingin dihubungi.", 400);
+  if (otherId === userId) throw new AppError("VALIDATION_ERROR", "Tidak dapat memulai percakapan dengan diri sendiri.", 400);
+  const row = getDb()
+    .prepare("SELECT id, name, role, storeName, avatarUrl FROM users WHERE id = ? AND status = 'active' AND deletedAt IS NULL")
+    .get(otherId) as PartnerRow | undefined;
+  if (!row) throw new AppError("NOT_FOUND", "Pengguna tidak ditemukan atau sudah tidak aktif.", 404);
+  return row;
+}
+
+/** Info lawan bicara untuk header chat (tanpa membuat thread). */
+export function getChatPartner(userId: string, otherId: string): ChatPartner {
+  return getPartnerOrThrow(userId, otherId);
+}
+
+function getOrCreateThread(userId: string, otherId: string): { thread: ThreadRow; partner: PartnerRow } {
+  return transaction((db) => {
+    const partner = getPartnerOrThrow(userId, otherId);
+    const [a, b] = pair(userId, otherId);
+    let thread = db
+      .prepare("SELECT id, userAId, userBId, createdAt, updatedAt FROM chat_threads WHERE userAId = ? AND userBId = ?")
+      .get(a, b) as ThreadRow | undefined;
+    if (!thread) {
+      const now = nowIso();
+      const id = `thr_${randomUUID()}`;
+      db.prepare("INSERT INTO chat_threads (id, userAId, userBId, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?)").run(
+        id,
+        a,
+        b,
+        now,
+        now,
+      );
+      thread = { id, userAId: a, userBId: b, createdAt: now, updatedAt: now };
+    }
+    return { thread, partner };
+  });
+}
+
+function toPartner(row: PartnerRow): ChatPartner {
+  return {
+    id: row.id,
+    name: row.name,
+    role: row.role,
+    storeName: row.storeName ?? null,
+    avatarUrl: row.avatarUrl ?? null,
+  };
+}
+
+/** Daftar percakapan milik pengguna, terbaru di atas, lengkap dengan pesan terakhir & jumlah belum dibaca. */
+export function listChatThreads(userId: string): ChatThreadView[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT
+         t.id AS id,
+         t.updatedAt AS updatedAt,
+         u.id AS otherId,
+         u.name AS otherName,
+         u.role AS otherRole,
+         u.storeName AS otherStoreName,
+         u.avatarUrl AS otherAvatarUrl,
+         lm.id AS lastId,
+         lm.senderId AS lastSenderId,
+         lm.body AS lastBody,
+         lm.createdAt AS lastCreatedAt,
+         lm.readAt AS lastReadAt,
+         (SELECT COUNT(*) FROM chat_messages m
+            WHERE m.threadId = t.id AND m.senderId <> ? AND m.readAt IS NULL) AS unreadCount,
+         (SELECT COUNT(*) FROM chat_messages m WHERE m.threadId = t.id) AS messageCount
+       FROM chat_threads t
+       JOIN users u ON u.id = (CASE WHEN t.userAId = ? THEN t.userBId ELSE t.userAId END)
+       LEFT JOIN chat_messages lm ON lm.id = (
+         SELECT m2.id FROM chat_messages m2 WHERE m2.threadId = t.id ORDER BY m2.createdAt DESC, m2.rowid DESC LIMIT 1
+       )
+       WHERE (t.userAId = ? OR t.userBId = ?)
+         AND u.status = 'active' AND u.deletedAt IS NULL
+       ORDER BY COALESCE(lm.createdAt, t.updatedAt) DESC`,
+    )
+    .all(userId, userId, userId, userId) as Array<{
+    id: string;
+    updatedAt: string;
+    otherId: string;
+    otherName: string;
+    otherRole: UserRole;
+    otherStoreName: string | null;
+    otherAvatarUrl: string | null;
+    lastId: string | null;
+    lastSenderId: string | null;
+    lastBody: string | null;
+    lastCreatedAt: string | null;
+    lastReadAt: string | null;
+    unreadCount: number;
+    messageCount: number;
+  }>;
+
+  return rows.map((row) => ({
+    id: row.id,
+    other: {
+      id: row.otherId,
+      name: row.otherName,
+      role: row.otherRole,
+      storeName: row.otherStoreName ?? null,
+      avatarUrl: row.otherAvatarUrl ?? null,
+    },
+    lastMessage:
+      row.lastId && row.lastBody != null && row.lastSenderId && row.lastCreatedAt
+        ? {
+            id: row.lastId,
+            threadId: row.id,
+            senderId: row.lastSenderId,
+            body: row.lastBody,
+            createdAt: row.lastCreatedAt,
+            readAt: row.lastReadAt ?? null,
+          }
+        : null,
+    unreadCount: Number(row.unreadCount ?? 0),
+    updatedAt: row.updatedAt,
+  }));
+}
+
+/** Ambil pesan dalam percakapan dengan pengguna lain; menandai pesan masuk sebagai dibaca. */
+export function getChatMessages(
+  userId: string,
+  otherId: string,
+): { threadId: string | null; other: ChatPartner; messages: ChatMessageView[]; readCount: number } {
+  const partner = getPartnerOrThrow(userId, otherId);
+  return transaction((db) => {
+    const thread = db
+      .prepare("SELECT id, userAId, userBId, createdAt, updatedAt FROM chat_threads WHERE userAId = ? AND userBId = ?")
+      .get(...pair(userId, otherId)) as ThreadRow | undefined;
+    if (!thread) {
+      return { threadId: null, other: toPartner(partner), messages: [], readCount: 0 };
+    }
+    const now = nowIso();
+    const update = db
+      .prepare("UPDATE chat_messages SET readAt = ? WHERE threadId = ? AND senderId <> ? AND readAt IS NULL")
+      .run(now, thread.id, userId);
+    const messages = db
+      .prepare(
+        "SELECT id, threadId, senderId, body, createdAt, readAt FROM chat_messages WHERE threadId = ? ORDER BY createdAt ASC, rowid ASC",
+      )
+      .all(thread.id) as unknown as MessageRow[];
+    return {
+      threadId: thread.id,
+      other: toPartner(partner),
+      messages: messages.map((m) => ({ ...m })),
+      readCount: Number(update.changes ?? 0),
+    };
+  });
+}
+
+/** Simpan pesan baru dan kembalikan data untuk broadcast WebSocket. */
+export function sendChatMessage(
+  senderId: string,
+  recipientId: string,
+  rawBody: unknown,
+  clientId?: string,
+): { message: ChatMessageView; threadId: string; recipientId: string; senderId: string; clientId?: string } {
+  const body = String(rawBody ?? "").replace(/\r\n/g, "\n").trim();
+  if (!body) throw new AppError("VALIDATION_ERROR", "Pesan tidak boleh kosong.", 400);
+  if (body.length > MAX_MESSAGE_LENGTH) {
+    throw new AppError("VALIDATION_ERROR", `Pesan terlalu panjang (maksimal ${MAX_MESSAGE_LENGTH} karakter).`, 400);
+  }
+  const { thread } = getOrCreateThread(senderId, recipientId);
+  const now = nowIso();
+  const message: ChatMessageView = {
+    id: `msg_${randomUUID()}`,
+    threadId: thread.id,
+    senderId,
+    body,
+    createdAt: now,
+    readAt: null,
+  };
+  transaction((db) => {
+    db.prepare("INSERT INTO chat_messages (id, threadId, senderId, body, createdAt, readAt) VALUES (?, ?, ?, ?, ?, NULL)").run(
+      message.id,
+      message.threadId,
+      message.senderId,
+      message.body,
+      message.createdAt,
+    );
+    db.prepare("UPDATE chat_threads SET updatedAt = ? WHERE id = ?").run(now, thread.id);
+  });
+  const safeClientId = typeof clientId === "string" && clientId.length <= 80 ? clientId : undefined;
+  return { message, threadId: thread.id, recipientId, senderId, clientId: safeClientId };
+}
+
+/** Tandai pesan dari lawan bicara sebagai dibaca; dipakai saat chat sedang terbuka. */
+export function markChatRead(userId: string, otherId: string): { threadId: string | null; otherId: string; changed: number } {
+  getPartnerOrThrow(userId, otherId);
+  return transaction((db) => {
+    const thread = db
+      .prepare("SELECT id, userAId, userBId, createdAt, updatedAt FROM chat_threads WHERE userAId = ? AND userBId = ?")
+      .get(...pair(userId, otherId)) as ThreadRow | undefined;
+    if (!thread) return { threadId: null, otherId, changed: 0 };
+    const result = db
+      .prepare("UPDATE chat_messages SET readAt = ? WHERE threadId = ? AND senderId <> ? AND readAt IS NULL")
+      .run(nowIso(), thread.id, userId);
+    return { threadId: thread.id, otherId, changed: Number(result.changes ?? 0) };
+  });
+}
+
+/** Jumlah pesan belum dibaca untuk indikator di UI. */
+export function countUnreadChats(userId: string): number {
+  const row = getDb()
+    .prepare(
+      `SELECT COUNT(*) AS c FROM chat_messages m
+       JOIN chat_threads t ON t.id = m.threadId
+       WHERE (t.userAId = ? OR t.userBId = ?) AND m.senderId <> ? AND m.readAt IS NULL`,
+    )
+    .get(userId, userId, userId) as { c: number };
+  return Number(row?.c ?? 0);
+}

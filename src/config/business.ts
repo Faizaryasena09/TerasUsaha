@@ -25,7 +25,6 @@ export interface PlanConfig {
 export const BUSINESS = {
   brand: {
     name: "TerasUsaha",
-    tagline: "Tumbuh Bersama, Mulai dari Teras.",
     positioning: "Setiap usaha punya cerita. Setiap usaha punya tempat untuk tumbuh.",
   },
   /** Batas waktu pembayaran transfer & verifikasi (menit). */
