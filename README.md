@@ -212,7 +212,7 @@ Semua variabel ada di `.env.example`. Salin ke `.env.local` (sudah di-`.gitignor
 - `NEXT_PUBLIC_APP_URL=https://terasusaha.sensrvr.my.id` (disamakan dengan domain yang dipakai di browser & terdaftar di Google Cloud Console).
 - `SESSION_SECRET` dan `CRON_SECRET` dibuat acak (acak ulang untuk produksi).
 - `DATABASE_PATH=` (kosong → `data/terasusaha.db`) dan `SEED_DEMO=true`.
-- `GEMINI_API_KEY` dan `GEMINI_MODEL=gemini-3-flash-preview` disalin dari `index.html` lama. **Kunci tersebut sebelumnya tertanam di HTML publik sehingga harus dianggap bocor — segera rotasi/ganti dengan kunci baru dari Google AI Studio.** Bila kunci tidak valid, endpoint AI mengembalikan error dan kuota harian tidak ikut terpotong.
+- `GEMINI_API_KEY` memakai **kunci baru hasil rotasi** (kunci lama yang tertanam di `index.html` publik sudah tidak dipakai) dengan `GEMINI_MODEL=gemini-3-flash-preview`. Kunci hanya ada di environment server. Bila kunci tidak valid, endpoint AI mengembalikan error dan kuota harian tidak ikut terpotong.
 - `SUPABASE_URL` dan `SUPABASE_STORAGE_BUCKET=larisinyuk-storage` diisi dari `index.html`; **`SUPABASE_SERVICE_ROLE_KEY` kosong** karena kunci itu tidak ada di file lama (hanya publishable/anon key). Tanpa service role key, upload tetap memakai disk lokal.
 - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` diambil dari `client_secret_793014710992-...apps.googleusercontent.com.json` (project `majestic-layout-434406-q4`). Client tersebut terdaftar dengan **Authorized JavaScript origin** dan **Authorized redirect URI** `https://terasusaha.sensrvr.my.id` (tanpa path), sehingga `GOOGLE_REDIRECT_URI=https://terasusaha.sensrvr.my.id`. Alur: Google kembali ke `https://terasusaha.sensrvr.my.id/?code=...&state=...` → halaman utama (`src/app/page.tsx`) meneruskan ke `/api/auth/google/callback` → token ditukar dengan `redirect_uri` yang sama → sesi dibuat → diarahkan ke halaman tujuan. Bila Anda menambahkan `https://terasusaha.sensrvr.my.id/api/auth/google/callback` di Cloud Console, kosongkan `GOOGLE_REDIRECT_URI` agar memakai default.
   - **Login Google dari `http://localhost:3000`**: tambahkan dulu `http://localhost:3000/api/auth/google/callback` (dan origin `http://localhost:3000`) di Google Cloud Console → Credentials → OAuth client → Authorized redirect URIs, lalu untuk pengembangan lokal set `NEXT_PUBLIC_APP_URL=http://localhost:3000` dan kosongkan `GOOGLE_REDIRECT_URI`. Tanpa langkah console itu Google akan menolak dengan `redirect_uri_mismatch`.
@@ -232,7 +232,7 @@ Aplikasi ini jujur tentang apa yang aktif. Fitur yang belum dikonfigurasi tidak 
 |---|---|---|
 | Database SQLite lokal | **Aktif** | — |
 | Penyimpanan upload disk lokal | **Aktif** (`data/uploads`, `/api/files/...`) | — |
-| Gemini AI Koki | **Dikonfigurasi** lewat `GEMINI_API_KEY` (kunci lama, rotasi disarankan) | `503 AI_NOT_CONFIGURED`; kuota tidak terpotong bila panggilan gagal |
+| Gemini AI Koki | **Dikonfigurasi** lewat `GEMINI_API_KEY` (kunci baru) + `GEMINI_MODEL=gemini-3-flash-preview` | `503 AI_NOT_CONFIGURED`; kuota tidak terpotong bila panggilan gagal |
 | Google Sign-In | **Dikonfigurasi** (client `majestic-layout-434406-q4`, redirect URI = `https://terasusaha.sensrvr.my.id`) | Tombol Google dinonaktifkan + keterangan; login email/password tetap jalan |
 | Supabase Storage | **Belum dikonfigurasi** (service role key kosong) | Otomatis jatuh ke penyimpanan disk lokal |
 | Email (reset password, notifikasi) | **Belum dikonfigurasi** | Permintaan reset password masuk antrean admin di `/admin/users` |
@@ -472,7 +472,7 @@ Urutan aman: `npm run db:reset` → jalankan impor sebelum membuka aplikasi → 
 - **`node:sqlite` masih eksperimental** di Node 22 dan mencetak `ExperimentalWarning`; ini normal.
 - **Belum ada layanan email**: reset password manual oleh admin; tidak ada verifikasi email atau notifikasi email/WhatsApp otomatis (tombol WhatsApp membuka `wa.me`).
 - **Supabase Storage belum dikonfigurasi** di `.env.local` saat ini (lihat [Status Integrasi](#status-integrasi-eksternal)). Google OAuth sudah dikonfigurasi, tetapi redirect URI-nya terikat pada domain `https://terasusaha.sensrvr.my.id` yang terdaftar di Google Cloud Console.
-- **Kunci Gemini lama** berasal dari HTML publik dan sebaiknya dirotasi.
+- **Kunci Gemini sudah dirotasi**; kunci lama yang berasal dari HTML publik tidak lagi dipakai dan sebaiknya dinonaktifkan di Google AI Studio.
 - **Upload disk lokal** (`data/uploads`) tidak ikut terhapus oleh `db:reset` kecuali dengan `--uploads`; file tidak memiliki pembersihan otomatis.
 - **Maintenance** berjalan otomatis (lazy, maks. tiap 15 detik per proses saat ada pengguna aktif) dan dapat dipicu lewat `GET`/`POST /api/cron/maintenance` dengan header rahasia `CRON_SECRET`. Tanpa cron eksternal pun expiry tetap berjalan selama ada lalu lintas.
 - **Peta & pencarian alamat** membutuhkan akses internet ke OpenStreetMap/Nominatim; tanpa internet, koordinat tetap bisa diisi manual atau lewat link Google Maps.
@@ -489,7 +489,7 @@ Urutan aman: `npm run db:reset` → jalankan impor sebelum membuka aplikasi → 
 3. **Jangan pernah menjalankan seed demo di produksi.** Jika database sudah berisi data (impor legacy), seed otomatis dilewati.
 4. Siapkan backup untuk file database + folder upload (atau gunakan Supabase Storage).
 5. (Opsional) Jadwalkan cron eksternal: `POST https://<domain>/api/cron/maintenance` dengan header `x-cron-secret: <CRON_SECRET>`.
-6. Rotasi kunci Gemini yang berasal dari `index.html` lama dan pastikan tidak ada kunci yang terekspos ke klien.
+6. Pastikan kunci Gemini hanya diisi lewat environment variable server (Coolify/host), bukan di kode atau file yang ikut ter-commit; nonaktifkan kunci lama yang pernah tertanam di `index.html`.
 
 ---
 
