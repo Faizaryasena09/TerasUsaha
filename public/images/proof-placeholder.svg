@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 460" role="img" aria-label="Contoh bukti pembayaran">
+  <rect width="360" height="460" rx="20" fill="#F0FDF4"/>
+  <rect x="24" y="24" width="312" height="412" rx="16" fill="#fff" stroke="#E7EAE5"/>
+  <text x="180" y="70" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#166534">BUKTI TRANSFER</text>
+  <text x="180" y="92" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#69756C">Contoh placeholder data demo</text>
+  <line x1="56" y1="112" x2="304" y2="112" stroke="#E7EAE5" stroke-dasharray="6 6"/>
+  <g font-family="Arial, sans-serif" font-size="12" fill="#69756C">
+    <text x="56" y="150">Pengirim</text><text x="304" y="150" text-anchor="end" fill="#17231C">Contoh Pengirim</text>
+    <text x="56" y="188">Tujuan</text><text x="304" y="188" text-anchor="end" fill="#17231C">Mitra TerasUsaha</text>
+    <text x="56" y="226">Tanggal</text><text x="304" y="226" text-anchor="end" fill="#17231C">Data demo</text>
+    <text x="56" y="264">Nominal</text><text x="304" y="264" text-anchor="end" fill="#166534" font-weight="700" font-size="16">Rp 100.000</text>
+    <text x="56" y="302">Status</text><text x="304" y="302" text-anchor="end" fill="#166534">BERHASIL</text>
+  </g>
+  <rect x="56" y="334" width="248" height="54" rx="10" fill="#DCFCE7"/>
+  <text x="180" y="357" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#166534">Gambar ini hanya placeholder.</text>
+  <text x="180" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#166534">Unggah bukti asli Anda saat checkout/top up.</text>
+</svg>

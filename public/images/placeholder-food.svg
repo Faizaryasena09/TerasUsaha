@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Gambar produk belum tersedia">
+  <rect width="400" height="300" fill="#DCFCE7"/>
+  <circle cx="200" cy="140" r="62" fill="#fff" opacity=".85"/>
+  <path d="M158 138h84a42 42 0 0 1-84 0z" fill="#166534"/>
+  <path d="M172 122c0-10 8-10 8-20M196 122c0-10 8-10 8-20M220 122c0-10 8-10 8-20" stroke="#E9A23B" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <text x="200" y="240" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" fill="#166534">TerasUsaha</text>
+</svg>

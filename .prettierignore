@@ -1,0 +1,7 @@
+node_modules
+.next
+data
+public/images
+public/brand
+package-lock.json
+index.html

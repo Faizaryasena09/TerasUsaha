@@ -1,0 +1,203 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { Loader2, Send, Sparkles, UtensilsCrossed, WandSparkles } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input, Field } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { SafeUser } from "@/types/models";
+
+export const OPEN_AI_EVENT = "teras:open-ai";
+
+type AiUsage = { used: number; limit: number; remaining: number; plan?: string };
+type AiStatus = { configured: boolean; model: string; usage: AiUsage; note: string };
+
+export function AiLauncher({ user }: { user: SafeUser | null }) {
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState<AiStatus | null>(null);
+  const [loadingStatus, setLoadingStatus] = useState(false);
+  const [mode, setMode] = useState<"recommend" | "recipe">("recommend");
+  const [budget, setBudget] = useState("");
+  const [preference, setPreference] = useState("");
+  const [ingredients, setIngredients] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [answer, setAnswer] = useState("");
+  const [error, setError] = useState("");
+  const [usage, setUsage] = useState<AiUsage | null>(null);
+
+  const loadStatus = useCallback(async () => {
+    if (!user) return;
+    setLoadingStatus(true);
+    try {
+      const res = await fetch("/api/ai/status", { cache: "no-store" });
+      const json = (await res.json()) as { ok: boolean } & Partial<AiStatus>;
+      if (json.ok) {
+        setStatus(json as AiStatus);
+        setUsage(json.usage ?? null);
+      }
+    } catch {
+      setStatus(null);
+    } finally {
+      setLoadingStatus(false);
+    }
+  }, [user]);
+
+  const openModal = useCallback(() => {
+    setOpen(true);
+    setError("");
+    void loadStatus();
+  }, [loadStatus]);
+
+  useEffect(() => {
+    const handler = () => openModal();
+    window.addEventListener(OPEN_AI_EVENT, handler);
+    return () => window.removeEventListener(OPEN_AI_EVENT, handler);
+  }, [openModal]);
+
+  async function submit() {
+    setError("");
+    setAnswer("");
+    if (mode === "recipe" && ingredients.trim().length < 3) {
+      setError("Tuliskan bahan yang Anda punya terlebih dahulu.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const endpoint = mode === "recommend" ? "/api/ai/recommend" : "/api/ai/recipe";
+      const payload =
+        mode === "recommend"
+          ? { budget: budget ? Number(budget.replace(/\D/g, "")) : 0, preference }
+          : { ingredients };
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = (await res.json()) as { ok: boolean; text?: string; error?: string; usage?: AiUsage };
+      if (!json.ok) {
+        setError(json.error ?? "AI Koki gagal menjawab.");
+      } else {
+        setAnswer(json.text ?? "");
+        if (json.usage) setUsage(json.usage);
+      }
+    } catch {
+      setError("Tidak dapat terhubung ke AI Koki. Periksa koneksi Anda.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const configured = status?.configured ?? false;
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={openModal}
+        aria-label="Buka AI Koki"
+        className="fixed bottom-20 right-4 z-30 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-white shadow-[var(--shadow-lift)] transition hover:bg-primary-dark md:bottom-6 md:right-6"
+      >
+        <Sparkles className="size-4 text-amber-300" />
+        <span className="hidden sm:inline">AI Koki</span>
+      </button>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <span className="grid size-8 place-items-center rounded-xl bg-amber-100 text-amber-700"><Sparkles className="size-4" /></span>
+              AI Koki TerasUsaha
+            </DialogTitle>
+            <DialogDescription>Rekomendasi menu sesuai budget atau ide resep dari bahan di dapurmu.</DialogDescription>
+          </DialogHeader>
+
+          <div className="overflow-y-auto px-6 py-5">
+            {!user ? (
+              <div className="rounded-2xl bg-primary-soft p-6 text-center">
+                <p className="font-display font-bold text-ink">Masuk untuk memakai AI Koki</p>
+                <p className="mt-1 text-sm text-muted">
+                  AI Koki tersedia untuk pelanggan dan mitra yang sudah masuk. Kuota harian: Reguler 2x, Plus 10x, Go 20x.
+                </p>
+                <Button asChild className="mt-4">
+                  <Link href="/login?next=/" onClick={() => setOpen(false)}>Masuk sekarang</Link>
+                </Button>
+              </div>
+            ) : (
+              <>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-background px-3.5 py-2.5 text-xs">
+                  <span className="text-muted">
+                    Status:{" "}
+                    {loadingStatus ? (
+                      "memeriksa…"
+                    ) : configured ? (
+                      <span className="font-semibold text-primary">Aktif · {status?.model}</span>
+                    ) : (
+                      <span className="font-semibold text-amber-700">Belum dikonfigurasi</span>
+                    )}
+                  </span>
+                  {usage ? (
+                    <span className="font-medium text-ink">
+                      Kuota hari ini: {usage.used}/{usage.limit} · sisa {usage.remaining}
+                    </span>
+                  ) : null}
+                </div>
+
+                {status && !configured ? (
+                  <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    AI Koki belum aktif di lingkungan ini karena <code className="rounded bg-white/70 px-1">GEMINI_API_KEY</code> belum diisi di server. Tidak ada jawaban palsu yang ditampilkan — isi kunci tersebut untuk mengaktifkannya.
+                  </div>
+                ) : null}
+
+                <Tabs value={mode} onValueChange={(v) => { setMode(v as "recommend" | "recipe"); setAnswer(""); setError(""); }}>
+                  <TabsList className="w-full">
+                    <TabsTrigger value="recommend" className="flex-1"><UtensilsCrossed className="size-4" /> Rekomendasi Menu</TabsTrigger>
+                    <TabsTrigger value="recipe" className="flex-1"><WandSparkles className="size-4" /> Ide Resep</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="recommend" className="space-y-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field label="Budget (opsional)" htmlFor="ai-budget">
+                        <Input id="ai-budget" inputMode="numeric" placeholder="Contoh: 50.000" value={budget} onChange={(e) => setBudget(e.target.value)} />
+                      </Field>
+                      <Field label="Preferensi rasa / menu" htmlFor="ai-pref">
+                        <Input id="ai-pref" placeholder="Pedas, gurih, kopi, sayur…" value={preference} onChange={(e) => setPreference(e.target.value)} maxLength={120} />
+                      </Field>
+                    </div>
+                    <p className="text-xs text-muted">Rekomendasi diambil dari katalog produk yang sedang tersedia di TerasUsaha.</p>
+                  </TabsContent>
+                  <TabsContent value="recipe" className="space-y-3">
+                    <Field label="Bahan yang ada di dapur" htmlFor="ai-ingredients" hint="Pisahkan dengan koma. Contoh: bayam, jagung, tempe, bawang merah.">
+                      <Input id="ai-ingredients" placeholder="Tulis bahan-bahan di sini…" value={ingredients} onChange={(e) => setIngredients(e.target.value)} maxLength={300} />
+                    </Field>
+                  </TabsContent>
+                </Tabs>
+
+                <Button onClick={() => void submit()} disabled={loading || !configured} className="mt-4 w-full" size="lg">
+                  {loading ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+                  {loading ? "AI Koki sedang berpikir…" : "Minta Saran AI Koki"}
+                </Button>
+
+                {error ? (
+                  <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+                ) : null}
+
+                {answer ? (
+                  <div className="mt-4 rounded-2xl border border-line bg-background p-4">
+                    <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-primary">
+                      <Sparkles className="size-3.5" /> Saran AI Koki
+                    </p>
+                    <div className="ai-prose">{answer}</div>
+                    <p className="mt-3 border-t border-line pt-2 text-[11px] text-muted">
+                      Hasil AI dapat keliru — cek kembali harga dan ketersediaan produk sebelum memesan.
+                    </p>
+                  </div>
+                ) : null}
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
