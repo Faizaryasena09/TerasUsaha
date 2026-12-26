@@ -1,12 +1,14 @@
 export const SITE = {
   name: "TerasUsaha",
+  tagline: "Saling mendukung, maju bersama.",
   description:
     "TerasUsaha mempertemukan pelanggan dengan pelaku usaha lokal sekaligus membantu UMKM mengelola dan mengembangkan bisnisnya.",
   url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
   city: "Yogyakarta",
   contact: {
-    email: "halo@terasusaha.id",
-    whatsapp: "0812-0000-0000",
+    email: "terasusahaid@gmail.com",
+    whatsapp: "082313222097",
+    instagram: "@terausaha.id",
   },
   nav: [
     { label: "Beranda", href: "/" },

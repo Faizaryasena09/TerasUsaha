@@ -11,11 +11,20 @@ export interface ChatPartner {
   avatarUrl: string | null;
 }
 
+export type ChatMessageKind = "text" | "image" | "file" | "location";
+
 export interface ChatMessageView {
   id: string;
   threadId: string;
   senderId: string;
+  kind: ChatMessageKind;
   body: string;
+  fileUrl: string | null;
+  fileName: string | null;
+  fileMime: string | null;
+  fileSize: number | null;
+  lat: number | null;
+  lon: number | null;
   createdAt: string;
   readAt: string | null;
 }
@@ -62,7 +71,6 @@ function getPartnerOrThrow(userId: string, otherId: string): PartnerRow {
   return row;
 }
 
-/** Info lawan bicara untuk header chat (tanpa membuat thread). */
 export function getChatPartner(userId: string, otherId: string): ChatPartner {
   return getPartnerOrThrow(userId, otherId);
 }
@@ -78,11 +86,7 @@ function getOrCreateThread(userId: string, otherId: string): { thread: ThreadRow
       const now = nowIso();
       const id = `thr_${randomUUID()}`;
       db.prepare("INSERT INTO chat_threads (id, userAId, userBId, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?)").run(
-        id,
-        a,
-        b,
-        now,
-        now,
+        id, a, b, now, now,
       );
       thread = { id, userAId: a, userBId: b, createdAt: now, updatedAt: now };
     }
@@ -91,16 +95,27 @@ function getOrCreateThread(userId: string, otherId: string): { thread: ThreadRow
 }
 
 function toPartner(row: PartnerRow): ChatPartner {
+  return { id: row.id, name: row.name, role: row.role, storeName: row.storeName ?? null, avatarUrl: row.avatarUrl ?? null };
+}
+
+function mapMessage(row: any): ChatMessageView {
   return {
     id: row.id,
-    name: row.name,
-    role: row.role,
-    storeName: row.storeName ?? null,
-    avatarUrl: row.avatarUrl ?? null,
+    threadId: row.threadId,
+    senderId: row.senderId,
+    kind: (row.kind as ChatMessageKind) || "text",
+    body: row.body ?? "",
+    fileUrl: row.fileUrl ?? null,
+    fileName: row.fileName ?? null,
+    fileMime: row.fileMime ?? null,
+    fileSize: row.fileSize == null ? null : Number(row.fileSize),
+    lat: row.lat == null ? null : Number(row.lat),
+    lon: row.lon == null ? null : Number(row.lon),
+    createdAt: row.createdAt,
+    readAt: row.readAt ?? null,
   };
 }
 
-/** Daftar percakapan milik pengguna, terbaru di atas, lengkap dengan pesan terakhir & jumlah belum dibaca. */
 export function listChatThreads(userId: string): ChatThreadView[] {
   const rows = getDb()
     .prepare(
@@ -114,7 +129,14 @@ export function listChatThreads(userId: string): ChatThreadView[] {
          u.avatarUrl AS otherAvatarUrl,
          lm.id AS lastId,
          lm.senderId AS lastSenderId,
+         lm.kind AS lastKind,
          lm.body AS lastBody,
+         lm.fileUrl AS lastFileUrl,
+         lm.fileName AS lastFileName,
+         lm.fileMime AS lastFileMime,
+         lm.fileSize AS lastFileSize,
+         lm.lat AS lastLat,
+         lm.lon AS lastLon,
          lm.createdAt AS lastCreatedAt,
          lm.readAt AS lastReadAt,
          (SELECT COUNT(*) FROM chat_messages m
@@ -129,22 +151,7 @@ export function listChatThreads(userId: string): ChatThreadView[] {
          AND u.status = 'active' AND u.deletedAt IS NULL
        ORDER BY COALESCE(lm.createdAt, t.updatedAt) DESC`,
     )
-    .all(userId, userId, userId, userId) as Array<{
-    id: string;
-    updatedAt: string;
-    otherId: string;
-    otherName: string;
-    otherRole: UserRole;
-    otherStoreName: string | null;
-    otherAvatarUrl: string | null;
-    lastId: string | null;
-    lastSenderId: string | null;
-    lastBody: string | null;
-    lastCreatedAt: string | null;
-    lastReadAt: string | null;
-    unreadCount: number;
-    messageCount: number;
-  }>;
+    .all(userId, userId, userId, userId) as Array<any>;
 
   return rows.map((row) => ({
     id: row.id,
@@ -156,22 +163,28 @@ export function listChatThreads(userId: string): ChatThreadView[] {
       avatarUrl: row.otherAvatarUrl ?? null,
     },
     lastMessage:
-      row.lastId && row.lastBody != null && row.lastSenderId && row.lastCreatedAt
-        ? {
+      row.lastId && row.lastSenderId && row.lastCreatedAt
+        ? mapMessage({
             id: row.lastId,
             threadId: row.id,
             senderId: row.lastSenderId,
-            body: row.lastBody,
+            kind: row.lastKind || "text",
+            body: row.lastBody ?? "",
+            fileUrl: row.lastFileUrl,
+            fileName: row.lastFileName,
+            fileMime: row.lastFileMime,
+            fileSize: row.lastFileSize,
+            lat: row.lastLat,
+            lon: row.lastLon,
             createdAt: row.lastCreatedAt,
             readAt: row.lastReadAt ?? null,
-          }
+          })
         : null,
     unreadCount: Number(row.unreadCount ?? 0),
     updatedAt: row.updatedAt,
   }));
 }
 
-/** Ambil pesan dalam percakapan dengan pengguna lain; menandai pesan masuk sebagai dibaca. */
 export function getChatMessages(
   userId: string,
   otherId: string,
@@ -190,46 +203,96 @@ export function getChatMessages(
       .run(now, thread.id, userId);
     const messages = db
       .prepare(
-        "SELECT id, threadId, senderId, body, createdAt, readAt FROM chat_messages WHERE threadId = ? ORDER BY createdAt ASC, rowid ASC",
+        "SELECT id, threadId, senderId, kind, body, fileUrl, fileName, fileMime, fileSize, lat, lon, createdAt, readAt FROM chat_messages WHERE threadId = ? ORDER BY createdAt ASC, rowid ASC",
       )
-      .all(thread.id) as unknown as MessageRow[];
+      .all(thread.id) as Array<any>;
     return {
       threadId: thread.id,
       other: toPartner(partner),
-      messages: messages.map((m) => ({ ...m })),
+      messages: messages.map(mapMessage),
       readCount: Number(update.changes ?? 0),
     };
   });
 }
 
-/** Simpan pesan baru dan kembalikan data untuk broadcast WebSocket. */
+export type SendChatInput = {
+  body?: unknown;
+  kind?: unknown;
+  fileUrl?: unknown;
+  fileName?: unknown;
+  fileMime?: unknown;
+  fileSize?: unknown;
+  lat?: unknown;
+  lon?: unknown;
+  clientId?: unknown;
+};
+
 export function sendChatMessage(
   senderId: string,
   recipientId: string,
-  rawBody: unknown,
-  clientId?: string,
+  input: SendChatInput | string,
+  clientIdArg?: string,
 ): { message: ChatMessageView; threadId: string; recipientId: string; senderId: string; clientId?: string } {
-  const body = String(rawBody ?? "").replace(/\r\n/g, "\n").trim();
-  if (!body) throw new AppError("VALIDATION_ERROR", "Pesan tidak boleh kosong.", 400);
+  const payload: SendChatInput = typeof input === "string" ? { body: input, kind: "text", clientId: clientIdArg } : (input || {});
+  const kindRaw = String(payload.kind ?? "text");
+  const kind: ChatMessageKind = kindRaw === "image" || kindRaw === "file" || kindRaw === "location" ? kindRaw : "text";
+  const body = String(payload.body ?? "").replace(/\r\n/g, "\n").trim();
+  const fileUrl = payload.fileUrl ? String(payload.fileUrl).trim() : "";
+  const fileName = payload.fileName ? String(payload.fileName).trim().slice(0, 120) : "";
+  const fileMime = payload.fileMime ? String(payload.fileMime).trim().slice(0, 120) : "";
+  const fileSize = payload.fileSize == null ? null : Number(payload.fileSize);
+  const lat = payload.lat == null || payload.lat === "" ? null : Number(payload.lat);
+  const lon = payload.lon == null || payload.lon === "" ? null : Number(payload.lon);
+  const clientId = typeof payload.clientId === "string" ? payload.clientId : clientIdArg;
+
+  if (kind === "text") {
+    if (!body) throw new AppError("VALIDATION_ERROR", "Pesan tidak boleh kosong.", 400);
+  }
+  if (kind === "image" || kind === "file") {
+    if (!fileUrl) throw new AppError("VALIDATION_ERROR", "File belum siap dikirim.", 400);
+    if (!(fileUrl.startsWith("/") || fileUrl.startsWith("https://"))) throw new AppError("VALIDATION_ERROR", "URL file tidak valid.", 400);
+  }
+  if (kind === "location") {
+    if (lat == null || lon == null || !Number.isFinite(lat) || !Number.isFinite(lon)) {
+      throw new AppError("VALIDATION_ERROR", "Lokasi tidak valid.", 400);
+    }
+  }
   if (body.length > MAX_MESSAGE_LENGTH) {
     throw new AppError("VALIDATION_ERROR", `Pesan terlalu panjang (maksimal ${MAX_MESSAGE_LENGTH} karakter).`, 400);
   }
+
   const { thread } = getOrCreateThread(senderId, recipientId);
   const now = nowIso();
   const message: ChatMessageView = {
     id: `msg_${randomUUID()}`,
     threadId: thread.id,
     senderId,
+    kind,
     body,
+    fileUrl: fileUrl || null,
+    fileName: fileName || null,
+    fileMime: fileMime || null,
+    fileSize: fileSize != null && Number.isFinite(fileSize) ? fileSize : null,
+    lat,
+    lon,
     createdAt: now,
     readAt: null,
   };
   transaction((db) => {
-    db.prepare("INSERT INTO chat_messages (id, threadId, senderId, body, createdAt, readAt) VALUES (?, ?, ?, ?, ?, NULL)").run(
+    db.prepare(
+      "INSERT INTO chat_messages (id, threadId, senderId, kind, body, fileUrl, fileName, fileMime, fileSize, lat, lon, createdAt, readAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)",
+    ).run(
       message.id,
       message.threadId,
       message.senderId,
+      message.kind,
       message.body,
+      message.fileUrl,
+      message.fileName,
+      message.fileMime,
+      message.fileSize,
+      message.lat,
+      message.lon,
       message.createdAt,
     );
     db.prepare("UPDATE chat_threads SET updatedAt = ? WHERE id = ?").run(now, thread.id);
@@ -238,7 +301,6 @@ export function sendChatMessage(
   return { message, threadId: thread.id, recipientId, senderId, clientId: safeClientId };
 }
 
-/** Tandai pesan dari lawan bicara sebagai dibaca; dipakai saat chat sedang terbuka. */
 export function markChatRead(userId: string, otherId: string): { threadId: string | null; otherId: string; changed: number } {
   getPartnerOrThrow(userId, otherId);
   return transaction((db) => {
@@ -253,7 +315,6 @@ export function markChatRead(userId: string, otherId: string): { threadId: strin
   });
 }
 
-/** Jumlah pesan belum dibaca untuk indikator di UI. */
 export function countUnreadChats(userId: string): number {
   const row = getDb()
     .prepare(

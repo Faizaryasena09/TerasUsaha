@@ -11,8 +11,15 @@ export default async function RegisterPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await getCurrentUser();
-  if (user) redirect(user.role === "admin" ? "/admin" : user.role === "mitra" ? "/mitra" : "/");
   const sp = await searchParams;
-  const raw = Array.isArray(sp.role) ? sp.role[0] : sp.role;
-  return <RegisterForms initialRole={raw === "mitra" ? "mitra" : "customer"} />;
+  const one = (k: string) => {
+    const v = sp[k];
+    return Array.isArray(v) ? v[0] : v;
+  };
+  const nextRaw = one("next") ?? "";
+  const next = nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "";
+  if (user) redirect(next || (user.role === "admin" ? "/admin" : user.role === "mitra" ? "/mitra" : "/"));
+  const raw = one("role");
+  const ref = (one("ref") ?? "").trim().slice(0, 32);
+  return <RegisterForms initialRole={raw === "mitra" ? "mitra" : "customer"} next={next} inviteCode={ref} />;
 }

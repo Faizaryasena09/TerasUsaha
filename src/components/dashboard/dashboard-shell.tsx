@@ -12,8 +12,10 @@ import {
   LogOut,
   Megaphone,
   MessageCircle,
+  MessageSquareWarning,
   Package,
   Settings,
+  Stamp,
   Store,
   Tags,
   Users,
@@ -39,7 +41,9 @@ export type DashIcon =
   | "users"
   | "transactions"
   | "categories"
-  | "chat";
+  | "chat"
+  | "reports"
+  | "stamps";
 
 const ICONS: Record<DashIcon, LucideIcon> = {
   dashboard: LayoutDashboard,
@@ -54,6 +58,8 @@ const ICONS: Record<DashIcon, LucideIcon> = {
   transactions: Wallet,
   categories: Tags,
   chat: MessageCircle,
+  reports: MessageSquareWarning,
+  stamps: Stamp,
 };
 
 export interface DashNavItem {

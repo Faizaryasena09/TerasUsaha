@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@source not "../../video-production";
+@source not "../../output-demo";
+@source not "../../.tmp";
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;

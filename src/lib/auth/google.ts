@@ -8,7 +8,7 @@ export function isGoogleConfigured(): boolean {
 /**
  * Origin publik aplikasi (tanpa garis miring di akhir).
  * Utamakan NEXT_PUBLIC_APP_URL; bila kosong, pakai header proxy (x-forwarded-*)
- * lalu origin request — sehingga mengikuti URL yang dibuka di browser.
+ * lalu origin request  -  sehingga mengikuti URL yang dibuka di browser.
  */
 export function googleOrigin(request: NextRequest): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");

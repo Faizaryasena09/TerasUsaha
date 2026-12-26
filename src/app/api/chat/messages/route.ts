@@ -29,14 +29,24 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/** Kirim pesan (fallback REST; jalur utama lewat WebSocket). */
+/** Kirim pesan (teks/gambar/file/lokasi). */
 export async function POST(request: NextRequest) {
   const user = await getActionUser();
   if (!user) return NextResponse.json({ ok: false, error: "Silakan masuk terlebih dahulu." }, { status: 401 });
   try {
-    const body = (await request.json().catch(() => ({}))) as { to?: unknown; body?: unknown; clientId?: unknown };
+    const body = (await request.json().catch(() => ({}))) as any;
     const to = String(body.to ?? "").trim();
-    const result = sendChatMessage(user.id, to, body.body, typeof body.clientId === "string" ? body.clientId : undefined);
+    const result = sendChatMessage(user.id, to, {
+      body: body.body,
+      kind: body.kind,
+      fileUrl: body.fileUrl,
+      fileName: body.fileName,
+      fileMime: body.fileMime,
+      fileSize: body.fileSize,
+      lat: body.lat,
+      lon: body.lon,
+      clientId: typeof body.clientId === "string" ? body.clientId : undefined,
+    });
     broadcastChat([result.senderId, result.recipientId], {
       type: "message",
       message: result.message,

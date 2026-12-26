@@ -1,0 +1,717 @@
+[
+  {
+    "start": 0.8,
+    "end": 1.47,
+    "text": "Perkenalkan"
+  },
+  {
+    "start": 1.52,
+    "end": 3.04,
+    "text": "kami dari tim ArwestCode"
+  },
+  {
+    "start": 3.09,
+    "end": 4.675,
+    "text": "SMA IT Abu Bakar Boarding"
+  },
+  {
+    "start": 4.725,
+    "end": 5.853,
+    "text": "School Kulon Progo"
+  },
+  {
+    "start": 5.903,
+    "end": 8.405,
+    "text": "mempersembahkan sebuah platform digital"
+  },
+  {
+    "start": 8.455,
+    "end": 10.302,
+    "text": "untuk mendukung produk lokal."
+  },
+  {
+    "start": 11.967,
+    "end": 12.746,
+    "text": "TerasUsaha."
+  },
+  {
+    "start": 12.796,
+    "end": 16.137,
+    "text": "Platform digital untuk menemukan produk lokal"
+  },
+  {
+    "start": 16.187,
+    "end": 19.302,
+    "text": "dan mengembangkan usaha Melalui TerasUsaha"
+  },
+  {
+    "start": 19.352,
+    "end": 22.015,
+    "text": "pembeli dan pelaku UMKM dipertemukan"
+  },
+  {
+    "start": 22.065,
+    "end": 24.276,
+    "text": "dalam satu ekosistem yang rapi"
+  },
+  {
+    "start": 24.326,
+    "end": 25.406,
+    "text": "mudah digunakan"
+  },
+  {
+    "start": 25.456,
+    "end": 26.989,
+    "text": "dan saling mendukung."
+  },
+  {
+    "start": 28.433,
+    "end": 31.374,
+    "text": "Banyak pelaku UMKM memiliki produk berkualitas"
+  },
+  {
+    "start": 31.424,
+    "end": 33.65,
+    "text": "tetapi belum memiliki ruang digital"
+  },
+  {
+    "start": 33.7,
+    "end": 35.925,
+    "text": "yang memadai untuk menjangkau lebih"
+  },
+  {
+    "start": 35.975,
+    "end": 36.901,
+    "text": "banyak pembeli."
+  },
+  {
+    "start": 36.951,
+    "end": 37.681,
+    "text": "Di sisi lain"
+  },
+  {
+    "start": 37.731,
+    "end": 39.566,
+    "text": "pembeli juga membutuhkan cara"
+  },
+  {
+    "start": 39.616,
+    "end": 42.102,
+    "text": "yang mudah untuk menemukan produk lokal"
+  },
+  {
+    "start": 42.152,
+    "end": 43.272,
+    "text": "di sekitar mereka."
+  },
+  {
+    "start": 43.322,
+    "end": 45.483,
+    "text": "TerasUsaha hadir sebagai jembatan."
+  },
+  {
+    "start": 45.533,
+    "end": 47.109,
+    "text": "Cara daftarnya pun mudah."
+  },
+  {
+    "start": 47.159,
+    "end": 49.384,
+    "text": "Pengguna bisa masuk sebagai pembeli"
+  },
+  {
+    "start": 49.434,
+    "end": 51.205,
+    "text": "atau mendaftar sebagai mitra"
+  },
+  {
+    "start": 51.255,
+    "end": 52.635,
+    "text": "untuk mulai berjualan."
+  },
+  {
+    "start": 52.685,
+    "end": 55.626,
+    "text": "Platform ini membantu menampilkan produk lokal"
+  },
+  {
+    "start": 55.676,
+    "end": 57.381,
+    "text": "memudahkan proses pemesanan"
+  },
+  {
+    "start": 57.431,
+    "end": 59.787,
+    "text": "dan mendukung pengelolaan usaha dalam"
+  },
+  {
+    "start": 59.837,
+    "end": 60.567,
+    "text": "satu tempat."
+  },
+  {
+    "start": 62.233,
+    "end": 63.371,
+    "text": "Di halaman utama"
+  },
+  {
+    "start": 63.421,
+    "end": 66.339,
+    "text": "pengguna dapat langsung melihat kategori"
+  },
+  {
+    "start": 66.389,
+    "end": 67.452,
+    "text": "produk unggulan"
+  },
+  {
+    "start": 67.502,
+    "end": 68.862,
+    "text": "dan direktori toko."
+  },
+  {
+    "start": 68.912,
+    "end": 71.014,
+    "text": "Saat masuk ke halaman jelajah"
+  },
+  {
+    "start": 71.064,
+    "end": 73.537,
+    "text": "pengguna bisa mengetik nama produk"
+  },
+  {
+    "start": 73.587,
+    "end": 76.134,
+    "text": "lalu memfilter kategori harga promo"
+  },
+  {
+    "start": 76.184,
+    "end": 77.025,
+    "text": "ketersediaan"
+  },
+  {
+    "start": 77.075,
+    "end": 78.731,
+    "text": "sampai urutan terdekat."
+  },
+  {
+    "start": 78.781,
+    "end": 81.626,
+    "text": "Hasil pencarian langsung muncul sebagai"
+  },
+  {
+    "start": 81.676,
+    "end": 83.852,
+    "text": "kartu produk dengan foto harga"
+  },
+  {
+    "start": 83.902,
+    "end": 84.891,
+    "text": "dan nama toko."
+  },
+  {
+    "start": 84.941,
+    "end": 87.859,
+    "text": "Pengguna juga dapat membuka halaman toko"
+  },
+  {
+    "start": 87.909,
+    "end": 89.788,
+    "text": "untuk melihat profil usaha"
+  },
+  {
+    "start": 89.838,
+    "end": 90.901,
+    "text": "jam operasional"
+  },
+  {
+    "start": 90.951,
+    "end": 92.089,
+    "text": "lokasi pada peta"
+  },
+  {
+    "start": 92.139,
+    "end": 94.463,
+    "text": "dan daftar produk yang tersedia."
+  },
+  {
+    "start": 96.1,
+    "end": 99.059,
+    "text": "Sekarang kita masuk ke pengalaman pembeli."
+  },
+  {
+    "start": 99.109,
+    "end": 100.492,
+    "text": "Dari halaman jelajah"
+  },
+  {
+    "start": 100.542,
+    "end": 103.215,
+    "text": "pengguna mencari produk memilih filter"
+  },
+  {
+    "start": 103.265,
+    "end": 105.794,
+    "text": "lalu membuka produk yang diinginkan."
+  },
+  {
+    "start": 105.844,
+    "end": 108.015,
+    "text": "Di halaman detail terlihat foto"
+  },
+  {
+    "start": 108.065,
+    "end": 109.448,
+    "text": "harga stok deskripsi"
+  },
+  {
+    "start": 109.498,
+    "end": 110.451,
+    "text": "dan toko asal."
+  },
+  {
+    "start": 110.501,
+    "end": 113.46,
+    "text": "Pembeli bisa menambah produk ke keranjang."
+  },
+  {
+    "start": 113.51,
+    "end": 114.32,
+    "text": "Di keranjang"
+  },
+  {
+    "start": 114.37,
+    "end": 115.609,
+    "text": "item tetap tertata"
+  },
+  {
+    "start": 115.659,
+    "end": 117.902,
+    "text": "lalu pembeli lanjut ke checkout."
+  },
+  {
+    "start": 117.952,
+    "end": 118.69,
+    "text": "Di checkout"
+  },
+  {
+    "start": 118.74,
+    "end": 121.126,
+    "text": "pembeli memilih metode pembayaran."
+  },
+  {
+    "start": 121.176,
+    "end": 122.487,
+    "text": "Bisa pakai TerasPay"
+  },
+  {
+    "start": 122.537,
+    "end": 124.565,
+    "text": "atau transfer dan QRIS manual"
+  },
+  {
+    "start": 124.615,
+    "end": 126.786,
+    "text": "dengan unggah bukti pembayaran."
+  },
+  {
+    "start": 126.836,
+    "end": 129.437,
+    "text": "Pembayaran TerasPay diproses langsung"
+  },
+  {
+    "start": 129.487,
+    "end": 130.942,
+    "text": "dan tercatat otomatis"
+  },
+  {
+    "start": 130.992,
+    "end": 133.378,
+    "text": "sedangkan transfer atau QRIS dicek"
+  },
+  {
+    "start": 133.428,
+    "end": 136.028,
+    "text": "lewat bukti pembayaran agar transaksi"
+  },
+  {
+    "start": 136.078,
+    "end": 137.533,
+    "text": "tetap aman dan jelas."
+  },
+  {
+    "start": 137.583,
+    "end": 139.682,
+    "text": "Pembeli juga bisa menukar poin"
+  },
+  {
+    "start": 139.732,
+    "end": 141.33,
+    "text": "sebagai potongan harga."
+  },
+  {
+    "start": 141.38,
+    "end": 142.906,
+    "text": "Setelah pesanan dibuat"
+  },
+  {
+    "start": 142.956,
+    "end": 145.342,
+    "text": "statusnya bisa dipantau di halaman"
+  },
+  {
+    "start": 145.392,
+    "end": 146.202,
+    "text": "Pesanan Saya"
+  },
+  {
+    "start": 146.252,
+    "end": 148.352,
+    "text": "lengkap dengan rincian pesanan"
+  },
+  {
+    "start": 148.402,
+    "end": 149.856,
+    "text": "dan bukti pembayaran."
+  },
+  {
+    "start": 149.906,
+    "end": 151.504,
+    "text": "Lalu di Dompet TerasPay"
+  },
+  {
+    "start": 151.554,
+    "end": 153.438,
+    "text": "pengguna bisa melihat saldo"
+  },
+  {
+    "start": 153.488,
+    "end": 154.585,
+    "text": "melakukan top up"
+  },
+  {
+    "start": 154.635,
+    "end": 156.734,
+    "text": "dan melihat riwayat transaksi."
+  },
+  {
+    "start": 156.784,
+    "end": 158.454,
+    "text": "Ada juga Poin dan Reward"
+  },
+  {
+    "start": 158.504,
+    "end": 160.46,
+    "text": "chat internal dengan penjual"
+  },
+  {
+    "start": 160.51,
+    "end": 163.039,
+    "text": "serta TerasAI untuk rekomendasi menu"
+  },
+  {
+    "start": 163.089,
+    "end": 164.042,
+    "text": "dan ide resep."
+  },
+  {
+    "start": 166.0,
+    "end": 167.71,
+    "text": "Selanjutnya sisi mitra."
+  },
+  {
+    "start": 167.76,
+    "end": 168.858,
+    "text": "Di dasbor mitra"
+  },
+  {
+    "start": 168.908,
+    "end": 172.302,
+    "text": "pelaku usaha bisa melihat ringkasan penjualan"
+  },
+  {
+    "start": 172.352,
+    "end": 173.297,
+    "text": "pesanan masuk"
+  },
+  {
+    "start": 173.347,
+    "end": 174.598,
+    "text": "dan kondisi toko."
+  },
+  {
+    "start": 174.648,
+    "end": 175.823,
+    "text": "Pada menu Produk"
+  },
+  {
+    "start": 175.873,
+    "end": 179.113,
+    "text": "mitra dapat menambah mengubah menonaktifkan"
+  },
+  {
+    "start": 179.163,
+    "end": 181.792,
+    "text": "atau menghapus produk termasuk foto"
+  },
+  {
+    "start": 181.842,
+    "end": 184.394,
+    "text": "harga stok kategori dan deskripsi."
+  },
+  {
+    "start": 184.444,
+    "end": 185.542,
+    "text": "Di menu Pesanan"
+  },
+  {
+    "start": 185.592,
+    "end": 188.297,
+    "text": "mitra memverifikasi bukti pembayaran"
+  },
+  {
+    "start": 188.347,
+    "end": 190.67,
+    "text": "memproses pesanan menandai siap"
+  },
+  {
+    "start": 190.72,
+    "end": 192.277,
+    "text": "menyelesaikan pesanan"
+  },
+  {
+    "start": 192.327,
+    "end": 195.185,
+    "text": "atau menolak dengan alasan yang jelas."
+  },
+  {
+    "start": 195.235,
+    "end": 196.103,
+    "text": "Di menu Toko"
+  },
+  {
+    "start": 196.153,
+    "end": 198.705,
+    "text": "mitra mengatur profil usaha alamat"
+  },
+  {
+    "start": 198.755,
+    "end": 199.547,
+    "text": "lokasi peta"
+  },
+  {
+    "start": 199.597,
+    "end": 201.231,
+    "text": "jam operasional harian"
+  },
+  {
+    "start": 201.281,
+    "end": 202.915,
+    "text": "status buka atau tutup"
+  },
+  {
+    "start": 202.965,
+    "end": 204.981,
+    "text": "serta informasi pembayaran."
+  },
+  {
+    "start": 205.031,
+    "end": 207.583,
+    "text": "Mitra juga bisa mengaktifkan harga"
+  },
+  {
+    "start": 207.633,
+    "end": 210.262,
+    "text": "jelang tutup supaya produk tertentu"
+  },
+  {
+    "start": 210.312,
+    "end": 212.328,
+    "text": "didiskon sebelum toko tutup"
+  },
+  {
+    "start": 212.378,
+    "end": 213.552,
+    "text": "dan cepat habis."
+  },
+  {
+    "start": 213.602,
+    "end": 216.155,
+    "text": "Untuk mitra TerasPlus atau TerasGo"
+  },
+  {
+    "start": 216.205,
+    "end": 218.527,
+    "text": "toko bisa punya halaman sendiri"
+  },
+  {
+    "start": 218.577,
+    "end": 223.195,
+    "text": "dengan URL khusus misalnya terasusaha.sensrvr.my.id/tokosaya."
+  },
+  {
+    "start": 223.245,
+    "end": 225.032,
+    "text": "URL ini bisa diubah satu"
+  },
+  {
+    "start": 225.082,
+    "end": 226.486,
+    "text": "kali dalam sebulan."
+  },
+  {
+    "start": 226.536,
+    "end": 228.782,
+    "text": "Mitra juga punya fitur Promosi"
+  },
+  {
+    "start": 228.832,
+    "end": 229.394,
+    "text": "Analitik"
+  },
+  {
+    "start": 229.444,
+    "end": 232.226,
+    "text": "serta langganan TerasPlus dan TerasGo"
+  },
+  {
+    "start": 232.276,
+    "end": 234.752,
+    "text": "untuk membuka fitur dan jangkauan"
+  },
+  {
+    "start": 234.802,
+    "end": 235.67,
+    "text": "lebih besar."
+  },
+  {
+    "start": 237.633,
+    "end": 240.097,
+    "text": "TerasUsaha juga dilengkapi panel admin"
+  },
+  {
+    "start": 240.147,
+    "end": 243.537,
+    "text": "untuk menjaga operasional platform tetap terkontrol."
+  },
+  {
+    "start": 243.587,
+    "end": 245.72,
+    "text": "Admin dapat melihat ringkasan KPI"
+  },
+  {
+    "start": 245.77,
+    "end": 246.911,
+    "text": "mengelola pengguna"
+  },
+  {
+    "start": 246.961,
+    "end": 248.631,
+    "text": "memantau data mitra produk"
+  },
+  {
+    "start": 248.681,
+    "end": 249.359,
+    "text": "dan pesanan"
+  },
+  {
+    "start": 249.409,
+    "end": 252.071,
+    "text": "serta menangani transaksi top up TerasPay"
+  },
+  {
+    "start": 252.121,
+    "end": 254.32,
+    "text": "dengan persetujuan atau penolakan."
+  },
+  {
+    "start": 254.37,
+    "end": 256.503,
+    "text": "Admin juga dapat mengatur promosi"
+  },
+  {
+    "start": 256.553,
+    "end": 258.29,
+    "text": "atau banner kategori produk"
+  },
+  {
+    "start": 258.34,
+    "end": 259.745,
+    "text": "dan pengaturan sistem."
+  },
+  {
+    "start": 259.795,
+    "end": 262.325,
+    "text": "Dengan alur yang terhubung dari katalog"
+  },
+  {
+    "start": 262.375,
+    "end": 264.244,
+    "text": "pesanan pembayaran komunikasi"
+  },
+  {
+    "start": 264.294,
+    "end": 266.03,
+    "text": "hingga pengelolaan platform"
+  },
+  {
+    "start": 266.08,
+    "end": 269.404,
+    "text": "TerasUsaha membantu pembeli berbelanja lebih nyaman"
+  },
+  {
+    "start": 269.454,
+    "end": 272.116,
+    "text": "membantu mitra mengelola usaha lebih rapi"
+  },
+  {
+    "start": 272.166,
+    "end": 274.365,
+    "text": "dan membantu admin menjaga layanan"
+  },
+  {
+    "start": 274.415,
+    "end": 276.151,
+    "text": "tetap berjalan dengan baik."
+  },
+  {
+    "start": 278.0,
+    "end": 278.926,
+    "text": "TerasUsaha."
+  },
+  {
+    "start": 278.976,
+    "end": 281.589,
+    "text": "Bersama mendukung produk lokal"
+  },
+  {
+    "start": 281.639,
+    "end": 284.074,
+    "text": "bersama mengembangkan usaha."
+  },
+  {
+    "start": 284.124,
+    "end": 286.648,
+    "text": "Sebuah karya dari ArwestCode."
+  },
+  {
+    "start": 286.698,
+    "end": 288.955,
+    "text": "Girindhra Luhpari Abdullah"
+  },
+  {
+    "start": 289.005,
+    "end": 291.085,
+    "text": "dan Faiz Resta Aryasena."
+  },
+  {
+    "start": 291.135,
+    "end": 293.304,
+    "text": "SMA IT Abu Bakar Boarding"
+  },
+  {
+    "start": 293.354,
+    "end": 294.99,
+    "text": "School Kulon Progo."
+  }
+]

@@ -134,19 +134,19 @@ export default async function CustomerRewardsPage() {
                 <Crown className="size-4 text-amber-500" /> Paket Mitra Anda
               </p>
               <p className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">
-                {plan === "go" ? "TerasUsaha Go" : plan === "plus" ? "TerasUsaha Plus" : "Reguler"}
+                {plan === "go" ? "TerasGo" : plan === "plus" ? "TerasPlus" : "Reguler"}
               </p>
               <p className="mt-1 text-xs text-muted">
                 {limits.canHighlight
-                  ? `${limits.bannerSlots} slot promosi aktif · biaya admin ${formatRupiah(limits.adminFeePerPortion)}/porsi · AI Koki ${limits.aiDailyLimit}×/hari`
-                  : `Biaya admin ${formatRupiah(limits.adminFeePerPortion)}/porsi · AI Koki ${limits.aiDailyLimit}×/hari · belum ada slot promosi`}
+                  ? `${limits.bannerSlots} slot promosi aktif · biaya admin ${formatRupiah(limits.adminFeePerPortion)}/porsi · TerasAI ${limits.aiDailyLimit}×/hari`
+                  : `Biaya admin ${formatRupiah(limits.adminFeePerPortion)}/porsi · TerasAI ${limits.aiDailyLimit}×/hari · belum ada slot promosi`}
               </p>
               <div className="mt-4 rounded-2xl border border-line bg-background p-4 text-xs leading-relaxed text-muted">
                 <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
                   <Megaphone className="size-4 text-primary" /> Tukar poin jadi slot promosi
                 </p>
                 <p className="mt-1.5">
-                  {POINT_RULES.bannerSlotCost} poin = 1 slot produk di banner utama. {POINT_RULES.extraPlusGoSlotCost} poin = 1 slot produk unggulan tambahan (khusus Plus/Go aktif).
+                  {POINT_RULES.bannerSlotCost} poin = 1 slot produk di banner utama. {POINT_RULES.extraPlusGoSlotCost} poin = 1 slot produk unggulan tambahan (khusus TerasPlus/TerasGo aktif).
                 </p>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -165,7 +165,7 @@ export default async function CustomerRewardsPage() {
               </p>
               <p className="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Tumbuh bersama TerasUsaha</p>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                Daftarkan usaha Anda sebagai mitra dan dapatkan {POINT_RULES.welcomeMitra} poin bonus, halaman toko, serta paket Plus/Go untuk menjangkau lebih banyak pembeli.
+                Daftarkan usaha Anda sebagai mitra dan dapatkan {POINT_RULES.welcomeMitra} poin bonus, halaman toko, serta paket TerasPlus/TerasGo untuk menjangkau lebih banyak pembeli.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button asChild>

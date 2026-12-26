@@ -115,7 +115,7 @@ export function SiteHeader({ user }: { user: SafeUser | null }) {
               onClick={() => window.dispatchEvent(new Event(OPEN_AI_EVENT))}
               className="hidden items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink transition-colors hover:border-primary/40 hover:bg-primary-soft sm:inline-flex"
             >
-              <ChefHat className="size-4 text-accent" aria-hidden="true" /> AI Koki
+              <ChefHat className="size-4 text-accent" aria-hidden="true" /> TerasAI
             </button>
 
             {user ? (
@@ -206,7 +206,7 @@ export function SiteHeader({ user }: { user: SafeUser | null }) {
                   ) : null}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem disabled={loggingOut} onSelect={(e) => { e.preventDefault(); void handleLogout(); }} className="text-danger focus:bg-red-50 focus:text-danger">
-                    <LogOut /> {loggingOut ? "Keluar…" : "Keluar"}
+                    <LogOut /> {loggingOut ? "Keluar..." : "Keluar"}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -227,9 +227,9 @@ export function SiteHeader({ user }: { user: SafeUser | null }) {
       <CartDrawer />
       <AiLauncher user={user} />
 
-      {/* Navigasi bawah khusus mobile */}
+      {/* Navigasi bawah mobile & tablet */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
         aria-label="Navigasi bawah"
       >
         <div className="grid grid-cols-5">

@@ -11,14 +11,22 @@ export default async function MitraStorePage() {
   const user = findUserById(sessionUser.id);
   if (!user) return null;
   const limits = getPlanLimits(user);
+  const slugUpdatedAt = user.storeSlugUpdatedAt;
+  const nextSlugChangeAt = slugUpdatedAt
+    ? new Date(new Date(slugUpdatedAt).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString()
+    : null;
 
   return (
     <StoreSettings
       storeId={user.id}
       plan={limits.plan}
+      canCustomSlug={true}
       isClosed={user.isClosed === 1}
+      slugUpdatedAt={slugUpdatedAt}
+      nextSlugChangeAt={nextSlugChangeAt}
       initial={{
         storeName: user.storeName ?? "",
+        storeSlug: user.storeSlug ?? "",
         storeDesc: user.storeDesc ?? "",
         storePhoto: user.storePhoto ?? "",
         storeCover: user.storeCover ?? "",

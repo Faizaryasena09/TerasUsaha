@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -40,7 +40,7 @@ import type { Topup, WalletTransaction } from "@/types/models";
 const PRESETS = [20_000, 50_000, 100_000, 250_000, 500_000, 1_000_000];
 
 const WALLET_TYPE_LABEL: Record<string, string> = {
-  topup: "Top up saldo",
+  topup: "Isi saldo TerasPay",
   pembayaran: "Pembayaran pesanan",
   refund: "Refund pesanan",
   penyesuaian_admin: "Penyesuaian admin",
@@ -134,7 +134,7 @@ function TopupItem({
         <div className="min-w-0">
           <p className="font-display text-lg font-extrabold text-ink">{formatRupiah(topup.amount)}</p>
           <p className="mt-0.5 text-xs text-muted">
-            #{topup.id} · Diajukan {formatDateTime(topup.createdAt)}
+            #{topup.id} Â· Diajukan {formatDateTime(topup.createdAt)}
           </p>
           {topup.note ? <p className="mt-1 text-xs text-muted">Catatan: {topup.note}</p> : null}
         </div>
@@ -209,7 +209,7 @@ function TopupItem({
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" onClick={() => void sendProof()} disabled={sending || !proofUrl}>
               {sending ? <Loader2 className="size-3.5 animate-spin" /> : <ShieldCheck className="size-3.5" />}
-              {sending ? "Mengirim…" : "Kirim Bukti Transfer"}
+              {sending ? "Mengirimâ€¦" : "Kirim Bukti Transfer"}
             </Button>
             <Button size="sm" variant="outline" onClick={() => setOpen(false)} disabled={sending}>
               Batal
@@ -318,9 +318,9 @@ export function WalletClient({
       {/* Ringkasan saldo */}
       <div className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
         <section className="overflow-hidden rounded-2xl bg-primary-dark p-6 text-white sm:p-8">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-200">Saldo TerasUsaha</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-200">Saldo TerasPay</p>
           <p className="mt-3 font-display text-4xl font-extrabold tracking-tight">{formatRupiah(balance)}</p>
-          <p className="mt-2 max-w-md text-xs leading-relaxed text-emerald-50/80">Saldo dapat dipakai untuk belanja di semua mitra dan membeli langganan Plus/Go.</p>
+          <p className="mt-2 max-w-md text-xs leading-relaxed text-emerald-50/80">Saldo dapat dipakai untuk belanja di semua mitra dan membeli langganan TerasPlus/TerasGo.</p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Button asChild variant="accent" size="sm">
               <a href="#topup-form">
@@ -385,8 +385,8 @@ export function WalletClient({
                   placeholder="Contoh: 75.000"
                 />
                 <p className="mt-1.5 text-xs text-muted">
-                  Min. {formatRupiah(BUSINESS.topupMinAmount)} · Maks. {formatRupiah(BUSINESS.topupMaxAmount)}
-                  {amount > 0 ? <> · Nominal: <strong className="text-ink">{formatRupiah(amount)}</strong></> : null}
+                  Min. {formatRupiah(BUSINESS.topupMinAmount)} Â· Maks. {formatRupiah(BUSINESS.topupMaxAmount)}
+                  {amount > 0 ? <> Â· Nominal: <strong className="text-ink">{formatRupiah(amount)}</strong></> : null}
                 </p>
               </div>
               <div>
@@ -397,7 +397,7 @@ export function WalletClient({
 
             <Button className="mt-4 w-full sm:w-auto" onClick={() => void createTopup()} disabled={creating || !amountValid}>
               {creating ? <Loader2 className="size-4 animate-spin" /> : <ReceiptText className="size-4" />}
-              {creating ? "Membuat tagihan…" : "Buat Tagihan Top Up"}
+              {creating ? "Membuat tagihanâ€¦" : "Buat Tagihan Top Up"}
             </Button>
           </section>
 
@@ -447,7 +447,7 @@ export function WalletClient({
                   </div>
                   <Button className="mt-3 w-full" onClick={() => void sendActiveProof()} disabled={sendingActive || !activeProofUrl}>
                     {sendingActive ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
-                    {sendingActive ? "Mengirim bukti…" : "Kirim Bukti Transfer"}
+                    {sendingActive ? "Mengirim buktiâ€¦" : "Kirim Bukti Transfer"}
                   </Button>
                 </div>
                 <div className="rounded-2xl bg-primary-soft p-4 text-xs leading-relaxed text-primary-dark">
@@ -522,7 +522,7 @@ export function WalletClient({
                     </div>
                     <div className="shrink-0 text-right">
                       <p className={cn("text-sm font-bold", incoming ? "text-emerald-700" : "text-rose-700")}>
-                        {incoming ? "+" : "−"} {formatRupiah(Math.abs(tx.amount))}
+                        {incoming ? "+" : "âˆ’"} {formatRupiah(Math.abs(tx.amount))}
                       </p>
                       <p className="text-[11px] text-muted">Saldo {formatRupiah(tx.balanceAfter)}</p>
                     </div>
@@ -536,3 +536,4 @@ export function WalletClient({
     </div>
   );
 }
+

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -81,7 +81,7 @@ const TOPUP_FILTERS: { key: string; label: string }[] = [
 ];
 
 const WALLET_TYPE_LABEL: Record<string, string> = {
-  topup: "Top up saldo",
+  topup: "Top up TerasPay",
   pembayaran: "Pembayaran pesanan",
   refund: "Refund pesanan",
   penyesuaian_admin: "Penyesuaian admin",
@@ -265,7 +265,7 @@ export function TransactionsAdminClient({
             <Crown className="size-3.5 text-amber-500" /> Pendapatan Langganan
           </p>
           <p className="mt-1.5 font-display text-2xl font-extrabold text-ink">{formatRupiah(membershipRevenue)}</p>
-          <p className="mt-1 text-[11px] text-muted">Tidak termasuk paket Plus yang di-upgrade ke Go</p>
+          <p className="mt-1 text-[11px] text-muted">Tidak termasuk paket TerasPlus yang di-upgrade ke Go</p>
         </div>
       </div>
 
@@ -330,7 +330,7 @@ export function TransactionsAdminClient({
                       <div className="min-w-0">
                         <p className="font-display text-xl font-extrabold text-ink">{formatRupiah(t.amount)}</p>
                         <p className="mt-0.5 text-xs text-muted">
-                          #{t.id} · Diajukan {formatDateTime(t.createdAt)}
+                          #{t.id} Â· Diajukan {formatDateTime(t.createdAt)}
                         </p>
                       </div>
                       <TopupStatusBadge status={t.status} />
@@ -343,7 +343,7 @@ export function TransactionsAdminClient({
                         <p className="text-xs text-muted">{t.userEmail}</p>
                         <p className="text-xs text-muted">
                           {t.userPhone || "tanpa nomor HP"}
-                          {t.storeName ? ` · Toko: ${t.storeName}` : ""}
+                          {t.storeName ? ` Â· Toko: ${t.storeName}` : ""}
                         </p>
                         {t.note ? (
                           <p className="mt-2 border-t border-line pt-2 text-xs leading-relaxed text-muted">
@@ -375,7 +375,7 @@ export function TransactionsAdminClient({
                     {t.adminNote ? (
                       <p className="mt-3 rounded-xl bg-background px-3.5 py-2.5 text-xs leading-relaxed text-muted">
                         Catatan admin: <span className="text-ink">{t.adminNote}</span>
-                        {t.reviewedAt ? ` · diproses ${formatDateTime(t.reviewedAt)}` : ""}
+                        {t.reviewedAt ? ` Â· diproses ${formatDateTime(t.reviewedAt)}` : ""}
                       </p>
                     ) : null}
 
@@ -441,7 +441,7 @@ export function TransactionsAdminClient({
                           </span>
                         </td>
                         <td className={cn("whitespace-nowrap px-5 py-3 font-bold", incoming ? "text-emerald-700" : "text-rose-700")}>
-                          {incoming ? "+" : "−"} {formatRupiah(Math.abs(w.amount))}
+                          {incoming ? "+" : "âˆ’"} {formatRupiah(Math.abs(w.amount))}
                         </td>
                         <td className="whitespace-nowrap px-5 py-3 font-medium text-ink">{formatRupiah(w.balanceAfter)}</td>
                         <td className="px-5 py-3 text-xs text-muted">{w.note || "-"}</td>
@@ -459,7 +459,7 @@ export function TransactionsAdminClient({
       {tab === "memberships" ? (
         <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-soft)]">
           {memberships.length === 0 ? (
-            <EmptyState title="Belum ada langganan" description="Pembelian paket Plus/Go oleh mitra akan tercatat di sini." />
+            <EmptyState title="Belum ada langganan" description="Pembelian paket TerasPlus/TerasGo oleh mitra akan tercatat di sini." />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[860px] text-left text-sm">
@@ -478,7 +478,7 @@ export function TransactionsAdminClient({
                     <tr key={m.id}>
                       <td className="px-5 py-3">
                         <p className="font-medium text-ink">{m.storeName ?? m.userName}</p>
-                        <p className="text-xs text-muted">{m.userName} · {m.userEmail}</p>
+                        <p className="text-xs text-muted">{m.userName} Â· {m.userEmail}</p>
                       </td>
                       <td className="px-5 py-3">
                         <Badge variant={m.plan === "go" ? "accent" : "default"}>{m.plan === "go" ? "Go" : "Plus"}</Badge>
@@ -539,7 +539,7 @@ export function TransactionsAdminClient({
                 </Button>
                 <Button onClick={() => void confirmApprove()} disabled={busyId !== null}>
                   {busyId !== null ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
-                  {busyId !== null ? "Memproses…" : "Ya, setujui top up"}
+                  {busyId !== null ? "Memprosesâ€¦" : "Ya, setujui top up"}
                 </Button>
               </DialogFooter>
             </>
@@ -582,7 +582,7 @@ export function TransactionsAdminClient({
                 </Button>
                 <Button variant="danger" onClick={() => void confirmReject()} disabled={busyId !== null}>
                   {busyId !== null ? <Loader2 className="size-4 animate-spin" /> : <XCircle className="size-4" />}
-                  {busyId !== null ? "Memproses…" : "Ya, tolak top up"}
+                  {busyId !== null ? "Memprosesâ€¦" : "Ya, tolak top up"}
                 </Button>
               </DialogFooter>
             </>
@@ -592,3 +592,4 @@ export function TransactionsAdminClient({
     </div>
   );
 }
+

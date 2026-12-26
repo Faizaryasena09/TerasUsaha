@@ -241,7 +241,7 @@ export function CategoriesAdminClient({ categories }: { categories: CategoryRow[
       <p className="mt-4 flex items-start gap-2 rounded-2xl border border-line bg-primary-soft px-4 py-3 text-xs leading-relaxed text-primary-dark">
         <FolderTree className="mt-0.5 size-4 shrink-0" />
         <span>
-          Kategori dengan produk tidak dapat dihapus. Nonaktifkan saja agar produk lama tetap memiliki kategori. Kategori &ldquo;Sayur &amp; Bahan Segar&rdquo; dipakai fitur ide resep AI Koki.
+          Kategori dengan produk tidak dapat dihapus. Nonaktifkan saja agar produk lama tetap memiliki kategori. Kategori &ldquo;Sayur &amp; Bahan Segar&rdquo; dipakai fitur ide resep TerasAI.
         </span>
       </p>
 
@@ -264,7 +264,7 @@ export function CategoriesAdminClient({ categories }: { categories: CategoryRow[
                 <Field label="Deskripsi" htmlFor="cat-desc" className="sm:col-span-2">
                   <Textarea id="cat-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={300} rows={2} placeholder="Penjelasan singkat isi kategori." />
                 </Field>
-                <Field label="Urutan Tampil" htmlFor="cat-order" hint="Angka kecil tampil lebih dulu (0–999).">
+                <Field label="Urutan Tampil" htmlFor="cat-order" hint="Angka kecil tampil lebih dulu (0-999).">
                   <Input id="cat-order" type="number" min={0} max={999} step={1} value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} required />
                 </Field>
                 <Field label="Nama Ikon" htmlFor="cat-icon" hint="Pilih salah satu ikon yang tersedia.">

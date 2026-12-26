@@ -1,0 +1,58 @@
+[
+  {
+    "id": "s01",
+    "file": "assets/audio/s01.mp3",
+    "srt": "assets/audio/s01.srt",
+    "duration": 9.552,
+    "text": "Perkenalkan, kami dari tim ArwestCode, SMA IT Abu Bakar Boarding School Kulon Progo, mempersembahkan sebuah platform digital untuk mendukung produk lokal."
+  },
+  {
+    "id": "s02",
+    "file": "assets/audio/s02.mp3",
+    "srt": "assets/audio/s02.srt",
+    "duration": 15.072,
+    "text": "TerasUsaha. Platform digital untuk menemukan produk lokal dan mengembangkan usaha. Melalui TerasUsaha, pembeli dan pelaku UMKM dipertemukan dalam satu ekosistem yang rapi, mudah digunakan, dan saling mendukung."
+  },
+  {
+    "id": "s03",
+    "file": "assets/audio/s03.mp3",
+    "srt": "assets/audio/s03.srt",
+    "duration": 24.336,
+    "text": "Banyak pelaku UMKM memiliki produk berkualitas, tetapi belum memiliki ruang digital yang memadai untuk menjangkau lebih banyak pembeli. Di sisi lain, pembeli juga membutuhkan cara yang mudah untuk menemukan produk lokal di sekitar mereka. TerasUsaha hadir sebagai jembatan. Platform ini membantu menampilkan produk lokal, memudahkan proses pemesanan, dan mendukung pengelolaan usaha dalam satu tempat."
+  },
+  {
+    "id": "s04",
+    "file": "assets/audio/s04.mp3",
+    "srt": "assets/audio/s04.srt",
+    "duration": 33.0,
+    "text": "Di halaman utama, pengguna dapat langsung melihat kategori, produk unggulan, dan direktori toko. Melalui halaman jelajah, produk bisa dicari berdasarkan nama, kategori, rentang harga, ketersediaan, promo, hingga urutan yang sesuai kebutuhan. Setiap produk ditampilkan dengan informasi yang jelas, mulai dari foto, harga, hingga toko asal. Pengguna juga dapat membuka halaman toko untuk melihat profil usaha, lokasi, jam operasional, dan daftar produk yang tersedia."
+  },
+  {
+    "id": "s05",
+    "file": "assets/audio/s05.mp3",
+    "srt": "assets/audio/s05.srt",
+    "duration": 37.44,
+    "text": "Sebagai pembeli, pengguna dapat membuka detail produk, memilih jumlah, lalu menambahkannya ke keranjang. Dari keranjang, pengguna melanjutkan ke checkout. TerasUsaha mendukung pembayaran dengan saldo TerasUsaha, atau melalui transfer dan QRIS manual dengan unggah bukti pembayaran. Pengguna juga dapat menukar poin sebagai potongan harga saat checkout. Setelah pesanan dibuat, statusnya bisa dipantau melalui halaman pesanan. Selain itu, tersedia halaman dompet untuk top up saldo, halaman poin dan reward, serta fitur chat internal untuk berkomunikasi langsung dengan penjual di dalam platform."
+  },
+  {
+    "id": "s06",
+    "file": "assets/audio/s06.mp3",
+    "srt": "assets/audio/s06.srt",
+    "duration": 32.952,
+    "text": "Untuk mitra usaha, TerasUsaha menyediakan dasbor dengan ringkasan aktivitas toko. Mitra dapat menambah dan mengelola produk, memantau pesanan masuk, lalu memperbarui status pesanan dari verifikasi hingga selesai. Pada halaman toko, mitra dapat mengatur informasi usaha, alamat, lokasi pada peta, jam operasional, serta status buka atau tutup toko. TerasUsaha juga menyediakan fitur promosi, analitik penjualan, dan pengelolaan langganan Plus dan Go untuk membantu mitra mengembangkan jangkauan usahanya."
+  },
+  {
+    "id": "s07",
+    "file": "assets/audio/s07.mp3",
+    "srt": "assets/audio/s07.srt",
+    "duration": 21.048,
+    "text": "Dengan alur yang terhubung, mulai dari katalog, pemesanan, pembayaran, hingga komunikasi, TerasUsaha membantu produk lokal lebih mudah ditemukan. Bagi mitra, platform ini menjadi ruang kerja digital yang sederhana untuk mengelola usaha. Bagi pembeli, pengalaman belanja produk lokal menjadi lebih praktis dan transparan."
+  },
+  {
+    "id": "s08",
+    "file": "assets/audio/s08.mp3",
+    "srt": "assets/audio/s08.srt",
+    "duration": 17.04,
+    "text": "TerasUsaha. Bersama mendukung produk lokal, bersama mengembangkan usaha. Sebuah karya dari ArwestCode. Girindhra Luhpari Abdullah, dan Faiz Resta Aryasena. SMA IT Abu Bakar Boarding School Kulon Progo."
+  }
+]

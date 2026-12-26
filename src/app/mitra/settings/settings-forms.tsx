@@ -12,7 +12,7 @@ import { PageHeading } from "@/components/dashboard/dashboard-shell";
 import { changePasswordAction, updateProfileAction } from "@/actions/auth.actions";
 import { formatDate, formatNumber, formatRupiah } from "@/lib/format";
 
-const PLAN_LABEL: Record<string, string> = { reguler: "Reguler", plus: "TerasUsaha Plus", go: "TerasUsaha Go" };
+const PLAN_LABEL: Record<string, string> = { reguler: "Reguler", plus: "TerasPlus", go: "TerasGo" };
 
 export function SettingsForms({
   initial,
@@ -107,7 +107,7 @@ export function SettingsForms({
     <div>
       <PageHeading
         title="Pengaturan Akun"
-        description="Kelola data pemilik, keamanan akun, dan pantau pemakaian fitur AI Koki."
+        description="Kelola data pemilik, keamanan akun, dan pantau pemakaian fitur TerasAI."
         actions={<Badge variant={account.plan === "reguler" ? "muted" : "default"}>Paket {PLAN_LABEL[account.plan] ?? account.plan}</Badge>}
       />
 
@@ -218,7 +218,7 @@ export function SettingsForms({
 
           <section className="rounded-2xl border border-line bg-primary-soft p-5">
             <h2 className="flex items-center gap-2 font-display font-bold text-primary-dark">
-              <Bot className="size-4" /> AI Koki Hari Ini
+              <Bot className="size-4" /> TerasAI Hari Ini
             </h2>
             <p className="mt-2 font-display text-2xl font-extrabold text-primary-dark">
               {ai.used}
@@ -232,7 +232,7 @@ export function SettingsForms({
             </p>
             {!ai.configured ? (
               <p className="mt-2 rounded-lg bg-amber-100 px-2.5 py-1.5 text-[11px] leading-relaxed text-amber-900">
-                Integrasi Gemini belum dikonfigurasi di server, sehingga AI Koki belum dapat menjawab.
+                TerasAI belum aktif di lingkungan ini. Hubungi admin jika fitur ini diperlukan.
               </p>
             ) : null}
           </section>

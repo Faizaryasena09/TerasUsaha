@@ -24,6 +24,7 @@ const productSchema = z.object({
   name: z.string().trim().min(2, "Nama produk minimal 2 karakter.").max(100),
   categoryId: z.string().min(1, "Pilih kategori produk."),
   description: z.string().trim().max(1000).optional().default(""),
+  keywords: z.string().trim().max(300).optional().default(""),
   price: z.coerce.number().int("Harga harus bilangan bulat.").min(0, "Harga tidak boleh negatif.").max(100_000_000),
   stock: z.coerce.number().int("Stok harus bilangan bulat.").min(0, "Stok tidak boleh negatif.").max(100_000),
   status: z.enum(["Tersedia", "Habis", "Nonaktif"]).optional(),
@@ -70,6 +71,7 @@ export async function toggleProductHighlightAction(input: unknown): Promise<Acti
 
 const storeSchema = z.object({
   storeName: z.string().trim().min(2, "Nama usaha minimal 2 karakter.").max(100),
+  storeSlug: z.string().trim().max(60).optional().default(""),
   storeDesc: z.string().trim().max(1000).optional().default(""),
   storePhoto: z.string().trim().max(500).optional().default(""),
   storeCover: z.string().trim().max(500).optional().default(""),

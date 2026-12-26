@@ -30,6 +30,7 @@ import type { LatLon } from "@/lib/maps";
 
 export interface StoreFormValues {
   storeName: string;
+  storeSlug: string;
   storeDesc: string;
   storePhoto: string;
   storeCover: string;
@@ -48,12 +49,18 @@ export interface StoreFormValues {
 export function StoreSettings({
   storeId,
   plan,
+  canCustomSlug,
   isClosed,
+  slugUpdatedAt,
+  nextSlugChangeAt,
   initial,
 }: {
   storeId: string;
   plan: string;
+  canCustomSlug: boolean;
   isClosed: boolean;
+  slugUpdatedAt: string | null;
+  nextSlugChangeAt: string | null;
   initial: StoreFormValues;
 }) {
   const router = useRouter();
@@ -207,6 +214,40 @@ export function StoreSettings({
                 </Field>
               </div>
               <div className="sm:col-span-2">
+                <Field
+                  label="URL Halaman Toko"
+                  htmlFor="store-slug"
+                  hint={canCustomSlug
+                    ? "Khusus TerasPlus/TerasGo. Gunakan huruf kecil, angka, atau tanda hubung. URL hanya bisa diubah 1 kali dalam 30 hari."
+                    : "URL toko khusus tersedia untuk mitra TerasPlus atau TerasGo. Saat ini URL toko memakai nama toko."}
+                >
+                  <div className="flex items-center rounded-xl border border-line bg-background focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/10">
+                    <span className="shrink-0 border-r border-line px-3 py-2.5 text-sm text-muted">terasusaha.sensrvr.my.id/</span>
+                    <input
+                      id="store-slug"
+                      value={form.storeSlug}
+                      onChange={(e) => update("storeSlug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
+                      maxLength={60}
+                      disabled={!canCustomSlug}
+                      placeholder="tokosaya"
+                      className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-sm text-ink outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                    />
+                  </div>
+                </Field>
+                <div className="mt-2 space-y-1 text-xs text-muted">
+                  <p>Pratinjau: <span className="font-medium text-ink">/{(form.storeSlug || "").trim() || "nama-toko-anda"}</span></p>
+                  {canCustomSlug ? (
+                    nextSlugChangeAt && new Date(nextSlugChangeAt).getTime() > Date.now() ? (
+                      <p>Perubahan URL berikutnya bisa dilakukan setelah {new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date(nextSlugChangeAt))}.</p>
+                    ) : (
+                      <p>Anda bisa mengubah URL sekarang. Setelah disimpan, URL baru bisa diubah lagi setelah 30 hari.</p>
+                    )
+                  ) : (
+                    <p>Aktifkan TerasPlus atau TerasGo untuk memilih URL toko sendiri.</p>
+                  )}
+                </div>
+              </div>
+              <div className="sm:col-span-2">
                 <Field label="Deskripsi Toko" htmlFor="store-desc" hint="Ceritakan keunikan usaha Anda: menu andalan, bahan, atau cerita di baliknya.">
                   <Textarea id="store-desc" value={form.storeDesc} onChange={(e) => update("storeDesc", e.target.value)} maxLength={1000} rows={3} placeholder="Contoh: Masakan rumahan khas Jawa dengan bahan segar setiap hari." />
                 </Field>
@@ -305,7 +346,7 @@ export function StoreSettings({
                 <p className="font-display font-bold text-ink">{form.storeName || "Nama Usaha Anda"}</p>
                 <p className="mt-0.5 line-clamp-2 text-xs text-muted">{form.storeDesc || "Deskripsi singkat toko Anda."}</p>
                 <p className="mt-2 flex items-center gap-1 text-[11px] text-muted">
-                  <Clock className="size-3" /> {form.openTime || "--:--"}–{form.closeTime || "--:--"} WIB
+                  <Clock className="size-3" /> {form.openTime || "--:--"}-{form.closeTime || "--:--"} WIB
                 </p>
               </div>
             </div>

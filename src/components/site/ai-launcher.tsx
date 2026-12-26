@@ -87,22 +87,22 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
       if (!json) {
         setError(
           res.status === 504 || res.status === 502
-            ? "Server AI Koki sedang sibuk atau waktu habis. Coba lagi sebentar."
-            : `AI Koki gagal dihubungi (HTTP ${res.status}). Coba lagi atau hubungi admin bila berulang.`,
+            ? "Server TerasAI sedang sibuk atau waktu habis. Coba lagi sebentar."
+            : `TerasAI gagal dihubungi (HTTP ${res.status}). Coba lagi atau hubungi admin bila berulang.`,
         );
       } else if (!json.ok) {
-        setError(json.error ?? "AI Koki gagal menjawab.");
+        setError(json.error ?? "TerasAI gagal menjawab.");
       } else {
         setAnswer(json.text ?? "");
         if (json.usage) setUsage(json.usage);
       }
     } catch (error) {
-      console.error("[TerasUsaha] Gagal menghubungi AI Koki:", error);
+      console.error("[TerasUsaha] Gagal menghubungi TerasAI:", error);
       const timedOut = error instanceof DOMException && (error.name === "TimeoutError" || error.name === "AbortError");
       setError(
         timedOut
-          ? "Waktu tunggu AI Koki habis. Coba lagi sebentar."
-          : "Tidak dapat terhubung ke AI Koki. Periksa koneksi Anda atau coba lagi beberapa saat.",
+          ? "Waktu tunggu TerasAI habis. Coba lagi sebentar."
+          : "Tidak dapat terhubung ke TerasAI. Periksa koneksi Anda atau coba lagi beberapa saat.",
       );
     } finally {
       setLoading(false);
@@ -116,11 +116,11 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
       <button
         type="button"
         onClick={openModal}
-        aria-label="Buka AI Koki"
+        aria-label="Buka TerasAI"
         className="fixed bottom-20 right-4 z-30 flex items-center gap-2 rounded-xl border border-primary-dark/20 bg-primary px-4 py-3 text-sm font-semibold text-white shadow-[var(--shadow-soft)] transition-colors hover:bg-primary-dark md:bottom-6 md:right-6"
       >
         <ChefHat className="size-4 text-amber-300" aria-hidden="true" />
-        <span className="hidden sm:inline">AI Koki</span>
+        <span className="hidden sm:inline">TerasAI</span>
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -128,7 +128,7 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl">
               <ChefHat className="size-5 text-primary" aria-hidden="true" />
-              AI Koki TerasUsaha
+              TerasAI
             </DialogTitle>
             <DialogDescription>Rekomendasi menu sesuai budget atau ide resep dari bahan di dapurmu.</DialogDescription>
           </DialogHeader>
@@ -136,9 +136,9 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
           <div className="overflow-y-auto px-6 py-5">
             {!user ? (
               <div className="rounded-2xl bg-primary-soft p-6 text-center">
-                <p className="font-display font-bold text-ink">Masuk untuk memakai AI Koki</p>
+                <p className="font-display font-bold text-ink">Masuk untuk memakai TerasAI</p>
                 <p className="mt-1 text-sm text-muted">
-                  AI Koki tersedia untuk pelanggan dan mitra yang sudah masuk. Kuota harian: Reguler 2x, Plus 10x, Go 20x.
+                  TerasAI tersedia untuk pelanggan dan mitra yang sudah masuk. Kuota harian: Reguler 2x, Plus 10x, Go 20x.
                 </p>
                 <Button asChild className="mt-4">
                   <Link href="/login?next=/" onClick={() => setOpen(false)}>Masuk sekarang</Link>
@@ -166,7 +166,7 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
 
                 {status && !configured ? (
                   <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                    AI Koki belum aktif di lingkungan ini karena <code className="rounded bg-white/70 px-1">GEMINI_API_KEY</code> belum diisi di server. Tidak ada jawaban palsu yang ditampilkan. Isi kunci tersebut untuk mengaktifkannya.
+                    TerasAI belum aktif di lingkungan ini. Hubungi admin untuk mengaktifkannya.
                   </div>
                 ) : null}
 
@@ -195,7 +195,7 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
 
                 <Button onClick={() => void submit()} disabled={loading || !configured} className="mt-4 w-full" size="lg">
                   {loading ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-                  {loading ? "AI Koki sedang berpikir…" : "Minta Saran AI Koki"}
+                  {loading ? "TerasAI sedang berpikir…" : "Minta Saran TerasAI"}
                 </Button>
 
                 {error ? (
@@ -205,7 +205,7 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
                 {answer ? (
                   <div className="mt-4 rounded-2xl border border-line bg-background p-4">
                     <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-                      <ChefHat className="size-3.5" aria-hidden="true" /> Saran AI Koki
+                      <ChefHat className="size-3.5" aria-hidden="true" /> Saran TerasAI
                     </p>
                     <div className="ai-prose">{answer}</div>
                     <p className="mt-3 border-t border-line pt-2 text-[11px] leading-relaxed text-muted">

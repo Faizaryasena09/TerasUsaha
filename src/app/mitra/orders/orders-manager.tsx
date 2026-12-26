@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -146,7 +146,7 @@ export function OrdersManager({
         </div>
         <div className="relative w-full xl:w-72">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari no. pesanan, pembeli, produk…" className="pl-9" aria-label="Cari pesanan" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari no. pesanan, pembeli, produkâ€¦" className="pl-9" aria-label="Cari pesanan" />
         </div>
       </div>
 
@@ -175,10 +175,10 @@ export function OrdersManager({
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line bg-background/50 px-4 py-3.5 sm:px-5">
                   <div className="min-w-0">
                     <p className="font-display font-bold text-ink">
-                      {order.orderNumber} <span className="font-sans text-sm font-normal text-muted">· {order.userName}</span>
+                      {order.orderNumber} <span className="font-sans text-sm font-normal text-muted">Â· {order.userName}</span>
                     </p>
                     <p className="mt-0.5 text-xs text-muted">
-                      {formatDateTime(order.createdAt)} · {portions} porsi · {PAYMENT_METHOD_LABEL[order.paymentMethod]}
+                      {formatDateTime(order.createdAt)} Â· {portions} porsi Â· {PAYMENT_METHOD_LABEL[order.paymentMethod]}
                     </p>
                   </div>
                   <OrderStatusBadge status={order.status} />
@@ -191,7 +191,7 @@ export function OrdersManager({
                       {order.items.map((item) => (
                         <li key={item.id} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
                           <span className="min-w-0 truncate text-ink">
-                            {item.name} <span className="text-muted">× {item.qty}</span>
+                            {item.name} <span className="text-muted">Ã— {item.qty}</span>
                           </span>
                           <span className="shrink-0 font-semibold text-ink">{formatRupiah(item.price * item.qty)}</span>
                         </li>
@@ -205,7 +205,7 @@ export function OrdersManager({
                       {order.discount > 0 ? (
                         <div className="flex justify-between">
                           <dt className="text-muted">Diskon poin pembeli ({order.pointsUsed} poin)</dt>
-                          <dd className="font-semibold text-primary">− {formatRupiah(order.discount)}</dd>
+                          <dd className="font-semibold text-primary">âˆ’ {formatRupiah(order.discount)}</dd>
                         </div>
                       ) : null}
                       <div className="flex justify-between border-t border-line pt-2 text-base">
@@ -221,7 +221,7 @@ export function OrdersManager({
                       <p className="flex items-start gap-2 text-xs leading-relaxed text-muted">
                         <MapPin className="mt-0.5 size-3.5 shrink-0 text-primary" />
                         <span>
-                          <strong className="block text-ink">{order.userName} · {order.userPhone || "-"}</strong>
+                          <strong className="block text-ink">{order.userName} Â· {order.userPhone || "-"}</strong>
                           {order.deliveryAddress || "-"}
                         </span>
                       </p>
@@ -252,7 +252,7 @@ export function OrdersManager({
                       )
                     ) : (
                       <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs leading-relaxed text-emerald-900">
-                        Dibayar dengan <strong>Saldo TerasUsaha</strong>. Dana sudah terpotong dari pembeli, tidak perlu verifikasi bukti transfer.
+                        Dibayar dengan <strong>TerasPay</strong>. Dana sudah terpotong dari pembeli, tidak perlu verifikasi bukti transfer.
                       </p>
                     )}
 
@@ -261,7 +261,7 @@ export function OrdersManager({
                     ) : null}
                     {order.status === "selesai" ? (
                       <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-                        <CheckCircle2 className="size-3.5" /> Selesai {formatDateTime(order.completedAt)} · Anda mendapat +{portions * POINT_RULES.perPortionMitra} poin
+                        <CheckCircle2 className="size-3.5" /> Selesai {formatDateTime(order.completedAt)} Â· Anda mendapat +{portions * POINT_RULES.perPortionMitra} poin
                       </p>
                     ) : null}
                     {order.status === "ditolak" || order.status === "dibatalkan" ? (
@@ -344,7 +344,7 @@ export function OrdersManager({
             </Button>
             <Button variant="danger" onClick={() => void confirmReject()} disabled={busyId !== null}>
               {busyId !== null ? <Loader2 className="size-4 animate-spin" /> : <XCircle className="size-4" />}
-              {busyId !== null ? "Memproses…" : "Tolak Pesanan"}
+              {busyId !== null ? "Memprosesâ€¦" : "Tolak Pesanan"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -352,3 +352,4 @@ export function OrdersManager({
     </div>
   );
 }
+

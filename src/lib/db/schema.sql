@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS users (
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended','deleted')),
   avatarUrl TEXT,
   storeName TEXT,
+  storeSlug TEXT,
+  storeSlugUpdatedAt TEXT,
   storeDesc TEXT,
   storePhoto TEXT,
   storeCover TEXT,
@@ -44,6 +46,8 @@ CREATE TABLE IF NOT EXISTS users (
   bonusPlusGoSlots INTEGER NOT NULL DEFAULT 0,
   aiUsageDate TEXT,
   aiUsageCount INTEGER NOT NULL DEFAULT 0,
+  memberCode TEXT,
+  inviteCode TEXT,
   createdAt TEXT NOT NULL,
   updatedAt TEXT NOT NULL,
   deletedAt TEXT
@@ -75,6 +79,7 @@ CREATE TABLE IF NOT EXISTS products (
   categoryId TEXT NOT NULL REFERENCES categories(id),
   name TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
+  keywords TEXT NOT NULL DEFAULT '',
   price INTEGER NOT NULL CHECK (price >= 0),
   stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
   status TEXT NOT NULL DEFAULT 'Tersedia' CHECK (status IN ('Tersedia','Habis','Nonaktif')),
@@ -268,3 +273,79 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   readAt TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_chat_messages_thread ON chat_messages(threadId, createdAt);
+
+
+-- Laporan/bantuan dari pelanggan/mitra ke admin.
+CREATE TABLE IF NOT EXISTS reports (
+  id TEXT PRIMARY KEY,
+  userId TEXT NOT NULL REFERENCES users(id),
+  userRole TEXT NOT NULL,
+  userName TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'lainnya',
+  description TEXT NOT NULL,
+  orderId TEXT,
+  status TEXT NOT NULL DEFAULT 'open',
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL,
+  resolvedAt TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_reports_user ON reports(userId);
+CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status);
+
+CREATE TABLE IF NOT EXISTS report_messages (
+  id TEXT PRIMARY KEY,
+  reportId TEXT NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
+  senderId TEXT NOT NULL REFERENCES users(id),
+  senderRole TEXT NOT NULL,
+  senderName TEXT NOT NULL,
+  message TEXT NOT NULL,
+  createdAt TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_report_messages_report ON report_messages(reportId, createdAt);
+
+-- Program stempel member per mitra.
+CREATE TABLE IF NOT EXISTS stamp_programs (
+  id TEXT PRIMARY KEY,
+  mitraId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  stampTarget INTEGER NOT NULL DEFAULT 10 CHECK (stampTarget > 0),
+  rewardNote TEXT NOT NULL DEFAULT '',
+  isActive INTEGER NOT NULL DEFAULT 1,
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL,
+  UNIQUE (mitraId)
+);
+CREATE INDEX IF NOT EXISTS idx_stamp_programs_mitra ON stamp_programs(mitraId);
+
+-- Kartu stempel pelanggan per program mitra.
+CREATE TABLE IF NOT EXISTS stamp_cards (
+  id TEXT PRIMARY KEY,
+  programId TEXT NOT NULL REFERENCES stamp_programs(id) ON DELETE CASCADE,
+  mitraId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  customerId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  stamps INTEGER NOT NULL DEFAULT 0 CHECK (stamps >= 0),
+  rewardsRedeemed INTEGER NOT NULL DEFAULT 0 CHECK (rewardsRedeemed >= 0),
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL,
+  UNIQUE (programId, customerId)
+);
+CREATE INDEX IF NOT EXISTS idx_stamp_cards_customer ON stamp_cards(customerId);
+CREATE INDEX IF NOT EXISTS idx_stamp_cards_mitra ON stamp_cards(mitraId);
+
+-- Riwayat perubahan stempel.
+CREATE TABLE IF NOT EXISTS stamp_entries (
+  id TEXT PRIMARY KEY,
+  cardId TEXT NOT NULL REFERENCES stamp_cards(id) ON DELETE CASCADE,
+  mitraId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  customerId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  delta INTEGER NOT NULL,
+  stampsAfter INTEGER NOT NULL,
+  source TEXT NOT NULL DEFAULT 'manual',
+  note TEXT,
+  actorId TEXT,
+  actorName TEXT NOT NULL DEFAULT 'Sistem',
+  createdAt TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_stamp_entries_card ON stamp_entries(cardId, createdAt);
+CREATE INDEX IF NOT EXISTS idx_stamp_entries_customer ON stamp_entries(customerId, createdAt);

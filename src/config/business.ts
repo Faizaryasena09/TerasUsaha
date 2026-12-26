@@ -12,7 +12,7 @@ export interface PlanConfig {
   id: Exclude<PlanId, "reguler">;
   name: string;
   price: number;
-  /** Harga khusus upgrade dari paket Plus yang masih aktif. */
+  /** Harga khusus upgrade dari paket TerasPlus yang masih aktif. */
   upgradeFromPlusPrice?: number;
   durationDays: number;
   adminFeePerPortion: number;
@@ -51,7 +51,7 @@ export const BUSINESS = {
   plans: {
     plus: {
       id: "plus",
-      name: "TerasUsaha Plus",
+      name: "TerasPlus",
       price: 15000,
       durationDays: 7,
       adminFeePerPortion: 500,
@@ -62,12 +62,12 @@ export const BUSINESS = {
         "Halaman toko eksklusif di direktori TerasUsaha",
         "Biaya admin Rp500 per porsi",
         "1 slot produk di banner utama",
-        "Kuota AI Koki 10 kali per hari",
+        "Kuota TerasAI 10 kali per hari",
       ],
     },
     go: {
       id: "go",
-      name: "TerasUsaha Go",
+      name: "TerasGo",
       price: 50000,
       upgradeFromPlusPrice: 35000,
       durationDays: 30,
@@ -79,13 +79,13 @@ export const BUSINESS = {
         "Halaman toko eksklusif di direktori TerasUsaha",
         "Biaya admin termurah Rp100 per porsi",
         "2 slot produk di banner utama",
-        "Kuota AI Koki 20 kali per hari",
+        "Kuota TerasAI 20 kali per hari",
       ],
     },
   } satisfies Record<"plus" | "go", PlanConfig>,
   /** Aturan visibilitas terpusat (dipertahankan dari model bisnis sumber). */
   visibility: {
-    /** Halaman toko eksklusif & direktori hanya untuk mitra Plus/Go aktif. */
+    /** Halaman toko eksklusif & direktori hanya untuk mitra TerasPlus/TerasGo aktif. */
     storePageRequiresSubscription: true,
     /** Produk unggulan hanya tampil di banner jika mitra masih berlangganan. */
     bannerRequiresSubscription: true,
@@ -141,7 +141,7 @@ export interface PlanLimits {
   baseBannerSlots: number;
   bonusBannerSlots: number;
   bonusPlusGoSlots: number;
-  /** Total slot banner yang boleh dipakai (hanya berlaku untuk Plus/Go). */
+  /** Total slot banner yang boleh dipakai (hanya berlaku untuk TerasPlus/TerasGo). */
   bannerSlots: number;
   aiDailyLimit: number;
   canHighlight: boolean;
@@ -180,7 +180,7 @@ export function getPlanLimits(user: PlanHolder, now: Date = new Date()): PlanLim
  * Harga langganan.
  * - Plus: Rp15.000 / 7 hari.
  * - Go: Rp50.000 / 30 hari, atau Rp35.000 bila mitra sedang aktif Plus (upgrade).
- * (Nilai Plus Rp35.000 / Go Rp50.000 pada brief berasal dari harga upgrade & harga dasar Go —
+ * (Nilai Plus Rp35.000 / Go Rp50.000 pada brief berasal dari harga upgrade & harga dasar Go  - 
  *  angka aktual sumber adalah Plus Rp15.000 dan Go Rp50.000/Rp35.000; lihat README.)
  */
 export function getMembershipPrice(
@@ -198,7 +198,7 @@ export function getMembershipPrice(
 /**
  * Menghitung periode langganan baru.
  * - Perpanjangan paket yang sama: masa aktif ditambahkan dari tanggal kedaluwarsa berjalan.
- * - Upgrade Plus → Go (atau ganti paket): dihitung mulai sekarang.
+ * - Upgrade TerasPlus → Go (atau ganti paket): dihitung mulai sekarang.
  */
 export function getMembershipPeriod(
   plan: "plus" | "go",

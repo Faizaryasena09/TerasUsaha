@@ -91,7 +91,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge>{product.categoryName}</Badge>
-            {product.storeIsGo ? <Badge variant="dark"><BadgeCheck /> Mitra Go</Badge> : product.storeIsPlus ? <Badge variant="dark"><BadgeCheck /> Mitra Plus</Badge> : <Badge variant="outline">Mitra Reguler</Badge>}
+            {product.storeIsGo ? <Badge variant="dark"><BadgeCheck /> Mitra TerasGo</Badge> : product.storeIsPlus ? <Badge variant="dark"><BadgeCheck /> Mitra TerasPlus</Badge> : <Badge variant="outline">Mitra Reguler</Badge>}
             {product.soldCount > 0 ? <span className="text-xs text-muted">{formatNumber(product.soldCount)} porsi terjual</span> : null}
           </div>
           <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{product.name}</h1>
@@ -116,7 +116,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <div className="flex items-center gap-1.5">
                   <Store className="size-4 shrink-0 text-primary" />
                   {hasPage ? (
-                    <Link href={`/stores/${product.mitraId}`} className="truncate font-display font-bold text-ink hover:text-primary hover:underline">{product.storeName}</Link>
+                    <Link href={`/${product.storeSlug}`} className="truncate font-display font-bold text-ink hover:text-primary hover:underline">{product.storeName}</Link>
                   ) : (
                     <span className="truncate font-display font-bold text-ink">{product.storeName}</span>
                   )}
@@ -125,18 +125,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <p className="mt-2 flex items-center gap-1 text-xs text-muted"><MapPin className="size-3.5 shrink-0" /> {product.storeLocation}</p>
                 {mitra ? (
                   <p className="mt-1 flex items-center gap-1 text-xs text-muted">
-                    <Clock className="size-3.5 shrink-0" /> {product.storeIsClosed ? "Sedang tutup" : "Sedang buka"} · {mitra.openTime}–{mitra.closeTime} WIB
+                    <Clock className="size-3.5 shrink-0" /> {product.storeIsClosed ? "Sedang tutup" : "Sedang buka"} · {mitra.openTime}-{mitra.closeTime} WIB
                   </p>
                 ) : null}
               </div>
             </div>
             {hasPage ? (
               <Button asChild variant="outline" size="sm" className="mt-4 w-full">
-                <Link href={`/stores/${product.mitraId}`}>Kunjungi Halaman Toko</Link>
+                <Link href={`/${product.storeSlug}`}>Kunjungi Halaman Toko</Link>
               </Button>
             ) : (
               <p className="mt-3 rounded-xl bg-background px-3 py-2 text-[11px] leading-relaxed text-muted">
-                Mitra ini belum berlangganan Plus/Go, jadi belum memiliki halaman toko eksklusif. Produknya tetap dapat dibeli melalui katalog.
+                Mitra ini belum berlangganan TerasPlus/TerasGo, jadi belum memiliki halaman toko eksklusif. Produknya tetap dapat dibeli melalui katalog.
               </p>
             )}
             {product.storeLat != null && product.storeLon != null ? (

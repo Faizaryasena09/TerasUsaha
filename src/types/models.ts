@@ -19,6 +19,8 @@ export interface User {
   status: UserStatus;
   avatarUrl: string | null;
   storeName: string | null;
+  storeSlug: string | null;
+  storeSlugUpdatedAt: string | null;
   storeDesc: string | null;
   storePhoto: string | null;
   storeCover: string | null;
@@ -42,6 +44,8 @@ export interface User {
   bonusPlusGoSlots: number;
   aiUsageDate: string | null;
   aiUsageCount: number;
+  memberCode: string | null;
+  inviteCode: string | null;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -68,6 +72,7 @@ export interface Product {
   categoryId: string;
   name: string;
   description: string;
+  keywords: string;
   price: number;
   stock: number;
   status: ProductStatus;
@@ -85,6 +90,7 @@ export interface ProductView extends Product {
   categorySlug: string;
   categoryIcon: string;
   storeName: string;
+  storeSlug: string;
   storeDesc: string;
   storeIsClosed: number;
   storeIsPlus: number;
@@ -95,7 +101,7 @@ export interface ProductView extends Product {
   storePhoto: string | null;
   /** Efektif: sedang dipromosikan di banner utama (sudah dicek paket & masa berlaku). */
   highlighted: boolean;
-  /** Apakah toko memiliki halaman eksklusif aktif (Plus/Go) sesuai aturan visibilitas. */
+  /** Apakah toko memiliki halaman eksklusif aktif (TerasPlus/TerasGo) sesuai aturan visibilitas. */
   storeHasPage: boolean;
   soldCount: number;
   distanceKm: number | null;
@@ -104,6 +110,7 @@ export interface ProductView extends Product {
 /** Toko mitra untuk direktori & halaman toko. */
 export interface StoreView {
   id: string;
+  slug: string;
   name: string;
   ownerName: string;
   description: string;

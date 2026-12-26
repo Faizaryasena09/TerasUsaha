@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
       url.searchParams.set("accept-language", "id");
       const res = await fetch(url, {
         headers: {
-          "User-Agent": "TerasUsaha/1.0 (halo@terasusaha.id)",
+          "User-Agent": "TerasUsaha/1.0 (terasusahaid@gmail.com)",
           Accept: "application/json",
         },
         signal: AbortSignal.timeout(12_000),

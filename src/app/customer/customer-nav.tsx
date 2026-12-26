@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gift, Package, User as UserIcon, Wallet } from "lucide-react";
+import { Gift, MessageSquareWarning, Package, Stamp, User as UserIcon, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { label: "Pesanan Saya", href: "/customer/orders", icon: Package },
+  { label: "Stempel Member", href: "/customer/stamps", icon: Stamp },
   { label: "Dompet & Top Up", href: "/customer/wallet", icon: Wallet },
   { label: "Poin & Reward", href: "/customer/rewards", icon: Gift },
   { label: "Profil & Keamanan", href: "/customer/profile", icon: UserIcon },
+  { label: "Laporan", href: "/customer/reports", icon: MessageSquareWarning },
 ];
 
 export function CustomerNav() {

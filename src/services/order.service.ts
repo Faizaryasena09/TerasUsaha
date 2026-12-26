@@ -5,6 +5,7 @@ import { BUSINESS, getPlanLimits } from "@/config/business";
 import { ORDER_STATUSES, ORDER_STATUS_LABEL, type OrderStatus, type UserRole } from "@/constants/status";
 import { canTransition, isTerminalStatus, type TransitionActor } from "@/lib/business/order-status";
 import { addPoints, addWallet, getAll, getOne, writeAudit } from "./ledger.service";
+import { awardStampForCompletedOrder } from "./stamp.service";
 import { newId } from "@/lib/utils";
 import type { Order, OrderEvent, OrderItem, OrderWithItems, User } from "@/types/models";
 
@@ -243,6 +244,16 @@ export function applyOrderTransition(
       update.paidAt = order.paidAt ?? nowIso;
       update.paymentVerified = 1;
       update.paymentVerifiedAt = order.paymentVerifiedAt ?? nowIso;
+      try {
+        awardStampForCompletedOrder(db, {
+          orderId: order.id,
+          mitraId: order.mitraId,
+          customerId: order.userId,
+          actorName: "Sistem",
+        });
+      } catch {
+        // Stempel bersifat pelengkap; jangan gagalkan penyelesaian pesanan.
+      }
       message = `Pesanan ${order.orderNumber} selesai. Pembeli mendapat ${buyerPoints} poin, mitra mendapat ${mitraPoints} poin.`;
     } else {
       update.completedAt = order.completedAt ?? nowIso;
@@ -381,7 +392,7 @@ export function uploadOrderProof(userId: string, orderId: string, proofUrl: stri
       throw new AppError("ORDER_NOT_FOUND", "Pesanan tidak ditemukan.", 404);
     }
     if (order.paymentMethod === "saldo") {
-      throw new AppError("NO_PROOF_NEEDED", "Pesanan ini sudah dibayar dengan saldo.");
+      throw new AppError("NO_PROOF_NEEDED", "Pesanan ini sudah dibayar dengan TerasPay.");
     }
     if (isTerminalStatus(order.status)) {
       throw new AppError("ORDER_FINAL", "Pesanan sudah final dan tidak dapat diubah lagi.");

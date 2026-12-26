@@ -155,7 +155,7 @@ async function handleClientMessage(ws, data) {
           "Content-Type": "application/json",
           cookie: `teras_session=${encodeURIComponent(ws.sessionToken)}`,
         },
-        body: JSON.stringify({ to: String(msg.to ?? ""), body: String(msg.body ?? ""), clientId }),
+        body: JSON.stringify({ to: String(msg.to ?? ""), body: String(msg.body ?? ""), kind: typeof msg.kind === "string" ? msg.kind : "text", fileUrl: typeof msg.fileUrl === "string" ? msg.fileUrl : undefined, fileName: typeof msg.fileName === "string" ? msg.fileName : undefined, fileMime: typeof msg.fileMime === "string" ? msg.fileMime : undefined, fileSize: typeof msg.fileSize === "number" ? msg.fileSize : undefined, lat: typeof msg.lat === "number" ? msg.lat : undefined, lon: typeof msg.lon === "number" ? msg.lon : undefined, clientId }),
       });
       const json = await res.json().catch(() => null);
       if (!json || json.ok !== true) {

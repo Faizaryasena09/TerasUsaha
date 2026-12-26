@@ -36,7 +36,7 @@ export default async function MitraDashboardPage() {
   const overview = getMitraOverview(user);
   const analytics = getMitraAnalytics(user.id, 7);
   const recentOrders = listOrdersForMitra(user.id, 5);
-  const planLabel = overview.plan === "go" ? "TerasUsaha Go" : overview.plan === "plus" ? "TerasUsaha Plus" : "Reguler";
+  const planLabel = overview.plan === "go" ? "TerasGo" : overview.plan === "plus" ? "TerasPlus" : "Reguler";
   const activeStatuses: OrderStatus[] = ["menunggu_verifikasi", "diproses", "siap"];
 
   return (

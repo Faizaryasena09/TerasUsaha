@@ -11,7 +11,7 @@ type Row = Record<string, SqlValue>;
  * Data demo TerasUsaha.
  *
  * Seluruh angka (saldo, poin, omzet, biaya admin) dihasilkan secara konsisten
- * dari urutan transaksi di bawah — tidak ada statistik palsu di dashboard.
+ * dari urutan transaksi di bawah  -  tidak ada statistik palsu di dashboard.
  * Akun demo memakai password yang terdokumentasi di README; jangan dipakai di produksi.
  */
 export function seedDemo(db: DatabaseSync): void {
@@ -162,15 +162,15 @@ function seedAll(db: DatabaseSync): void {
     userBase({
       id: "usr_admin",
       email: "admin@terasusaha.id",
-      passwordHash: hashPassword("Admin#2026"),
+      passwordHash: hashPassword("terasusaha"),
       name: "Admin TerasUsaha",
-      phone: "081200000001",
+      phone: "082313222097",
       address: "Kantor Pusat TerasUsaha, Yogyakarta",
       role: "admin",
       storeName: "Pusat Kendali TerasUsaha",
       locationText: "Yogyakarta",
-      danaNumber: "0812-0000-0001",
-      gopayNumber: "0812-0000-0001",
+      danaNumber: "082313222097",
+      gopayNumber: "082313222097",
       bankAccount: "BCA 1234567890 a.n TerasUsaha",
       qrisUrl: "/images/qris-placeholder.svg",
     }),
@@ -306,7 +306,7 @@ function seedAll(db: DatabaseSync): void {
       reviewedAt: opts.reviewedAt ?? null,
     });
     if (opts.status === "disetujui") {
-      addWallet(opts.userId, "topup", opts.amount, "topup", opts.id, `Top up saldo #${opts.id} disetujui`, opts.reviewedAt ?? opts.createdAt);
+      addWallet(opts.userId, "topup", opts.amount, "topup", opts.id, `Top up TerasPay #${opts.id} disetujui`, opts.reviewedAt ?? opts.createdAt);
     }
   };
 
@@ -399,7 +399,7 @@ function seedAll(db: DatabaseSync): void {
   const banners: Row[] = [
     { id: "bnr_seed_1", title: "Belanja dari Warung Tetangga", subtitle: "Masakan rumahan dan produk segar dari mitra terverifikasi di sekitarmu.", imageUrl: "/images/products/nasi-goreng.jpg", linkUrl: "/explore", slot: 1, isActive: 1, startsAt: ago(3), endsAt: later(30), createdAt: ago(3), updatedAt: nowIso },
     { id: "bnr_seed_2", title: "Punya Usaha? Punya Teras di Sini.", subtitle: "Buka halaman toko, atur menu, dan jangkau lebih banyak pelanggan.", imageUrl: "/images/stores/warung-bu-sari.jpg", linkUrl: "/register?role=mitra", slot: 2, isActive: 1, startsAt: ago(3), endsAt: later(30), createdAt: ago(3), updatedAt: nowIso },
-    { id: "bnr_seed_3", title: "Ide Masak dari Bahan Segar", subtitle: "Tanya AI Koki resep olahan dari sayur pilihan mitra.", imageUrl: "/images/products/sayur-pasar.jpg", linkUrl: "/explore?category=sayur-bahan-segar", slot: 3, isActive: 1, startsAt: ago(3), endsAt: later(30), createdAt: ago(3), updatedAt: nowIso },
+    { id: "bnr_seed_3", title: "Ide Masak dari Bahan Segar", subtitle: "Tanya TerasAI untuk ide olahan dari sayur pilihan mitra.", imageUrl: "/images/products/sayur-pasar.jpg", linkUrl: "/explore?category=sayur-bahan-segar", slot: 3, isActive: 1, startsAt: ago(3), endsAt: later(30), createdAt: ago(3), updatedAt: nowIso },
   ];
   banners.forEach((b) => insertRow(db, "banners", b));
 
@@ -466,7 +466,7 @@ function seedAll(db: DatabaseSync): void {
       totalPrice,
       status: input.status,
       paymentMethod: input.paymentMethod,
-      paymentProofUrl: isSaldo ? "[Dibayar via Saldo TerasUsaha]" : (input.proofUrl ?? null),
+      paymentProofUrl: isSaldo ? "[Dibayar via TerasPay]" : (input.proofUrl ?? null),
       paymentVerified: verified ? 1 : 0,
       paymentVerifiedAt: isSaldo ? input.createdAt : (input.verifiedAt ?? null),
       pointsAwarded: isCompleted ? 1 : 0,
@@ -510,7 +510,7 @@ function seedAll(db: DatabaseSync): void {
 
     if (isSaldo) {
       addWallet(input.userId, "pembayaran", -totalPrice, "order", input.id, `Pembayaran pesanan ${orderNumber}`, input.createdAt);
-      ev(null, "Sistem", "system", "pembayaran_saldo", "menunggu_pembayaran", "diproses", "Dibayar instan dengan saldo", input.createdAt);
+      ev(null, "Sistem", "system", "pembayaran_saldo", "menunggu_pembayaran", "diproses", "Dibayar instan dengan TerasPay", input.createdAt);
     } else if (verified) {
       ev(String(mitra.id), String(mitra.name), "mitra", "pembayaran_diverifikasi", "menunggu_verifikasi", "diproses", "Bukti transfer sesuai", String(input.verifiedAt));
     } else if (input.proofUrl) {
@@ -559,8 +559,8 @@ function seedAll(db: DatabaseSync): void {
 
 export const DEMO_ACCOUNTS = [
   { role: "Pelanggan", email: "pembeli@terasusaha.id", password: "Pembeli#2026", name: "Budi Santoso" },
-  { role: "Mitra (Plus)", email: "mitra@terasusaha.id", password: "Mitra#2026", name: "Warung Bu Sari" },
-  { role: "Mitra (Go)", email: "mitra2@terasusaha.id", password: "Mitra#2026", name: "Kopi & Roti Teras" },
+  { role: "Mitra (TerasPlus)", email: "mitra@terasusaha.id", password: "Mitra#2026", name: "Warung Bu Sari" },
+  { role: "Mitra (TerasGo)", email: "mitra2@terasusaha.id", password: "Mitra#2026", name: "Kopi & Roti Teras" },
   { role: "Mitra (Reguler)", email: "mitra3@terasusaha.id", password: "Mitra#2026", name: "Dapur Sayur Segar" },
-  { role: "Admin", email: "admin@terasusaha.id", password: "Admin#2026", name: "Admin TerasUsaha" },
+  { role: "Admin", email: "admin@terasusaha.id", password: "terasusaha", name: "Admin TerasUsaha" },
 ] as const;

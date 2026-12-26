@@ -63,6 +63,7 @@ export function ProductsManager({
   const [stock, setStock] = useState("");
   const [status, setStatus] = useState<"" | "Tersedia" | "Habis" | "Nonaktif">("");
   const [description, setDescription] = useState("");
+  const [keywords, setKeywords] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
@@ -76,7 +77,7 @@ export function ProductsManager({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return products;
-    return products.filter((p) => `${p.name} ${p.categoryName}`.toLowerCase().includes(q));
+    return products.filter((p) => `${p.name} ${p.categoryName} ${p.keywords ?? ""}`.toLowerCase().includes(q));
   }, [products, query]);
 
   function openAdd() {
@@ -87,6 +88,7 @@ export function ProductsManager({
     setStock("");
     setStatus("");
     setDescription("");
+    setKeywords("");
     setImageUrl("");
     setFormError("");
     setFormOpen(true);
@@ -100,6 +102,7 @@ export function ProductsManager({
     setStock(String(p.stock));
     setStatus(p.status === "Nonaktif" ? "Nonaktif" : "");
     setDescription(p.description);
+    setKeywords(p.keywords ?? "");
     setImageUrl(p.imageUrl);
     setFormError("");
     setFormOpen(true);
@@ -136,6 +139,7 @@ export function ProductsManager({
         stock: stockNum,
         status: status || undefined,
         description: description.trim(),
+        keywords: keywords.trim(),
         imageUrl,
       });
       if (!res.ok) {
@@ -214,7 +218,7 @@ export function ProductsManager({
         <p className="text-xs text-muted">
           {canHighlight
             ? `Slot promosi terpakai: ${highlightedCount}/${bannerSlots}. Produk yang dipromosikan tampil di banner utama selama paket aktif.`
-            : "Paket Reguler belum memiliki slot promosi. Upgrade ke Plus/Go untuk mempromosikan produk di banner utama."}
+            : "Paket Reguler belum memiliki slot promosi. Upgrade ke TerasPlus/TerasGo untuk mempromosikan produk di banner utama."}
         </p>
       </div>
 
@@ -263,18 +267,19 @@ export function ProductsManager({
                       Stok {p.stock} · {p.soldCount} terjual
                     </span>
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
-                    <Button size="sm" variant="outline" onClick={() => openEdit(p)}>
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                    <Button size="sm" variant="outline" className="min-w-0" onClick={() => openEdit(p)}>
                       <Pencil className="size-3.5" /> Edit
                     </Button>
                     <Button
                       size="sm"
                       variant={p.isHighlighted ? "accent" : "outline"}
+                      className="min-w-0"
                       onClick={() => void toggleHighlight(p)}
                       disabled={highlightDisabled}
                       title={
                         !canHighlight
-                          ? "Hanya untuk mitra Plus/Go aktif"
+                          ? "Hanya untuk mitra TerasPlus/TerasGo aktif"
                           : slotFull
                             ? "Semua slot promosi terpakai"
                             : p.status === "Nonaktif"
@@ -283,12 +288,12 @@ export function ProductsManager({
                       }
                     >
                       {togglingId === p.id ? <Loader2 className="size-3.5 animate-spin" /> : <Megaphone className="size-3.5" />}
-                      {p.isHighlighted ? "Hentikan Promosi" : "Promosikan"}
+                      {p.isHighlighted ? "Hentikan" : "Promosikan"}
                     </Button>
                     <Button
                       size="icon-sm"
                       variant="danger-outline"
-                      className="ml-auto"
+                      className="ml-auto shrink-0"
                       aria-label={`Hapus ${p.name}`}
                       onClick={() => setDeleteTarget(p)}
                     >
@@ -357,6 +362,9 @@ export function ProductsManager({
               </div>
               <Field label="Deskripsi Produk" htmlFor="product-desc" hint="Ceritakan rasa, porsi, isi, atau keunggulan produk Anda (opsional).">
                 <Textarea id="product-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={3} placeholder="Contoh: Nasi goreng kampung dengan telur mata sapi, acar, dan kerupuk." />
+              </Field>
+              <Field label="Kata kunci pencarian" htmlFor="product-keywords" hint="Pisahkan dengan koma. Contoh: nasgor, nasi goreng kampung, sarapan.">
+                <Input id="product-keywords" value={keywords} onChange={(e) => setKeywords(e.target.value)} maxLength={300} placeholder="Contoh: nasgor, nasi goreng kampung" />
               </Field>
               {formError ? (
                 <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs leading-relaxed text-red-700">

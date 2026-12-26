@@ -24,7 +24,7 @@ export function purchaseMembership(
     const now = new Date();
     const activePlan = getEffectivePlan(user, now);
     if (plan === "plus" && activePlan === "go") {
-      throw new AppError("GO_STILL_ACTIVE", "Paket Go Anda masih aktif. Perpanjang Go atau tunggu hingga masa aktifnya berakhir.");
+      throw new AppError("GO_STILL_ACTIVE", "Paket TerasGo Anda masih aktif. Perpanjang Go atau tunggu hingga masa aktifnya berakhir.");
     }
 
     const price = getMembershipPrice(plan, user, now);
@@ -51,12 +51,12 @@ export function purchaseMembership(
     ).run(membershipId, userId, plan, price, def.durationDays, period.startsAt, period.endsAt, nowIso);
 
     if (plan === "plus") {
-      // Paket Go dipastikan tidak sedang aktif (ditolak di atas), jadi sisa flag Go yang kedaluwarsa dibersihkan.
+      // Paket TerasGo dipastikan tidak sedang aktif (ditolak di atas), jadi sisa flag Go yang kedaluwarsa dibersihkan.
       db.prepare(
         "UPDATE users SET isPlus = 1, plusExpiresAt = ?, isGo = 0, goExpiresAt = NULL, updatedAt = ? WHERE id = ?",
       ).run(period.endsAt, nowIso, userId);
     } else {
-      // Upgrade Plus -> Go: paket Plus lama diakhiri, masa aktif Go mulai sekarang.
+      // Upgrade TerasPlus -> Go: paket TerasPlus lama diakhiri, masa aktif Go mulai sekarang.
       if (activePlan === "plus") {
         db.prepare(
           "UPDATE memberships SET status = 'dibatalkan' WHERE userId = ? AND plan = 'plus' AND status = 'aktif'",
@@ -101,8 +101,8 @@ export function listAllMemberships(limit = 200): MembershipWithUser[] {
 
 /**
  * Menukar poin untuk slot tambahan.
- * - "banner": 250 poin -> +1 slot banner (hanya paket Plus/Go aktif).
- * - "plusgo": 200 poin -> +1 slot produk unggulan tambahan (hanya paket Plus/Go aktif).
+ * - "banner": 250 poin -> +1 slot banner (hanya paket TerasPlus/TerasGo aktif).
+ * - "plusgo": 200 poin -> +1 slot produk unggulan tambahan (hanya paket TerasPlus/TerasGo aktif).
  */
 export function redeemSlot(
   userId: string,
@@ -153,7 +153,7 @@ export function toggleProductHighlight(userId: string, productId: string, highli
     const nowIso = new Date().toISOString();
     if (highlight) {
       if (!limits.canHighlight) {
-        throw new AppError("PLAN_REQUIRED", "Promosi produk di banner utama hanya untuk mitra Plus/Go aktif.");
+        throw new AppError("PLAN_REQUIRED", "Promosi produk di banner utama hanya untuk mitra TerasPlus/TerasGo aktif.");
       }
       if (product.status === "Nonaktif") throw new AppError("PRODUCT_INACTIVE", "Produk nonaktif tidak dapat dipromosikan.");
       if (!product.isHighlighted) {

@@ -2,11 +2,14 @@ import { getDb } from "@/lib/db/connection";
 import { getAll, getOne } from "./ledger.service";
 import { BUSINESS, getEffectivePlan, getPlanLimits, type PlanHolder } from "@/config/business";
 import { haversineKm } from "@/lib/utils";
+import { slugifyStoreName, normalizeStoreSlug } from "@/lib/format";
 import type { Banner, Category, ProductView, StoreView } from "@/types/models";
 
 type StoreCols = PlanHolder & {
   storeName: string;
   storeDesc: string;
+  storeSlug: string | null;
+  storeSlugUpdatedAt: string | null;
   storeIsClosed: number;
   storeLat: number | null;
   storeLon: number | null;
@@ -70,6 +73,7 @@ function decorate(row: RawProduct, now: Date, lat?: number | null, lon?: number 
     categoryId: row.categoryId,
     name: row.name,
     description: row.description,
+    keywords: row.keywords ?? "",
     price: row.price,
     stock: row.stock,
     status: row.status,
@@ -83,6 +87,7 @@ function decorate(row: RawProduct, now: Date, lat?: number | null, lon?: number 
     categorySlug: row.categorySlug,
     categoryIcon: row.categoryIcon,
     storeName: row.storeName,
+    storeSlug: slugifyStoreName(row.storeName),
     storeDesc: row.storeDesc,
     storeIsClosed: row.storeIsClosed,
     storeIsPlus: row.storeIsPlus,
@@ -107,8 +112,8 @@ export function listProducts(filters: ProductFilters = {}): ProductListResult {
 
   if (filters.q?.trim()) {
     const like = `%${filters.q.trim()}%`;
-    where.push("(p.name LIKE ? OR p.description LIKE ? OR u.storeName LIKE ? OR c.name LIKE ?)");
-    params.push(like, like, like, like);
+    where.push("(p.name LIKE ? OR p.description LIKE ? OR p.keywords LIKE ? OR u.storeName LIKE ? OR c.name LIKE ?)");
+    params.push(like, like, like, like, like);
   }
   if (filters.categorySlug) {
     where.push("c.slug = ?");
@@ -205,7 +210,7 @@ export function getActiveBanners(): Banner[] {
   );
 }
 
-/** Direktori toko. Secara bawaan hanya mitra Plus/Go aktif (aturan visibilitas terpusat). */
+/** Direktori toko. Secara bawaan hanya mitra TerasPlus/TerasGo aktif (aturan visibilitas terpusat). */
 export function getStoreViews(options: { includeAll?: boolean; limit?: number } = {}): StoreView[] {
   const db = getDb();
   const now = new Date();
@@ -222,8 +227,10 @@ export function getStoreViews(options: { includeAll?: boolean; limit?: number } 
   let stores = rows
     .map((u): StoreView => {
       const plan = getEffectivePlan(u, now);
+      const custom = normalizeStoreSlug(u.storeSlug);
       return {
         id: u.id,
+        slug: custom || slugifyStoreName(u.storeName ?? "toko"),
         name: u.storeName ?? "Toko Mitra",
         ownerName: u.name,
         description: u.storeDesc ?? "",
@@ -248,6 +255,17 @@ export function getStoreViews(options: { includeAll?: boolean; limit?: number } 
     })
     .filter((s) => options.includeAll || !BUSINESS.visibility.storePageRequiresSubscription || s.plan !== "reguler");
 
+  // Pastikan slug unik (jika nama toko sama, tambahkan sufiks id singkat).
+  const seen = new Map<string, number>();
+  stores = stores.map((s) => {
+    const base = s.slug || "toko";
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    if (n === 1) return s;
+    const suffix = s.id.replace(/[^a-z0-9]/gi, "").slice(-4).toLowerCase() || String(n);
+    return { ...s, slug: `${base}-${suffix}` };
+  });
+
   stores.sort((a, b) => Number(b.isGo) - Number(a.isGo) || b.productCount - a.productCount);
   if (options.limit) stores = stores.slice(0, options.limit);
   return stores;
@@ -255,6 +273,11 @@ export function getStoreViews(options: { includeAll?: boolean; limit?: number } 
 
 export function getStoreById(id: string): StoreView | null {
   return getStoreViews({ includeAll: true }).find((s) => s.id === id) ?? null;
+}
+
+export function getStoreBySlugOrId(slugOrId: string): StoreView | null {
+  const stores = getStoreViews({ includeAll: true });
+  return stores.find((s) => s.slug === slugOrId) ?? stores.find((s) => s.id === slugOrId) ?? null;
 }
 
 export function isStorePageVisible(store: StoreView): boolean {

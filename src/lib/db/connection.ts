@@ -47,6 +47,30 @@ function toPlainRow<T>(row: T): T {
  * Client Component. Karena itu setiap statement dari `prepare()` dibungkus agar
  * `get()` / `all()` selalu mengembalikan objek biasa (plain object).
  */
+function runMigrations(db: DatabaseSync): void {
+  const safe = (sql: string) => {
+    try {
+      db.exec(sql);
+    } catch {
+      // Kolom/indeks sudah ada atau migrasi tidak relevan.
+    }
+  };
+  safe("ALTER TABLE products ADD COLUMN keywords TEXT NOT NULL DEFAULT ''");
+  safe("ALTER TABLE users ADD COLUMN storeSlug TEXT");
+  safe("ALTER TABLE users ADD COLUMN storeSlugUpdatedAt TEXT");
+  safe("ALTER TABLE chat_messages ADD COLUMN kind TEXT NOT NULL DEFAULT 'text'");
+  safe("ALTER TABLE chat_messages ADD COLUMN fileUrl TEXT");
+  safe("ALTER TABLE chat_messages ADD COLUMN fileName TEXT");
+  safe("ALTER TABLE chat_messages ADD COLUMN fileMime TEXT");
+  safe("ALTER TABLE chat_messages ADD COLUMN fileSize INTEGER");
+  safe("ALTER TABLE chat_messages ADD COLUMN lat REAL");
+  safe("ALTER TABLE chat_messages ADD COLUMN lon REAL");
+  safe("ALTER TABLE users ADD COLUMN memberCode TEXT");
+  safe("ALTER TABLE users ADD COLUMN inviteCode TEXT");
+  safe("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_member_code ON users(memberCode) WHERE memberCode IS NOT NULL");
+  safe("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_invite_code ON users(inviteCode) WHERE inviteCode IS NOT NULL");
+}
+
 function withPlainRows(db: DatabaseSync): DatabaseSync {
   const originalPrepare = db.prepare.bind(db);
   db.prepare = ((...args: Parameters<DatabaseSync["prepare"]>) => {
@@ -83,6 +107,7 @@ export function getDb(): DatabaseSync {
     }
   }
   db.exec(readSchema());
+  runMigrations(db);
 
   const empty = (db.prepare("SELECT COUNT(*) AS c FROM users").get() as { c: number }).c === 0;
   if (empty && process.env.SEED_DEMO !== "false") {

@@ -55,6 +55,7 @@ const registerCustomerSchema = z.object({
   password: passwordSchema,
   phone: z.string().trim().min(8, "Nomor WhatsApp tidak valid.").max(20),
   address: z.string().trim().min(5, "Alamat pengiriman minimal 5 karakter.").max(300),
+  next: z.string().optional().nullable(),
 });
 
 export async function registerCustomerAction(input: unknown): Promise<ActionResult<{ user: SafeUser; redirectTo: string }>> {
@@ -62,7 +63,9 @@ export async function registerCustomerAction(input: unknown): Promise<ActionResu
     const data = parseWith(registerCustomerSchema, input);
     const user = registerCustomer(data);
     await establishSession(user.id);
-    return { ok: true, message: "Akun berhasil dibuat. Selamat bergabung di TerasUsaha!", data: { user, redirectTo: "/" } };
+    const next = data.next?.trim();
+    const redirectTo = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+    return { ok: true, message: "Akun berhasil dibuat. Selamat bergabung di TerasUsaha!", data: { user, redirectTo } };
   } catch (error) {
     return toActionResult(error);
   }
@@ -77,6 +80,7 @@ const registerMitraSchema = z.object({
   locationText: z.string().trim().min(5, "Alamat usaha minimal 5 karakter.").max(300),
   lat: z.number().finite().min(-90).max(90).nullable().optional(),
   lon: z.number().finite().min(-180).max(180).nullable().optional(),
+  next: z.string().optional().nullable(),
 });
 
 export async function registerMitraAction(input: unknown): Promise<ActionResult<{ user: SafeUser; redirectTo: string }>> {
@@ -84,10 +88,12 @@ export async function registerMitraAction(input: unknown): Promise<ActionResult<
     const data = parseWith(registerMitraSchema, input);
     const user = registerMitra(data);
     await establishSession(user.id);
+    const next = data.next?.trim();
+    const redirectTo = next && next.startsWith("/") && !next.startsWith("//") ? next : "/mitra/store";
     return {
       ok: true,
       message: "Akun mitra berhasil dibuat. Lengkapi toko Anda untuk mulai berjualan.",
-      data: { user, redirectTo: "/mitra/store" },
+      data: { user, redirectTo },
     };
   } catch (error) {
     return toActionResult(error);

@@ -37,7 +37,7 @@ type PromoProduct = {
   promotionExpiresAt: string | null;
 };
 
-const PLAN_LABEL: Record<string, string> = { reguler: "Reguler", plus: "TerasUsaha Plus", go: "TerasUsaha Go" };
+const PLAN_LABEL: Record<string, string> = { reguler: "Reguler", plus: "TerasPlus", go: "TerasGo" };
 
 export function PromotionsClient({
   plan,
@@ -82,7 +82,7 @@ export function PromotionsClient({
       kind: "plusgo" as const,
       title: "Slot Produk Unggulan Tambahan",
       cost: costs.plusgo,
-      desc: "Menambah 1 slot produk unggulan (highlight) khusus mitra Plus/Go aktif.",
+      desc: "Menambah 1 slot produk unggulan (highlight) khusus mitra TerasPlus/TerasGo aktif.",
     },
   ];
   const activeOption = redeemOptions.find((o) => o.kind === redeemKind) ?? null;
@@ -165,7 +165,7 @@ export function PromotionsClient({
           <p className="mt-1 text-[11px] leading-snug text-muted">Per porsi terjual (pelaporan, bukan potongan otomatis).</p>
         </div>
         <div className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
-          <p className="text-xs font-medium text-muted">Kuota AI Koki</p>
+          <p className="text-xs font-medium text-muted">Kuota TerasAI</p>
           <p className="mt-1.5 font-display text-2xl font-extrabold text-ink">{aiDailyLimit}× / hari</p>
           <p className="mt-1 text-[11px] leading-snug text-muted">Rekomendasi menu & ide resep untuk pembeli.</p>
         </div>
@@ -180,7 +180,7 @@ export function PromotionsClient({
             </span>
           </p>
           <Button asChild size="sm" variant="accent" className="shrink-0">
-            <Link href="/mitra/membership">Lihat Paket Plus &amp; Go</Link>
+            <Link href="/mitra/membership">Lihat Paket TerasPlus &amp; TerasGo</Link>
           </Button>
         </div>
       ) : null}
@@ -245,7 +245,7 @@ export function PromotionsClient({
                           </span>
                         ) : null}
                         {inactive ? <span className="text-[10px] text-muted">Aktifkan produk agar bisa dipromosikan.</span> : null}
-                        {!inactive && !canHighlight ? <span className="text-[10px] text-muted">Perlu paket Plus/Go.</span> : null}
+                        {!inactive && !canHighlight ? <span className="text-[10px] text-muted">Perlu paket TerasPlus/TerasGo.</span> : null}
                         {!inactive && canHighlight && slotFull ? <span className="text-[10px] text-muted">Slot penuh. Hentikan promosi lain atau tukar poin.</span> : null}
                       </div>
                     </div>
@@ -297,21 +297,21 @@ export function PromotionsClient({
                       onClick={() => setRedeemKind(opt.kind)}
                     >
                       <Coins className="size-3.5" />
-                      {!canHighlight ? "Khusus Paket Plus/Go" : !affordable ? `Kurang ${opt.cost - points} poin` : "Tukar Poin Sekarang"}
+                      {!canHighlight ? "Khusus Paket TerasPlus/TerasGo" : !affordable ? `Kurang ${opt.cost - points} poin` : "Tukar Poin Sekarang"}
                     </Button>
                   </div>
                 );
               })}
             </div>
             <p className="mt-3 text-[11px] leading-relaxed text-muted">
-              Poin saat ini: <strong className="text-ink">{formatNumber(points)} poin</strong>. Slot bonus ({bonusBannerSlots + bonusPlusGoSlots}) tetap berlaku selama paket Plus/Go Anda aktif.
+              Poin saat ini: <strong className="text-ink">{formatNumber(points)} poin</strong>. Slot bonus ({bonusBannerSlots + bonusPlusGoSlots}) tetap berlaku selama paket TerasPlus/TerasGo Anda aktif.
             </p>
           </section>
 
           <section className="rounded-2xl border border-line bg-primary-soft p-5">
             <h2 className="font-display font-bold text-primary-dark">Butuh lebih banyak slot?</h2>
             <p className="mt-1.5 text-xs leading-relaxed text-primary-dark">
-              Paket Go memberi {BUSINESS.plans.go.bannerSlots} slot banner bawaan, biaya admin termurah {formatRupiah(BUSINESS.plans.go.adminFeePerPortion)}/porsi, dan kuota AI {BUSINESS.plans.go.aiDailyLimit}×/hari. Upgrade dari Plus aktif hanya {formatRupiah(BUSINESS.plans.go.upgradeFromPlusPrice)}.
+              Paket TerasGo memberi {BUSINESS.plans.go.bannerSlots} slot banner bawaan, biaya admin termurah {formatRupiah(BUSINESS.plans.go.adminFeePerPortion)}/porsi, dan kuota AI {BUSINESS.plans.go.aiDailyLimit}×/hari. Upgrade dari TerasPlus aktif hanya {formatRupiah(BUSINESS.plans.go.upgradeFromPlusPrice)}.
             </p>
             <Button asChild size="sm" variant="secondary" className="mt-3">
               <Link href="/mitra/membership">Lihat Paket Langganan</Link>

@@ -32,3 +32,13 @@ client_secret_*.json
 .DS_Store
 *.log
 *.tsbuildinfo
+
+# video output / temp
+/output-demo/
+/video-production/.tmp/
+/video-production/node_modules/
+/video-production/output/
+/_demo_video.js
+/_check.js
+/_fix*.js
+/_tmp_*.txt

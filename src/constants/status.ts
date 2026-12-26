@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Status terstruktur untuk pesanan, top-up, dan transaksi.
  * Status lama LarisinYuk dipetakan ke kunci di bawah (lihat LEGACY_*_MAP).
  */
@@ -31,8 +31,8 @@ export const ORDER_STATUS_DESCRIPTION: Record<OrderStatus, string> = {
   diproses: "Pembayaran terverifikasi. Pesanan sedang disiapkan oleh mitra.",
   siap: "Pesanan siap diambil atau sedang dalam pengiriman.",
   selesai: "Pesanan selesai. Poin loyalitas telah diberikan.",
-  dibatalkan: "Pesanan dibatalkan. Stok dikembalikan dan pembayaran saldo (jika ada) dikembalikan.",
-  ditolak: "Pesanan ditolak oleh mitra atau admin. Pembayaran saldo (jika ada) dikembalikan.",
+  dibatalkan: "Pesanan dibatalkan. Stok dikembalikan dan pembayaran TerasPay (jika ada) dikembalikan.",
+  ditolak: "Pesanan ditolak oleh mitra atau admin. Pembayaran TerasPay (jika ada) dikembalikan.",
 };
 
 /** Kelas Tailwind badge per status (dipakai di seluruh UI). */
@@ -85,11 +85,11 @@ export const USER_STATUSES = ["active", "suspended", "deleted"] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];
 
 export const PAYMENT_METHOD_LABEL: Record<"saldo" | "transfer", string> = {
-  saldo: "Saldo TerasUsaha",
+  saldo: "TerasPay",
   transfer: "Transfer / QRIS Manual",
 };
 
-/** Pemetaan status lama LarisinYuk → status baru. */
+/** Pemetaan status lama LarisinYuk â†’ status baru. */
 export const LEGACY_ORDER_STATUS_MAP: Record<string, OrderStatus> = {
   "Menunggu Pembayaran": "menunggu_pembayaran",
   "Sedang Dikemas": "diproses",
@@ -114,3 +114,4 @@ export const DEFAULT_CATEGORIES = [
 ] as const;
 
 export const RECIPE_CATEGORY_SLUG = "sayur-bahan-segar";
+

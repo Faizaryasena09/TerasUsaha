@@ -49,7 +49,7 @@ export default async function AdminMitraPage() {
             <Store className="size-3.5 text-primary" /> Total Mitra
           </p>
           <p className="mt-1.5 font-display text-2xl font-extrabold text-ink">{mitras.length}</p>
-          <p className="mt-1 text-[11px] text-muted">{totals.active} mitra berlangganan Plus/Go aktif</p>
+          <p className="mt-1 text-[11px] text-muted">{totals.active} mitra berlangganan TerasPlus/TerasGo aktif</p>
         </div>
         <div className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-soft)] sm:p-5">
           <p className="flex items-center gap-2 text-xs font-medium text-muted">

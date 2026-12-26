@@ -7,7 +7,7 @@ import { formatRupiah } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-const SYSTEM_PROMPT = `Kamu adalah "AI Koki TerasUsaha", asisten kuliner ramah untuk pelanggan dan pelaku UMKM Indonesia.
+const SYSTEM_PROMPT = `Kamu adalah "TerasAI", asisten kuliner ramah untuk pelanggan dan pelaku UMKM Indonesia.
 Jawab selalu dalam bahasa Indonesia yang hangat dan ringkas. Gunakan poin-poin pendek.
 Jangan mengarang nama toko atau harga di luar data yang diberikan. Jangan memberikan klaim medis.
 Selalu akhiri dengan ajakan singkat untuk berbelanja di TerasUsaha.`;
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     if (!user) return NextResponse.json({ ok: false, error: "Silakan masuk terlebih dahulu." }, { status: 401 });
     if (!isAiConfigured()) {
       return NextResponse.json(
-        { ok: false, code: "AI_NOT_CONFIGURED", error: "AI Koki belum dikonfigurasi. Isi GEMINI_API_KEY di environment server untuk mengaktifkannya." },
+        { ok: false, code: "AI_NOT_CONFIGURED", error: "TerasAI belum dikonfigurasi. Isi GEMINI_API_KEY di environment server untuk mengaktifkannya." },
         { status: 503 },
       );
     }
@@ -49,6 +49,6 @@ ${menuLines}`;
   } catch (error) {
     if (isAppError(error)) return NextResponse.json({ ok: false, code: error.code, error: error.message }, { status: error.status });
     console.error("[TerasUsaha] AI recommend error:", error);
-    return NextResponse.json({ ok: false, error: "AI Koki gagal memberikan rekomendasi." }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "TerasAI gagal memberikan rekomendasi." }, { status: 500 });
   }
 }

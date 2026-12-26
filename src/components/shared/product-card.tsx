@@ -91,7 +91,7 @@ export function ProductCard({ product, className }: { product: ProductView; clas
         <div className="mt-1.5 flex items-center gap-1 text-xs text-muted">
           <MapPin className="size-3.5 shrink-0" />
           {product.storeHasPage ? (
-            <Link href={`/stores/${product.mitraId}`} className="truncate font-medium hover:text-primary hover:underline">
+            <Link href={`/${product.storeSlug}`} className="truncate font-medium hover:text-primary hover:underline">
               {product.storeName}
             </Link>
           ) : (

@@ -7,7 +7,7 @@ import { formatRupiah } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-const SYSTEM_PROMPT = `Kamu adalah "AI Koki TerasUsaha", asisten resep praktis untuk masakan rumahan Indonesia.
+const SYSTEM_PROMPT = `Kamu adalah "TerasAI", asisten resep praktis untuk masakan rumahan Indonesia.
 Jawab dalam bahasa Indonesia, terstruktur: nama resep, perkiraan waktu & porsi, bahan, langkah singkat bernomor, dan satu variasi.
 Jangan mengarang data toko. Bila menyebut bahan yang dijual di TerasUsaha, gunakan hanya data katalog yang diberikan.`;
 
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     if (!user) return NextResponse.json({ ok: false, error: "Silakan masuk terlebih dahulu." }, { status: 401 });
     if (!isAiConfigured()) {
       return NextResponse.json(
-        { ok: false, code: "AI_NOT_CONFIGURED", error: "AI Koki belum dikonfigurasi. Isi GEMINI_API_KEY di environment server untuk mengaktifkannya." },
+        { ok: false, code: "AI_NOT_CONFIGURED", error: "TerasAI belum dikonfigurasi. Isi GEMINI_API_KEY di environment server untuk mengaktifkannya." },
         { status: 503 },
       );
     }
@@ -41,6 +41,6 @@ Sebutkan bila ada bahan pokok tambahan yang umum ada di dapur. Akhiri dengan sar
   } catch (error) {
     if (isAppError(error)) return NextResponse.json({ ok: false, code: error.code, error: error.message }, { status: error.status });
     console.error("[TerasUsaha] AI recipe error:", error);
-    return NextResponse.json({ ok: false, error: "AI Koki gagal membuat ide resep." }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "TerasAI gagal membuat ide resep." }, { status: 500 });
   }
 }

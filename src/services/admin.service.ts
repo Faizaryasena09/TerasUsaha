@@ -149,7 +149,7 @@ export function adjustBalance(
   const reason = note.trim();
   if (!Number.isFinite(amount) || amount === 0) throw new AppError("INVALID_AMOUNT", "Nominal penyesuaian tidak boleh nol.");
   if (Math.abs(amount) > 100_000_000) throw new AppError("INVALID_AMOUNT", "Nominal penyesuaian terlalu besar.");
-  if (reason.length < 3) throw new AppError("NOTE_REQUIRED", "Tuliskan alasan penyesuaian saldo.");
+  if (reason.length < 3) throw new AppError("NOTE_REQUIRED", "Tuliskan alasan penyesuaian TerasPay.");
   return transaction((db) => {
     const user = getOne<User>(db, "SELECT * FROM users WHERE id = ? AND deletedAt IS NULL", userId);
     if (!user) throw new AppError("USER_NOT_FOUND", "Pengguna tidak ditemukan.", 404);
@@ -564,7 +564,7 @@ export function getSystemStatus() {
       },
       gemini: {
         active: Boolean(process.env.GEMINI_API_KEY),
-        label: "AI Koki (Gemini)",
+        label: "TerasAI",
         note: process.env.GEMINI_API_KEY ? "Aktif (server-side)" : "Belum dikonfigurasi",
       },
       email: { active: false, label: "Layanan email", note: "Belum dikonfigurasi - reset password diproses admin" },

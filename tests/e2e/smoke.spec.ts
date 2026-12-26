@@ -8,7 +8,7 @@ import { expect, test, type Page } from "@playwright/test";
 const DEMO = {
   pembeli: { email: "pembeli@terasusaha.id", password: "Pembeli#2026" },
   mitra: { email: "mitra@terasusaha.id", password: "Mitra#2026" },
-  admin: { email: "admin@terasusaha.id", password: "Admin#2026" },
+  admin: { email: "admin@terasusaha.id", password: "terasusaha" },
 };
 
 async function login(page: Page, account: { email: string; password: string }) {

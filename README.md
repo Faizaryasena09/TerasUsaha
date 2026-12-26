@@ -1,9 +1,9 @@
 # TerasUsaha — Digital UMKM Ecosystem & Intelligent Commerce Platform
 
-> **Tumbuh Bersama, Mulai dari Teras.**
+> **Saling mendukung, maju bersama.**
 > Setiap usaha punya cerita. Setiap usaha punya tempat untuk tumbuh.
 
-TerasUsaha adalah platform marketplace + manajemen usaha UMKM + dompet digital & loyalitas + AI Koki + panel admin. Proyek ini adalah pembangunan ulang total dari aplikasi lama **LarisinYuk** (file tunggal `index.html` di root repo, dipertahankan hanya sebagai referensi historis dan tidak dipakai aplikasi).
+TerasUsaha adalah platform marketplace + manajemen usaha UMKM + dompet digital & loyalitas + TerasAI + panel admin. Proyek ini adalah pembangunan ulang total dari aplikasi lama **LarisinYuk** (file tunggal `index.html` di root repo, dipertahankan hanya sebagai referensi historis dan tidak dipakai aplikasi).
 
 ---
 
@@ -41,7 +41,7 @@ TerasUsaha adalah platform marketplace + manajemen usaha UMKM + dompet digital &
 - **Dompet** (`/customer/wallet`): saldo, top up (Rp10.000–Rp10.000.000), info pembayaran admin (QRIS/DANA/GoPay/bank), unggah bukti, riwayat transaksi.
 - **Poin & Reward** (`/customer/rewards`): riwayat poin, aturan perolehan & penukaran, paket Plus/Go (khusus mitra).
 - **Profil** (`/customer/profile`): data diri, alamat, ubah password, informasi akun. Penghapusan akun (soft delete + anonimisasi) dilakukan admin dari `/admin/users`.
-- **AI Koki** (tombol di header situs): rekomendasi menu & ide resep berbasis Gemini dengan kuota harian per paket; nama model tidak ditampilkan di UI (konfigurasi hanya di server) dan otomatis mencoba model cadangan bila model utama tidak tersedia untuk kunci tersebut.
+- **TerasAI** (tombol di header situs): rekomendasi menu & ide resep berbasis TerasAI dengan kuota harian per paket; nama model tidak ditampilkan di UI (konfigurasi hanya di server) dan otomatis mencoba model cadangan bila model utama tidak tersedia untuk kunci tersebut.
 - **Auth**: email + password, "Lupa password" (permintaan ditangani admin), Google OAuth (bila dikonfigurasi), onboarding nomor WhatsApp & alamat.
 - **Lupa password** (`/forgot-password`): mengirim permintaan reset ke admin (belum ada layanan email; lihat [Status Integrasi](#status-integrasi-eksternal)).
 
@@ -53,7 +53,7 @@ TerasUsaha adalah platform marketplace + manajemen usaha UMKM + dompet digital &
 - **Promosi** (`/mitra/promotions`): promosikan produk ke banner utama sesuai slot paket, tukar poin untuk slot bonus (250 poin banner, 200 poin produk unggulan Plus/Go).
 - **Analitik** (`/mitra/analytics`): omzet, jumlah pesanan, produk terlaris, biaya admin (informasional), ekspor CSV.
 - **Langganan** (`/mitra/membership`): beli/perpanjang Plus & Go, upgrade Plus → Go, riwayat langganan.
-- **Pengaturan** (`/mitra/settings`): data pemilik, ubah password, informasi akun (paket, saldo, poin), pemakaian kuota AI Koki hari ini. Info pembayaran toko diatur di `/mitra/store`.
+- **Pengaturan** (`/mitra/settings`): data pemilik, ubah password, informasi akun (paket, saldo, poin), pemakaian kuota TerasAI hari ini. Info pembayaran toko diatur di `/mitra/store`.
 
 ### Admin
 - **Ringkasan** (`/admin`): KPI dari data nyata (tanpa statistik palsu), pesanan terbaru, distribusi status, antrean verifikasi.
@@ -86,7 +86,7 @@ TerasUsaha adalah platform marketplace + manajemen usaha UMKM + dompet digital &
 | Server & realtime | `server.mjs` kustom: Next.js + `ws` WebSocket chat (`/api/chat/ws`) pada **satu port** yang sama (tanpa port tambahan) |
 | Auth | Sesi sendiri (tabel `sessions`, cookie `httpOnly` `teras_session`, 30 hari), hash `scrypt` |
 | Upload | Kompresi gambar di klien (canvas) → `/api/upload` → disk lokal (`data/uploads`) atau Supabase Storage (opsional) |
-| AI | Google Gemini REST **hanya server-side** |
+| AI | Google TerasAI REST **hanya server-side** |
 | Peta | Leaflet + OpenStreetMap tiles, pencarian Nominatim |
 | Pengujian | Vitest (unit + integrasi), Playwright (e2e) |
 
@@ -208,7 +208,7 @@ Semua variabel ada di `.env.example`. Salin ke `.env.local` (sudah di-`.gitignor
 | `SEED_DEMO` | tidak | `"false"` untuk menonaktifkan data demo saat DB kosong |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | opsional | Google Sign-In (diisi dari file JSON client secret Google Cloud Console; file `client_secret_*.json` tidak boleh di-commit) |
 | `GOOGLE_REDIRECT_URI` | opsional | Override `redirect_uri` yang dikirim ke Google. Harus **sama persis** dengan "Authorized redirect URI" di Cloud Console. Default: `${NEXT_PUBLIC_APP_URL}/api/auth/google/callback`. Bila URI terdaftar berupa origin tanpa path (mis. `https://domain-anda`), isi nilai itu — halaman utama meneruskan `?code=...&state=...` ke `/api/auth/google/callback` secara internal |
-| `GEMINI_API_KEY` | opsional | Kunci Gemini **hanya server-side** (tidak pernah dikirim ke browser) |
+| `GEMINI_API_KEY` | opsional | Kunci TerasAI **hanya server-side** (tidak pernah dikirim ke browser) |
 | `GEMINI_MODEL` | opsional | Default `gemini-flash-latest` (bila kosong). Bila model tidak tersedia untuk kunci terkait, server otomatis mencoba `gemini-flash-latest` lalu `gemini-2.5-flash`. Nama model tidak ditampilkan di UI |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | opsional | Bila URL **dan** service role key terisi, upload disimpan ke Supabase Storage; jika tidak, ke `data/uploads` dan disajikan lewat `/api/files/...` |
 | `CRON_SECRET` | opsional | Rahasia untuk `GET`/`POST /api/cron/maintenance` (header `x-cron-secret: <secret>` atau `Authorization: Bearer <secret>`). Bila kosong, endpoint mengembalikan `503 CRON_NOT_CONFIGURED`; tanpa secret yang cocok `401`. Tidak ada bypass sesi admin |
@@ -221,8 +221,8 @@ Semua variabel ada di `.env.example`. Salin ke `.env.local` (sudah di-`.gitignor
 - `NEXT_PUBLIC_APP_URL=https://terasusaha.sensrvr.my.id` (disamakan dengan domain yang dipakai di browser & terdaftar di Google Cloud Console).
 - `SESSION_SECRET` dan `CRON_SECRET` dibuat acak (acak ulang untuk produksi).
 - `DATABASE_PATH=` (kosong → `data/terasusaha.db`) dan `SEED_DEMO=true`.
-- `GEMINI_API_KEY` memakai **kunci baru hasil rotasi** (kunci lama yang tertanam di `index.html` publik sudah tidak dipakai) dengan `GEMINI_MODEL=gemini-3-flash-preview`. Kunci hanya ada di environment server. Bila kunci tidak valid, endpoint AI mengembalikan error dan kuota harian tidak ikut terpotong. **Penting:** nilai `GEMINI_API_KEY` (dan opsional `GEMINI_MODEL`) yang sama juga harus diisi di environment panel deploy (Coolify), lalu aplikasi di-redeploy. Nama model tidak pernah dikirim ke klien; status UI hanya menampilkan "Aktif".
-- **Input rupiah berformat titik** (komponen `RupiahInput`): harga produk, budget AI Koki, filter rentang harga di Jelajahi, dan nominal top up dompet menampilkan pemisah ribuan otomatis (`15000` → `15.000`) sementara state/aksi tetap menerima digit mentah.
+- `GEMINI_API_KEY` memakai **kunci baru hasil rotasi** (kunci lama yang tertanam di `index.html` publik sudah tidak dipakai) dengan `GEMINI_MODEL=(konfigurasi server)`. Kunci hanya ada di environment server. Bila kunci tidak valid, endpoint AI mengembalikan error dan kuota harian tidak ikut terpotong. **Penting:** nilai `GEMINI_API_KEY` (dan opsional `GEMINI_MODEL`) yang sama juga harus diisi di environment panel deploy (Coolify), lalu aplikasi di-redeploy. Nama model tidak pernah dikirim ke klien; status UI hanya menampilkan "Aktif".
+- **Input rupiah berformat titik** (komponen `RupiahInput`): harga produk, budget TerasAI, filter rentang harga di Jelajahi, dan nominal top up dompet menampilkan pemisah ribuan otomatis (`15000` → `15.000`) sementara state/aksi tetap menerima digit mentah.
 - `SUPABASE_URL` dan `SUPABASE_STORAGE_BUCKET=larisinyuk-storage` diisi dari `index.html`; **`SUPABASE_SERVICE_ROLE_KEY` kosong** karena kunci itu tidak ada di file lama (hanya publishable/anon key). Tanpa service role key, upload tetap memakai disk lokal.
 - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` diambil dari `client_secret_793014710992-...apps.googleusercontent.com.json` (project `majestic-layout-434406-q4`). Client tersebut terdaftar dengan **Authorized JavaScript origin** dan **Authorized redirect URI** `https://terasusaha.sensrvr.my.id` (tanpa path), sehingga `GOOGLE_REDIRECT_URI=https://terasusaha.sensrvr.my.id`. Alur: Google kembali ke `https://terasusaha.sensrvr.my.id/?code=...&state=...` → halaman utama (`src/app/page.tsx`) meneruskan ke `/api/auth/google/callback` → token ditukar dengan `redirect_uri` yang sama → sesi dibuat → diarahkan ke halaman tujuan. Bila Anda menambahkan `https://terasusaha.sensrvr.my.id/api/auth/google/callback` di Cloud Console, kosongkan `GOOGLE_REDIRECT_URI` agar memakai default.
   - **Login Google dari `http://localhost:3000`**: tambahkan dulu `http://localhost:3000/api/auth/google/callback` (dan origin `http://localhost:3000`) di Google Cloud Console → Credentials → OAuth client → Authorized redirect URIs, lalu untuk pengembangan lokal set `NEXT_PUBLIC_APP_URL=http://localhost:3000` dan kosongkan `GOOGLE_REDIRECT_URI`. Tanpa langkah console itu Google akan menolak dengan `redirect_uri_mismatch`.
@@ -242,7 +242,7 @@ Aplikasi ini jujur tentang apa yang aktif. Fitur yang belum dikonfigurasi tidak 
 |---|---|---|
 | Database SQLite lokal | **Aktif** | — |
 | Penyimpanan upload disk lokal | **Aktif** (`data/uploads`, `/api/files/...`) | — |
-| Gemini AI Koki | **Dikonfigurasi** lewat `GEMINI_API_KEY` (kunci baru) + `GEMINI_MODEL=gemini-3-flash-preview`; model otomatis fallback bila tidak tersedia | `503 AI_NOT_CONFIGURED`; kuota tidak terpotong bila panggilan gagal |
+| TerasAI TerasAI | **Dikonfigurasi** lewat `GEMINI_API_KEY` (kunci baru) + `GEMINI_MODEL=(konfigurasi server)`; model otomatis fallback bila tidak tersedia | `503 AI_NOT_CONFIGURED`; kuota tidak terpotong bila panggilan gagal |
 | Google Sign-In | **Dikonfigurasi** (client `majestic-layout-434406-q4`, redirect URI = `https://terasusaha.sensrvr.my.id`) | Tombol Google dinonaktifkan + keterangan; login email/password tetap jalan |
 | Supabase Storage | **Belum dikonfigurasi** (service role key kosong) | Otomatis jatuh ke penyimpanan disk lokal |
 | Email (reset password, notifikasi) | **Belum dikonfigurasi** | Permintaan reset password masuk antrean admin di `/admin/users` |
@@ -264,7 +264,7 @@ Dibuat oleh seed saat database masih kosong dan `SEED_DEMO` bukan `"false"`. **J
 | Mitra | `mitra@terasusaha.id` | `Mitra#2026` | Warung Bu Sari — **Plus** aktif (sisa ±5 hari), 1 banner slot terpakai |
 | Mitra | `mitra2@terasusaha.id` | `Mitra#2026` | Kopi & Roti Teras — **Go** aktif (sisa ±20 hari), 2 banner slot |
 | Mitra | `mitra3@terasusaha.id` | `Mitra#2026` | Dapur Sayur Segar — **Reguler**, punya top up menunggu verifikasi |
-| Admin | `admin@terasusaha.id` | `Admin#2026` | Akses penuh `/admin` |
+| Admin | `admin@terasusaha.id` | `terasusaha` | Akses penuh `/admin` |
 
 Data seed mencakup 3 mitra, 21 produk, 10 pesanan dengan berbagai status (`ord_seed_01`…`ord_seed_10`), beberapa top up (`top_seed_*`), dan 3 banner. Seluruh angka dihasilkan konsisten dari transaksi seed — tidak ada statistik karangan. Stok produk seed tidak dipotong oleh pesanan seed; ini disengaja agar stok awal mudah diprediksi.
 
@@ -399,7 +399,7 @@ Prinsip utama:
 Bug dan celah pada `index.html` lama yang diperbaiki:
 
 1. **Kredensial demo plaintext hardcoded** dihapus dari kode klien; password di-hash `scrypt` (salt acak) dan hanya diverifikasi di server.
-2. **Kunci Gemini & konfigurasi sensitif** tidak lagi ada di HTML/bundle; hanya di environment server. Panggilan AI hanya dari route handler server.
+2. **Kunci TerasAI & konfigurasi sensitif** tidak lagi ada di HTML/bundle; hanya di environment server. Panggilan AI hanya dari route handler server.
 3. **Mutasi saldo, poin, dan stok di klien** dipindah sepenuhnya ke server dengan transaksi atomik serta pengecekan bersyarat (`UPDATE ... WHERE stock >= ?`), mencegah stok minus & double-spend.
 4. **Persetujuan top up tidak idempotent** → sekarang dijaga status final + transaksi; tidak ada kredit ganda.
 5. **Verifikasi bukti otomatis** diganti verifikasi eksplisit oleh mitra/admin; bukti transfer harus melalui alur status.
@@ -486,11 +486,11 @@ Urutan aman: `npm run db:reset` → jalankan impor sebelum membuka aplikasi → 
 - **`node:sqlite` masih eksperimental** di Node 22 dan mencetak `ExperimentalWarning`; ini normal.
 - **Belum ada layanan email**: reset password manual oleh admin; tidak ada verifikasi email atau notifikasi email otomatis. Tombol chat ke mitra/pembeli/admin kini memakai **chat internal** (`/chat`, WebSocket di port utama), bukan tautan `wa.me`; nomor WhatsApp tetap disimpan sebagai data kontak/telepon.
 - **Supabase Storage belum dikonfigurasi** di `.env.local` saat ini (lihat [Status Integrasi](#status-integrasi-eksternal)). Google OAuth sudah dikonfigurasi, tetapi redirect URI-nya terikat pada domain `https://terasusaha.sensrvr.my.id` yang terdaftar di Google Cloud Console.
-- **Kunci Gemini sudah dirotasi**; kunci lama yang berasal dari HTML publik tidak lagi dipakai dan sebaiknya dinonaktifkan di Google AI Studio.
+- **Kunci TerasAI sudah dirotasi**; kunci lama yang berasal dari HTML publik tidak lagi dipakai dan sebaiknya dinonaktifkan di Google AI Studio.
 - **Upload disk lokal** (`data/uploads`) tidak ikut terhapus oleh `db:reset` kecuali dengan `--uploads`; file tidak memiliki pembersihan otomatis.
 - **Maintenance** berjalan otomatis (lazy, maks. tiap 15 detik per proses saat ada pengguna aktif) dan dapat dipicu lewat `GET`/`POST /api/cron/maintenance` dengan header rahasia `CRON_SECRET`. Tanpa cron eksternal pun expiry tetap berjalan selama ada lalu lintas.
 - **Peta & pencarian alamat** membutuhkan akses internet ke OpenStreetMap/Nominatim; tanpa internet, koordinat tetap bisa diisi manual atau lewat link Google Maps.
-- **AI Koki** bergantung pada ketersediaan & kuota kunci Gemini; kuota harian dihitung per pengguna per hari zona Asia/Jakarta dan hanya terpakai bila panggilan sukses.
+- **TerasAI** bergantung pada ketersediaan & kuota kunci TerasAI; kuota harian dihitung per pengguna per hari zona Asia/Jakarta dan hanya terpakai bila panggilan sukses.
 - **E2E** memakai data demo live; tidak diisolasi dengan database terpisah secara otomatis.
 - `index.html` lama tetap ada di root sebagai referensi dan diabaikan ESLint.
 
@@ -503,8 +503,8 @@ Urutan aman: `npm run db:reset` → jalankan impor sebelum membuka aplikasi → 
 3. **Jangan pernah menjalankan seed demo di produksi.** Jika database sudah berisi data (impor legacy), seed otomatis dilewati.
 4. Siapkan backup untuk file database + folder upload (atau gunakan Supabase Storage).
 5. (Opsional) Jadwalkan cron eksternal: `POST https://<domain>/api/cron/maintenance` dengan header `x-cron-secret: <CRON_SECRET>`.
-6. Pastikan kunci Gemini hanya diisi lewat environment variable server (Coolify/host), bukan di kode atau file yang ikut ter-commit; nonaktifkan kunci lama yang pernah tertanam di `index.html`. Untuk perbaikan AI Koki di produksi: perbarui `GEMINI_API_KEY` (kunci baru) dan opsional `GEMINI_MODEL=gemini-3-flash-preview` di Coolify, lalu **redeploy** image terbaru (yang memuat `server.mjs`, `ws`, input rupiah berformat titik, dan chat internal). Tidak perlu membuka port baru; cukup pastikan domain HTTPS meneruskan WebSocket di port yang sama. Setelah deploy, cek `/api/health`, login, buka `/chat`, dan coba AI Koki sekali.
+6. Pastikan kunci TerasAI hanya diisi lewat environment variable server (Coolify/host), bukan di kode atau file yang ikut ter-commit; nonaktifkan kunci lama yang pernah tertanam di `index.html`. Untuk perbaikan TerasAI di produksi: perbarui `GEMINI_API_KEY` (kunci baru) dan opsional `GEMINI_MODEL=(konfigurasi server)` di Coolify, lalu **redeploy** image terbaru (yang memuat `server.mjs`, `ws`, input rupiah berformat titik, dan chat internal). Tidak perlu membuka port baru; cukup pastikan domain HTTPS meneruskan WebSocket di port yang sama. Setelah deploy, cek `/api/health`, login, buka `/chat`, dan coba TerasAI sekali.
 
 ---
 
-© 2026 TerasUsaha. Tumbuh Bersama, Mulai dari Teras.
+© 2026 TerasUsaha. Saling mendukung, maju bersama.

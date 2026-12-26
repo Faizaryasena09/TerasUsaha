@@ -183,7 +183,7 @@ export function checkout(userId: string, input: CheckoutInput): CheckoutResult {
         totalPrice,
         status,
         input.paymentMethod,
-        input.paymentMethod === "saldo" ? "[Dibayar via Saldo TerasUsaha]" : proofUrl,
+        input.paymentMethod === "saldo" ? "[Dibayar via TerasPay]" : proofUrl,
         input.paymentMethod === "saldo" ? 1 : 0,
         input.paymentMethod === "saldo" ? nowIso : null,
         note,
@@ -209,10 +209,10 @@ export function checkout(userId: string, input: CheckoutInput): CheckoutResult {
       addEvent(
         "order_dibuat",
         status,
-        `Pesanan ${orderNumber} dibuat (${portions} porsi)${input.paymentMethod === "saldo" ? " - dibayar dengan saldo" : ""}`,
+        `Pesanan ${orderNumber} dibuat (${portions} porsi)${input.paymentMethod === "saldo" ? " - dibayar dengan TerasPay" : ""}`,
       );
       if (input.paymentMethod === "saldo") {
-        addEvent("pembayaran_saldo", status, "Pembayaran saldo berhasil, pesanan langsung diproses");
+        addEvent("pembayaran_saldo", status, "Pembayaran TerasPay berhasil, pesanan langsung diproses");
         addWallet(db, {
           userId,
           type: "pembayaran",

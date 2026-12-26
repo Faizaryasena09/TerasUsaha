@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -36,7 +36,7 @@ type MembershipRow = {
   createdAt: string;
 };
 
-const PLAN_NAME: Record<string, string> = { reguler: "Reguler", plus: "TerasUsaha Plus", go: "TerasUsaha Go" };
+const PLAN_NAME: Record<string, string> = { reguler: "Reguler", plus: "TerasPlus", go: "TerasGo" };
 
 const MEMBERSHIP_STATUS: Record<string, { label: string; variant: "default" | "muted" | "danger" | "accent" }> = {
   aktif: { label: "Aktif", variant: "default" },
@@ -113,7 +113,7 @@ export function MembershipClient({
     { label: "Biaya admin per porsi", reguler: formatRupiah(REGULER_LIMITS.adminFeePerPortion), plus: formatRupiah(plusDef.adminFeePerPortion), go: formatRupiah(goDef.adminFeePerPortion) },
     { label: "Halaman toko eksklusif", reguler: "Tidak tersedia", plus: "Termasuk", go: "Termasuk" },
     { label: "Slot produk di banner utama", reguler: "0", plus: `${plusDef.bannerSlots} slot`, go: `${goDef.bannerSlots} slot` },
-    { label: "Kuota AI Koki", reguler: `${REGULER_LIMITS.aiDailyLimit}× / hari`, plus: `${plusDef.aiDailyLimit}× / hari`, go: `${goDef.aiDailyLimit}× / hari` },
+    { label: "Kuota TerasAI", reguler: `${REGULER_LIMITS.aiDailyLimit}Ã— / hari`, plus: `${plusDef.aiDailyLimit}Ã— / hari`, go: `${goDef.aiDailyLimit}Ã— / hari` },
   ];
 
   return (
@@ -155,8 +155,8 @@ export function MembershipClient({
                 <p className="mt-0.5 font-display text-lg font-extrabold">{limits.bannerSlots} <span className="text-xs font-medium text-emerald-100">slot</span></p>
               </div>
               <div className="rounded-xl bg-white/10 px-3.5 py-3">
-                <p className="text-[11px] text-emerald-100">Kuota AI Koki</p>
-                <p className="mt-0.5 font-display text-lg font-extrabold">{limits.aiDailyLimit}× <span className="text-xs font-medium text-emerald-100">/hari</span></p>
+                <p className="text-[11px] text-emerald-100">Kuota TerasAI</p>
+                <p className="mt-0.5 font-display text-lg font-extrabold">{limits.aiDailyLimit}Ã— <span className="text-xs font-medium text-emerald-100">/hari</span></p>
               </div>
               <div className="rounded-xl bg-white/10 px-3.5 py-3">
                 <p className="text-[11px] text-emerald-100">Halaman toko</p>
@@ -170,7 +170,7 @@ export function MembershipClient({
             ) : null}
           </div>
           <div className="w-full shrink-0 rounded-2xl bg-white/10 p-4 lg:w-64">
-            <p className="flex items-center gap-1.5 text-xs text-emerald-100"><Wallet className="size-3.5" /> Saldo TerasUsaha</p>
+            <p className="flex items-center gap-1.5 text-xs text-emerald-100"><Wallet className="size-3.5" /> Saldo TerasPay</p>
             <p className="mt-1 font-display text-2xl font-extrabold">{formatRupiah(balance)}</p>
             <Button asChild size="sm" variant="accent" className="mt-3 w-full">
               <Link href="/customer/wallet">Top Up Saldo</Link>
@@ -204,7 +204,7 @@ export function MembershipClient({
           </ul>
           {goActive ? (
             <p className="mt-4 rounded-xl bg-background px-3.5 py-2.5 text-xs leading-relaxed text-muted">
-              Paket Go Anda masih aktif. Perpanjang Go atau tunggu masa aktifnya berakhir sebelum beralih ke Plus.
+              Paket TerasGo Anda masih aktif. Perpanjang Go atau tunggu masa aktifnya berakhir sebelum beralih ke Plus.
             </p>
           ) : plan === "plus" ? (
             <p className="mt-4 text-xs leading-relaxed text-muted">Perpanjang Plus akan menambah {plusDef.durationDays} hari dari tanggal kedaluwarsa saat ini ({formatDate(plusExpiresAt)}).</p>
@@ -233,7 +233,7 @@ export function MembershipClient({
           </p>
           {goIsUpgrade ? (
             <p className="mt-1 text-xs font-medium text-amber-800">
-              Harga normal {formatRupiah(prices.goRegular)}. Anda mendapat harga upgrade {formatRupiah(prices.goUpgrade)} karena Plus sedang aktif. Paket Plus diakhiri dan masa aktif Go dimulai hari ini.
+              Harga normal {formatRupiah(prices.goRegular)}. Anda mendapat harga upgrade {formatRupiah(prices.goUpgrade)} karena Plus sedang aktif. Paket TerasPlus diakhiri dan masa aktif Go dimulai hari ini.
             </p>
           ) : null}
           <ul className="mt-4 space-y-2.5 text-sm">
@@ -248,7 +248,7 @@ export function MembershipClient({
           ) : null}
           <Button className="mt-5 w-full" size="lg" variant={plan === "go" ? "outline" : "default"} onClick={() => openPurchase("go")}>
             <ArrowUpCircle className="size-4" />
-            {plan === "go" ? "Perpanjang Go" : goIsUpgrade ? `Upgrade ke Go · ${formatRupiah(prices.go)}` : "Pilih Go"}
+            {plan === "go" ? "Perpanjang Go" : goIsUpgrade ? `Upgrade ke Go Â· ${formatRupiah(prices.go)}` : "Pilih Go"}
           </Button>
         </section>
       </div>
@@ -265,8 +265,8 @@ export function MembershipClient({
               <tr className="border-b border-line bg-background/60 text-xs uppercase tracking-wide text-muted">
                 <th className="px-5 py-3 font-semibold">Fitur</th>
                 <th className={cn("px-5 py-3 font-semibold", plan === "reguler" && "text-primary-dark")}>Reguler</th>
-                <th className={cn("px-5 py-3 font-semibold", plan === "plus" && "text-primary-dark")}>Plus</th>
-                <th className={cn("px-5 py-3 font-semibold", plan === "go" && "text-primary-dark")}>Go</th>
+                <th className={cn("px-5 py-3 font-semibold", plan === "plus" && "text-primary-dark")}>TerasPlus</th>
+                <th className={cn("px-5 py-3 font-semibold", plan === "go" && "text-primary-dark")}>TerasGo</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -289,7 +289,7 @@ export function MembershipClient({
           <History className="size-5 text-primary" /> Riwayat Langganan
         </h2>
         {memberships.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-dashed border-line bg-background px-4 py-8 text-center text-sm text-muted">Belum ada riwayat langganan. Pilih paket Plus atau Go di atas untuk memulai.</p>
+          <p className="mt-4 rounded-xl border border-dashed border-line bg-background px-4 py-8 text-center text-sm text-muted">Belum ada riwayat langganan. Pilih paket TerasPlus atau Go di atas untuk memulai.</p>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
@@ -310,7 +310,7 @@ export function MembershipClient({
                       <td className="py-3 pr-4 font-semibold text-ink">{m.plan === "go" ? "Go" : "Plus"}</td>
                       <td className="py-3 pr-4 text-ink">{formatRupiah(m.price)}</td>
                       <td className="py-3 pr-4 text-muted">
-                        {formatDate(m.startsAt)} – {formatDate(m.endsAt)} <span className="text-xs">({m.durationDays} hari)</span>
+                        {formatDate(m.startsAt)} - {formatDate(m.endsAt)} <span className="text-xs">({m.durationDays} hari)</span>
                       </td>
                       <td className="py-3 pr-4 text-muted">{formatDateTime(m.createdAt)}</td>
                       <td className="py-3">
@@ -337,19 +337,19 @@ export function MembershipClient({
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {target === "go" && goIsUpgrade ? "Upgrade ke TerasUsaha Go?" : plan === target ? `Perpanjang ${targetName}?` : `Aktifkan ${targetName}?`}
+              {target === "go" && goIsUpgrade ? "Upgrade ke TerasGo?" : plan === target ? `Perpanjang ${targetName}?` : `Aktifkan ${targetName}?`}
             </DialogTitle>
             <DialogDescription>
               {target === "go" && goIsUpgrade
-                ? "Paket Plus Anda akan diakhiri dan masa aktif Go 30 hari dimulai hari ini. Saldo dipotong sebesar harga upgrade."
-                : `Saldo TerasUsaha Anda akan dipotong sebesar harga paket. Masa aktif ${targetDuration} hari ditambahkan sesuai ketentuan paket.`}
+                ? "Paket TerasPlus Anda akan diakhiri dan masa aktif Go 30 hari dimulai hari ini. Saldo TerasPay dipotong sebesar harga upgrade."
+                : `Saldo TerasPay Anda akan dipotong sebesar harga paket. Masa aktif ${targetDuration} hari ditambahkan sesuai ketentuan paket.`}
             </DialogDescription>
           </DialogHeader>
           <div className="px-6 py-5">
             <dl className="space-y-2.5 rounded-2xl border border-line bg-background p-4 text-sm">
               <div className="flex justify-between">
                 <dt className="text-muted">Paket</dt>
-                <dd className="font-semibold text-ink">{targetName} · {targetDuration} hari</dd>
+                <dd className="font-semibold text-ink">{targetName} Â· {targetDuration} hari</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">Harga</dt>
@@ -366,7 +366,7 @@ export function MembershipClient({
             </dl>
             {!affordable ? (
               <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900">
-                Saldo Anda kurang {formatRupiah(Math.max(0, targetPrice - balance))}. Top up saldo terlebih dahulu, lalu kembali ke halaman ini.
+                Saldo Anda kurang {formatRupiah(Math.max(0, targetPrice - balance))}. Isi saldo TerasPay terlebih dahulu, lalu kembali ke halaman ini.
               </p>
             ) : null}
             {error ? (
@@ -386,7 +386,7 @@ export function MembershipClient({
             ) : (
               <Button onClick={() => void confirmPurchase()} disabled={buying}>
                 {buying ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
-                {buying ? "Memproses…" : `Bayar ${formatRupiah(targetPrice)} dengan Saldo`}
+                {buying ? "Memprosesâ€¦" : `Bayar ${formatRupiah(targetPrice)} dengan Saldo`}
               </Button>
             )}
           </DialogFooter>
@@ -395,3 +395,5 @@ export function MembershipClient({
     </div>
   );
 }
+
+

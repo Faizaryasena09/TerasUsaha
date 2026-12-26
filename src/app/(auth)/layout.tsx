@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ArrowLeft, BadgeCheck, ChefHat, Gift, ShieldCheck, Wallet } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 
@@ -26,10 +26,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </h1>
           <ul className="mt-10 max-w-md divide-y divide-white/15 border-y border-white/15 text-sm">
             {[
-              { icon: Wallet, title: "Saldo & pembayaran transparan", desc: "Top up saldo, bayar pesanan, dan pantau setiap transaksi." },
+              { icon: Wallet, title: "Saldo & pembayaran transparan", desc: "Isi TerasPay, bayar pesanan, dan pantau setiap transaksi." },
               { icon: Gift, title: "Poin loyalitas untuk semua", desc: "Pembeli +5 poin/porsi, mitra +10 poin/porsi saat pesanan selesai." },
               { icon: ShieldCheck, title: "Aman & terkendali", desc: "Stok dan saldo diproses atomik di server, tanpa dobel potong." },
-              { icon: ChefHat, title: "AI Koki", desc: "Rekomendasi menu dan ide resep dari bahan di dapur." },
+              { icon: ChefHat, title: "TerasAI", desc: "Rekomendasi menu dan ide resep dari bahan di dapur." },
             ].map((f) => (
               <li key={f.title} className="flex gap-4 py-4">
                 <f.icon className="mt-0.5 size-5 shrink-0 text-amber-300" aria-hidden="true" />
@@ -65,3 +65,4 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     </div>
   );
 }
+

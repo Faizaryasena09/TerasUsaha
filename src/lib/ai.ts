@@ -23,7 +23,7 @@ export function getAiUsage(user: User): { used: number; limit: number; remaining
   return { used, limit, remaining: Math.max(0, limit - used), plan: getPlanLimits(user).plan };
 }
 
-/** Memesan satu kuota pemakaian AI (dikembalikan bila panggilan Gemini gagal). */
+/** Memesan satu kuota pemakaian AI (dikembalikan bila panggilan gagal). */
 function reserveQuota(userId: string): { limit: number } {
   return transaction((db) => {
     const user = getOne<User>(db, "SELECT * FROM users WHERE id = ?", userId);
@@ -34,7 +34,7 @@ function reserveQuota(userId: string): { limit: number } {
     if (used >= limit) {
       throw new AppError(
         "AI_QUOTA_EXCEEDED",
-        `Kuota AI Koki hari ini sudah habis (${limit} kali untuk paket ${getPlanLimits(user).plan === "reguler" ? "Reguler" : getPlanLimits(user).plan === "plus" ? "Plus" : "Go"}). Coba lagi besok atau upgrade paket.`,
+        `Kuota TerasAI hari ini sudah habis (${limit} kali untuk paket ${getPlanLimits(user).plan === "reguler" ? "Reguler" : getPlanLimits(user).plan === "plus" ? "Plus" : "Go"}). Coba lagi besok atau upgrade paket.`,
       );
     }
     db.prepare("UPDATE users SET aiUsageDate = ?, aiUsageCount = ?, updatedAt = ? WHERE id = ?").run(
@@ -75,14 +75,14 @@ async function requestGemini(model: string, key: string, system: string, prompt:
       },
     );
   } catch (error) {
-    console.error("[TerasUsaha] Gemini network error:", error);
-    throw new AppError("AI_PROVIDER_ERROR", "AI Koki sedang tidak dapat dihubungi. Coba lagi beberapa saat.", 502);
+    console.error("[TerasUsaha] AI provider network error:", error);
+    throw new AppError("AI_PROVIDER_ERROR", "TerasAI sedang tidak dapat dihubungi. Coba lagi beberapa saat.", 502);
   }
 }
 
 async function callGemini(system: string, prompt: string): Promise<string> {
   const key = process.env.GEMINI_API_KEY?.trim();
-  if (!key) throw new AppError("AI_NOT_CONFIGURED", "AI Koki belum dikonfigurasi. Isi GEMINI_API_KEY di environment server untuk mengaktifkannya.", 503);
+  if (!key) throw new AppError("AI_NOT_CONFIGURED", "TerasAI belum dikonfigurasi. Hubungi admin untuk mengaktifkan fitur ini.", 503);
 
   let res: Response | null = null;
   let lastError: AppError | null = null;
@@ -93,30 +93,30 @@ async function callGemini(system: string, prompt: string): Promise<string> {
       break;
     }
     const body = await candidate.text().catch(() => "");
-    console.error("[TerasUsaha] Gemini error:", model, candidate.status, body.slice(0, 300));
+    console.error("[TerasUsaha] AI provider error:", model, candidate.status, body.slice(0, 300));
     if (candidate.status === 429) {
       throw new AppError("AI_RATE_LIMITED", "Layanan AI sedang sibuk (rate limit). Coba lagi sebentar.", 429);
     }
     // 404/400 untuk model tertentu: coba model cadangan sebelum menyerah.
     if (candidate.status === 404 || candidate.status === 400) {
-      lastError = new AppError("AI_PROVIDER_ERROR", "AI Koki gagal memberikan jawaban. Coba lagi beberapa saat.", 502);
+      lastError = new AppError("AI_PROVIDER_ERROR", "TerasAI gagal memberikan jawaban. Coba lagi beberapa saat.", 502);
       continue;
     }
-    throw new AppError("AI_PROVIDER_ERROR", "AI Koki gagal memberikan jawaban. Coba lagi beberapa saat.", 502);
+    throw new AppError("AI_PROVIDER_ERROR", "TerasAI gagal memberikan jawaban. Coba lagi beberapa saat.", 502);
   }
-  if (!res) throw lastError ?? new AppError("AI_PROVIDER_ERROR", "AI Koki gagal memberikan jawaban. Coba lagi beberapa saat.", 502);
+  if (!res) throw lastError ?? new AppError("AI_PROVIDER_ERROR", "TerasAI gagal memberikan jawaban. Coba lagi beberapa saat.", 502);
 
   const json = (await res.json().catch(() => null)) as {
     candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
     promptFeedback?: { blockReason?: string };
   } | null;
-  if (!json) throw new AppError("AI_PROVIDER_ERROR", "Jawaban AI Koki tidak dapat dibaca. Coba lagi.", 502);
+  if (!json) throw new AppError("AI_PROVIDER_ERROR", "Jawaban TerasAI tidak dapat dibaca. Coba lagi.", 502);
   const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("").trim();
   if (!text) {
     if (json.promptFeedback?.blockReason) {
       throw new AppError("AI_BLOCKED", "Permintaan ditolak oleh filter keamanan AI. Ubah kata-kata lalu coba lagi.");
     }
-    throw new AppError("AI_EMPTY", "AI Koki tidak memberikan jawaban. Coba lagi.");
+    throw new AppError("AI_EMPTY", "TerasAI tidak memberikan jawaban. Coba lagi.");
   }
   return text;
 }
@@ -124,7 +124,7 @@ async function callGemini(system: string, prompt: string): Promise<string> {
 /** Menjalankan panggilan AI dengan kuota harian per pengguna (hanya terpakai bila sukses). */
 export async function runAi(userId: string, system: string, prompt: string): Promise<{ text: string; usage: { used: number; limit: number; remaining: number } }> {
   if (!isAiConfigured()) {
-    throw new AppError("AI_NOT_CONFIGURED", "AI Koki belum dikonfigurasi. Isi GEMINI_API_KEY di environment server untuk mengaktifkannya.", 503);
+    throw new AppError("AI_NOT_CONFIGURED", "TerasAI belum dikonfigurasi. Hubungi admin untuk mengaktifkan fitur ini.", 503);
   }
   const { limit } = reserveQuota(userId);
   try {

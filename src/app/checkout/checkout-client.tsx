@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -77,7 +77,7 @@ export function CheckoutClient({ user }: { user: CheckoutUser }) {
       return;
     }
     if (method === "saldo" && !saldoEnough) {
-      setError("Saldo Anda tidak mencukupi. Top up saldo atau pilih transfer/QRIS manual.");
+      setError("Saldo TerasPay Anda tidak mencukupi. Isi saldo TerasPay atau pilih transfer/QRIS manual.");
       return;
     }
     if (!user.phone || !user.address) {
@@ -133,7 +133,7 @@ export function CheckoutClient({ user }: { user: CheckoutUser }) {
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 font-display font-bold text-ink"><MapPin className="size-4 text-primary" /> Alamat Pengiriman</h2>
-              <p className="mt-2 text-sm font-semibold text-ink">{user.name} · {user.phone || "Nomor belum diisi"}</p>
+              <p className="mt-2 text-sm font-semibold text-ink">{user.name} Â· {user.phone || "Nomor belum diisi"}</p>
               <p className="mt-1 text-sm leading-relaxed text-muted">{user.address || "Alamat belum diisi."}</p>
             </div>
             <Button asChild variant="outline" size="sm"><Link href="/customer/profile">Ubah</Link></Button>
@@ -158,7 +158,7 @@ export function CheckoutClient({ user }: { user: CheckoutUser }) {
                   <img src={item.image || "/images/placeholder-food.svg"} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-ink">{item.name}</p>
-                    <p className="mt-0.5 text-xs text-muted">{formatRupiah(item.price)} × {item.qty} porsi</p>
+                    <p className="mt-0.5 text-xs text-muted">{formatRupiah(item.price)} Ã— {item.qty} porsi</p>
                   </div>
                   <span className="shrink-0 text-sm font-bold text-ink">{formatRupiah(item.price * item.qty)}</span>
                 </li>
@@ -178,7 +178,7 @@ export function CheckoutClient({ user }: { user: CheckoutUser }) {
               className={`rounded-2xl border p-4 text-left transition ${method === "saldo" ? "border-primary bg-primary-soft ring-2 ring-primary/15" : "border-line hover:border-primary/30"}`}
             >
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 font-semibold text-ink"><Wallet className="size-4 text-primary" /> Saldo TerasUsaha</span>
+                <span className="flex items-center gap-2 font-semibold text-ink"><Wallet className="size-4 text-primary" /> TerasPay</span>
                 {method === "saldo" ? <Check className="size-4 text-primary" /> : null}
               </div>
               <p className="mt-1.5 text-xs text-muted">Saldo Anda: <span className="font-semibold text-ink">{formatRupiah(user.balance)}</span></p>
@@ -222,7 +222,7 @@ export function CheckoutClient({ user }: { user: CheckoutUser }) {
           <h2 className="font-display text-lg font-bold text-ink">Ringkasan Pesanan</h2>
           <dl className="mt-4 space-y-2.5 text-sm">
             <div className="flex justify-between"><dt className="text-muted">Subtotal ({items.reduce((s, i) => s + i.qty, 0)} porsi)</dt><dd className="font-semibold">{formatRupiah(subtotal)}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted">Diskon poin</dt><dd className="font-semibold text-primary">− {formatRupiah(discount)}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted">Diskon poin</dt><dd className="font-semibold text-primary">âˆ’ {formatRupiah(discount)}</dd></div>
             <div className="flex justify-between border-t border-line pt-2.5 text-base"><dt className="font-bold text-ink">Total Bayar</dt><dd className="font-display text-xl font-extrabold text-primary">{formatRupiah(total)}</dd></div>
           </dl>
 
@@ -237,11 +237,11 @@ export function CheckoutClient({ user }: { user: CheckoutUser }) {
             {maxBlocks > 0 ? (
               <div className="mt-2.5 flex items-center justify-between gap-2">
                 <div className="flex items-center rounded-xl border border-line bg-surface">
-                  <button type="button" aria-label="Kurangi blok poin" onClick={() => setRedeemBlocks((b) => Math.max(0, Math.min(b, maxBlocks) - 1))} className="grid size-9 place-items-center text-muted hover:text-primary">−</button>
+                  <button type="button" aria-label="Kurangi blok poin" onClick={() => setRedeemBlocks((b) => Math.max(0, Math.min(b, maxBlocks) - 1))} className="grid size-9 place-items-center text-muted hover:text-primary">âˆ’</button>
                   <span className="w-8 text-center text-sm font-bold">{blocks}</span>
                   <button type="button" aria-label="Tambah blok poin" onClick={() => setRedeemBlocks((b) => Math.min(maxBlocks, b + 1))} className="grid size-9 place-items-center text-muted hover:text-primary">+</button>
                 </div>
-                <span className="text-xs font-semibold text-primary-dark">{pointsUsed} poin → hemat {formatRupiah(discount)}</span>
+                <span className="text-xs font-semibold text-primary-dark">{pointsUsed} poin â†’ hemat {formatRupiah(discount)}</span>
               </div>
             ) : (
               <p className="mt-2 text-xs text-muted">Belum cukup poin untuk menukar diskon pada pesanan ini (butuh minimal {POINT_RULES.redeemBlockPoints} poin & subtotal {formatRupiah(POINT_RULES.redeemBlockValue)}).</p>
@@ -252,14 +252,14 @@ export function CheckoutClient({ user }: { user: CheckoutUser }) {
 
           <Button size="lg" className="mt-4 w-full" disabled={!canSubmit || loading || !hydrated} onClick={() => void submit()}>
             {loading ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
-            {loading ? "Memproses pesanan…" : method === "saldo" ? `Bayar dengan Saldo · ${formatRupiah(total)}` : "Buat Pesanan & Bayar Transfer"}
+            {loading ? "Memproses pesananâ€¦" : method === "saldo" ? `Bayar dengan TerasPay Â· ${formatRupiah(total)}` : "Buat Pesanan & Bayar Transfer"}
           </Button>
           {method === "saldo" && !saldoEnough ? (
-            <Button asChild variant="outline" className="mt-2 w-full"><Link href="/customer/wallet">Top up saldo dulu</Link></Button>
+            <Button asChild variant="outline" className="mt-2 w-full"><Link href="/customer/wallet">Isi TerasPay dulu</Link></Button>
           ) : null}
           <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-muted">
             <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary" />
-            Harga, stok, dan diskon dihitung ulang secara atomik di server saat Anda menekan tombol. Bila stok habis atau saldo kurang, tidak ada perubahan yang tersimpan.
+            Harga, stok, dan diskon dihitung ulang secara atomik di server saat Anda menekan tombol. Bila stok habis atau saldo TerasPay kurang, tidak ada perubahan yang tersimpan.
           </p>
           {groups.length > 1 ? (
             <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800">Keranjang berisi {groups.length} toko, sehingga akan dibuat {groups.length} pesanan terpisah.</p>
@@ -270,3 +270,4 @@ export function CheckoutClient({ user }: { user: CheckoutUser }) {
     </div>
   );
 }
+

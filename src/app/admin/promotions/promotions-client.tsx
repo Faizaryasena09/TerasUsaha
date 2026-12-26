@@ -314,10 +314,10 @@ export function BannersAdminClient({ banners }: { banners: BannerRow[] }) {
                 <Field label="Subjudul" htmlFor="banner-subtitle" className="sm:col-span-2">
                   <Textarea id="banner-subtitle" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} maxLength={200} rows={2} placeholder="Tulisan pendukung singkat (opsional)." />
                 </Field>
-                <Field label="Tautan Tujuan" htmlFor="banner-link" hint="Path internal (mis. /explore atau /stores/usr_xxx) atau URL https.">
+                <Field label="Tautan Tujuan" htmlFor="banner-link" hint="Path internal (mis. /explore atau /nama-toko) atau URL https.">
                   <Input id="banner-link" value={linkUrl} onChange={(e) => setLinkUrl(e.target.value)} maxLength={500} placeholder="/explore" />
                 </Field>
-                <Field label="Urutan Slot" htmlFor="banner-slot" hint="1–20. Slot kecil tampil lebih dulu.">
+                <Field label="Urutan Slot" htmlFor="banner-slot" hint="1-20. Slot kecil tampil lebih dulu.">
                   <Input id="banner-slot" type="number" min={1} max={20} step={1} value={slot} onChange={(e) => setSlot(e.target.value)} required />
                 </Field>
                 <Field label="Mulai Tayang" htmlFor="banner-start" hint="Kosongkan untuk langsung tayang saat aktif.">

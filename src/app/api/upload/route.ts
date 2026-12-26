@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getActionUser } from "@/lib/auth/session";
 import { isAppError } from "@/lib/errors";
-import { isAllowedFolder, saveUpload, type UploadFolder } from "@/lib/storage";
+import { isAllowedFolder, saveChatUpload, saveUpload, type UploadFolder } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,13 @@ export async function POST(request: NextRequest) {
     if (!form) return NextResponse.json({ ok: false, error: "Data unggahan tidak valid." }, { status: 400 });
     const file = form.get("file");
     const folderRaw = String(form.get("folder") ?? "");
-    if (!(file instanceof File)) return NextResponse.json({ ok: false, error: "File gambar wajib dipilih." }, { status: 400 });
+    if (!(file instanceof File)) return NextResponse.json({ ok: false, error: "File wajib dipilih." }, { status: 400 });
+
+    if (folderRaw === "chat") {
+      const saved = await saveChatUpload(file);
+      return NextResponse.json({ ok: true, url: saved.url, storage: saved.storage, name: saved.name, mime: saved.mime, size: saved.size, kind: saved.kind });
+    }
+
     if (!isAllowedFolder(folderRaw)) return NextResponse.json({ ok: false, error: "Folder unggahan tidak dikenal." }, { status: 400 });
     if (folderRaw === "banners" && user.role !== "admin") {
       return NextResponse.json({ ok: false, error: "Hanya admin yang dapat mengunggah banner." }, { status: 403 });

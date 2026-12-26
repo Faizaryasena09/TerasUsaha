@@ -11,8 +11,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { MapPicker } from "@/components/maps/map-picker";
 import { registerCustomerAction, registerMitraAction } from "@/actions/auth.actions";
+import { cn } from "@/lib/utils";
 
-export function RegisterForms({ initialRole }: { initialRole: "customer" | "mitra" }) {
+export function RegisterForms({ initialRole, next, inviteCode }: { initialRole: "customer" | "mitra"; next: string; inviteCode: string }) {
   const router = useRouter();
   const [role, setRole] = useState<"customer" | "mitra">(initialRole);
   const [showPassword, setShowPassword] = useState(false);
@@ -37,10 +38,15 @@ export function RegisterForms({ initialRole }: { initialRole: "customer" | "mitr
   const [mCoords, setMCoords] = useState<{ lat: number; lon: number } | null>(null);
 
   function switchRole(value: string) {
-    const next = value === "mitra" ? "mitra" : "customer";
-    setRole(next);
+    const nextRole = value === "mitra" ? "mitra" : "customer";
+    setRole(nextRole);
     setError("");
-    router.replace(next === "mitra" ? "/register?role=mitra" : "/register", { scroll: false });
+    const params = new URLSearchParams();
+    if (nextRole === "mitra") params.set("role", "mitra");
+    if (next) params.set("next", next);
+    if (inviteCode) params.set("ref", inviteCode);
+    const qs = params.toString();
+    router.replace(qs ? `/register?${qs}` : "/register", { scroll: false });
   }
 
   async function submitCustomer(e: React.FormEvent) {
@@ -52,13 +58,13 @@ export function RegisterForms({ initialRole }: { initialRole: "customer" | "mitr
     }
     setLoading(true);
     try {
-      const res = await registerCustomerAction({ name: cName, email: cEmail, password: cPassword, phone: cPhone, address: cAddress });
+      const res = await registerCustomerAction({ name: cName, email: cEmail, password: cPassword, phone: cPhone, address: cAddress, next: next || null });
       if (!res.ok) {
         setError(res.error ?? "Pendaftaran gagal.");
         return;
       }
       toast.success(res.message ?? "Akun berhasil dibuat.");
-      router.push(res.data?.redirectTo ?? "/");
+      router.push(res.data?.redirectTo ?? (next || "/"));
       router.refresh();
     } catch {
       setError("Tidak dapat terhubung ke server. Coba lagi.");
@@ -85,13 +91,14 @@ export function RegisterForms({ initialRole }: { initialRole: "customer" | "mitr
         locationText: mLocation,
         lat: mCoords?.lat ?? null,
         lon: mCoords?.lon ?? null,
+        next: next || null,
       });
       if (!res.ok) {
         setError(res.error ?? "Pendaftaran gagal.");
         return;
       }
       toast.success(res.message ?? "Akun mitra berhasil dibuat.");
-      router.push(res.data?.redirectTo ?? "/mitra/store");
+      router.push(res.data?.redirectTo ?? (next || "/mitra/store"));
       router.refresh();
     } catch {
       setError("Tidak dapat terhubung ke server. Coba lagi.");
@@ -183,13 +190,13 @@ export function RegisterForms({ initialRole }: { initialRole: "customer" | "mitr
             <Button type="submit" size="lg" className="w-full" disabled={loading}>
               {loading ? <Loader2 className="size-4 animate-spin" /> : <Store className="size-4" />} {loading ? "Membuat akun mitra…" : "Daftar sebagai Mitra"}
             </Button>
-            <p className="text-center text-[11px] text-muted">Mitra baru mendapat 80 poin. Langganan Plus/Go dapat dibeli kapan saja dari dashboard mitra.</p>
+            <p className="text-center text-[11px] text-muted">Mitra baru mendapat 80 poin. Langganan TerasPlus/TerasGo dapat dibeli kapan saja dari dashboard mitra.</p>
           </form>
         </TabsContent>
       </Tabs>
 
       <p className="mt-6 text-center text-sm text-muted">
-        Sudah punya akun? <Link href="/login" className="font-semibold text-primary hover:underline">Masuk di sini</Link>
+        Sudah punya akun? <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="font-semibold text-primary hover:underline">Masuk di sini</Link>
       </p>
     </div>
   );
@@ -197,7 +204,10 @@ export function RegisterForms({ initialRole }: { initialRole: "customer" | "mitr
 
 function Agreement({ agree, setAgree }: { agree: boolean; setAgree: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-start gap-2.5 rounded-xl bg-background px-3 py-2.5 text-xs leading-relaxed text-muted">
+    <label className={cn(
+      "flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-sm leading-relaxed transition-colors",
+      agree ? "border-primary/30 bg-primary-soft/40 text-ink" : "border-line bg-surface text-muted hover:border-primary/25 hover:bg-background",
+    )}>
       <Checkbox checked={agree} onCheckedChange={(v) => setAgree(v === true)} className="mt-0.5" />
       <span>
         Saya setuju dengan syarat layanan dan memahami bahwa data saya diproses untuk menjalankan akun, pesanan, saldo, dan poin di TerasUsaha.

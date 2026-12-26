@@ -107,7 +107,7 @@ export function approveTopup(actor: { id: string; name: string }, topupId: strin
       amount: topup.amount,
       referenceType: "topup",
       referenceId: topup.id,
-      note: `Top up saldo #${topup.id} disetujui`,
+      note: `Top up TerasPay #${topup.id} disetujui`,
       createdAt: nowIso,
     });
 

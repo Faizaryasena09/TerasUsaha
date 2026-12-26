@@ -109,9 +109,9 @@ export function LoginForm({ next, googleConfigured, errorCode }: { next: string;
 
       <p className="mt-6 text-center text-sm text-muted">
         Belum punya akun?{" "}
-        <Link href="/register" className="font-semibold text-primary hover:underline">Daftar sekarang</Link>
+        <Link href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"} className="font-semibold text-primary hover:underline">Daftar sekarang</Link>
         {" · "}
-        <Link href="/register?role=mitra" className="font-semibold text-primary hover:underline">Daftar sebagai mitra</Link>
+        <Link href={next ? `/register?role=mitra&next=${encodeURIComponent(next)}` : "/register?role=mitra"} className="font-semibold text-primary hover:underline">Daftar sebagai mitra</Link>
       </p>
 
       <div className="mt-7 rounded-2xl border border-dashed border-line bg-background p-4">

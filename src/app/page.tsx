@@ -55,7 +55,7 @@ export default async function HomePage({
                 <input
                   name="q"
                   aria-label="Cari produk atau toko"
-                  placeholder="Cari nasi goreng, kopi susu, sayur segar…"
+                  placeholder="Cari nasi goreng, kopi susu, sayur segar..."
                   className="h-11 w-full rounded-lg bg-transparent pl-10 pr-3 text-sm text-ink outline-none placeholder:text-muted/75 focus-visible:ring-2 focus-visible:ring-primary/15"
                 />
               </div>
@@ -73,18 +73,18 @@ export default async function HomePage({
               </Link>
             </div>
 
-            <dl className="mt-10 grid max-w-xl grid-cols-3 divide-x divide-line border-t border-line pt-5">
-              <div className="pr-4">
+            <dl className="mt-10 grid max-w-xl grid-cols-3 gap-3 divide-x divide-line border-t border-line pt-5 sm:gap-0">
+              <div className="pr-3 sm:pr-4">
                 <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Produk aktif</dt>
                 <dd className="mt-1 font-display text-xl font-extrabold text-ink">{formatNumber(data.totalProducts)}</dd>
               </div>
-              <div className="px-4">
+              <div className="px-3 sm:px-4">
                 <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Pembayaran</dt>
-                <dd className="mt-1 text-sm font-semibold leading-7 text-ink">Saldo &amp; transfer</dd>
+                <dd className="mt-1 text-sm font-semibold leading-6 text-ink sm:leading-7">Saldo &amp; transfer</dd>
               </div>
-              <div className="pl-4">
+              <div className="pl-3 sm:pl-4">
                 <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Loyalitas</dt>
-                <dd className="mt-1 text-sm font-semibold leading-7 text-ink">Poin tiap porsi</dd>
+                <dd className="mt-1 text-sm font-semibold leading-6 text-ink sm:leading-7">Poin tiap porsi</dd>
               </div>
             </dl>
           </div>
@@ -141,7 +141,7 @@ export default async function HomePage({
               ) : null}
 
               <p className="mt-4 flex items-center gap-1.5 text-xs text-muted">
-                <MapPin className="size-3.5 text-primary" aria-hidden="true" /> Produk dari mitra Plus &amp; Go yang aktif di TerasUsaha.
+                <MapPin className="size-3.5 text-primary" aria-hidden="true" /> Produk dari mitra TerasPlus &amp; TerasGo yang aktif di TerasUsaha.
               </p>
             </div>
           ) : null}
@@ -220,7 +220,7 @@ export default async function HomePage({
               ))}
               {sideBanners.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-line bg-surface p-5 text-sm text-muted">
-                  Slot banner mitra tersedia. Mitra Plus &amp; Go dapat mempromosikan produk unggulannya di sini.
+                  Slot banner mitra tersedia. Mitra TerasPlus &amp; TerasGo dapat mempromosikan produk unggulannya di sini.
                 </div>
               ) : null}
             </div>
@@ -234,7 +234,7 @@ export default async function HomePage({
           <div>
             <p className="eyebrow">Pilihan Mitra</p>
             <h2 className="mt-2 font-display text-2xl font-extrabold text-ink sm:text-3xl">Lagi promo di Teras</h2>
-            <p className="mt-1.5 max-w-xl text-sm text-muted">Produk unggulan dari mitra Plus &amp; Go yang sedang aktif berlangganan.</p>
+            <p className="mt-1.5 max-w-xl text-sm text-muted">Produk unggulan dari mitra TerasPlus &amp; TerasGo yang sedang aktif berlangganan.</p>
           </div>
           <Button asChild variant="outline"><Link href="/explore?highlighted=1">Lihat semua promo</Link></Button>
         </div>
@@ -256,7 +256,7 @@ export default async function HomePage({
             {data.stores.slice(0, 3).map((store) => (
               <Link
                 key={store.id}
-                href={`/stores/${store.id}`}
+                href={`/${store.slug}`}
                 className="group overflow-hidden rounded-2xl border border-line bg-surface transition-colors hover:border-primary/40"
               >
                 <div className="relative aspect-[16/9] overflow-hidden bg-primary-soft">
@@ -276,7 +276,7 @@ export default async function HomePage({
                     <MapPin className="size-3.5 shrink-0" aria-hidden="true" /> {store.address}
                   </p>
                   <p className="mt-2.5 text-xs font-medium text-primary">
-                    {store.productCount} produk · {store.openTime}–{store.closeTime}
+                    {store.productCount} produk · {store.openTime}-{store.closeTime}
                   </p>
                 </div>
               </Link>
@@ -312,16 +312,16 @@ export default async function HomePage({
               <div className="mt-7 flex flex-wrap gap-3">
                 <Button asChild size="lg" variant="accent"><Link href="/register?role=mitra">Daftarkan usaha gratis</Link></Button>
                 <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:border-white hover:bg-white/10 hover:text-white">
-                  <Link href="/mitra/membership">Lihat paket Plus &amp; Go</Link>
+                  <Link href="/mitra/membership">Lihat paket TerasPlus &amp; TerasGo</Link>
                 </Button>
               </div>
             </div>
             <ul className="divide-y divide-white/15 border-y border-white/15">
               {[
-                { icon: Store, title: "Halaman toko eksklusif", desc: "Tampil di direktori untuk mitra Plus/Go." },
+                { icon: Store, title: "Halaman toko eksklusif", desc: "Tampil di direktori untuk mitra TerasPlus/TerasGo." },
                 { icon: ShieldCheck, title: "Stok & pesanan rapi", desc: "Stok berkurang otomatis, tidak ada pesanan ganda." },
                 { icon: BarChart3, title: "Analitik penjualan", desc: "Omzet, porsi terjual, dan biaya admin transparan." },
-                { icon: ChefHat, title: "AI Koki", desc: "Bantu pelanggan menemukan menu dan ide resep." },
+                { icon: ChefHat, title: "TerasAI", desc: "Bantu pelanggan menemukan menu dan ide resep." },
               ].map((f) => (
                 <li key={f.title} className="flex gap-4 py-4">
                   <f.icon className="mt-0.5 size-5 shrink-0 text-amber-300" aria-hidden="true" />

@@ -14,7 +14,7 @@ const INTERVAL_MS = 15_000;
  * Menjalankan maintenance berkala (paling cepat sekali per 15 detik per proses):
  * 1. Membatalkan pesanan transfer yang melewati batas pembayaran 30 menit (stok dikembalikan).
  * 2. Menandai top-up kedaluwarsa (admin tetap dapat menyetujui terlambat).
- * 3. Menonaktifkan langganan Plus/Go yang kedaluwarsa & menurunkan banner mitra terkait.
+ * 3. Menonaktifkan langganan TerasPlus/TerasGo yang kedaluwarsa & menurunkan banner mitra terkait.
  * 4. Membersihkan banner produk yang masa promosinya habis.
  * 5. Menghapus sesi login yang kedaluwarsa.
  */

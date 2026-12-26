@@ -177,7 +177,7 @@ export function OrdersClient({ orders, justCreated }: { orders: OrderWithItems[]
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                     <span className="text-xs text-muted">
-                      {portions} porsi · {order.paymentMethod === "saldo" ? "Saldo TerasUsaha" : "Transfer / QRIS Manual"}
+                      {portions} porsi · {order.paymentMethod === "saldo" ? "TerasPay" : "Transfer / QRIS Manual"}
                       {order.status === "selesai" && order.pointsAwarded ? ` · +${portions * POINT_RULES.perPortionBuyer} poin` : ""}
                     </span>
                     <span className="flex items-center gap-2">

@@ -17,7 +17,7 @@ export async function GET() {
     configured: isAiConfigured(),
     usage: getAiUsage(fresh),
     note: isAiConfigured()
-      ? "AI Koki aktif menggunakan Gemini (server-side)."
-      : "AI Koki belum dikonfigurasi. Isi GEMINI_API_KEY di environment server.",
+      ? "TerasAI aktif dan siap digunakan."
+      : "TerasAI belum aktif di lingkungan ini.",
   });
 }

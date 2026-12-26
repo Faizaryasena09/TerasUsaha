@@ -3623,7 +3623,7 @@
                 u.qrisImage = document.getElementById('prof-qris').value.trim();
                 u.danaNumber = document.getElementById('prof-dana').value.trim();
                 u.gopayNumber = document.getElementById('prof-gopay').value.trim();
-                u.bankAccount = document.getElementById('prof-bank').value.trim();
+                u.bankAccount = document.getElementById('prof-bank').value.trim();    
             }
 
             await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'users', u.uid || u.id), u, { merge: true });

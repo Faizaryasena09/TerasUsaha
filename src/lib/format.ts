@@ -123,3 +123,31 @@ export function excerpt(text: string | null | undefined, length = 96): string {
   if (clean.length <= length) return clean;
   return `${clean.slice(0, length - 1).trimEnd()}…`;
 }
+
+
+/** Slug URL toko dari nama toko. */
+export function slugifyStoreName(name: string | null | undefined): string {
+  const base = String(name || "")
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return base || "toko";
+}
+
+
+export const RESERVED_STORE_SLUGS = new Set([
+  "admin","api","chat","checkout","customer","explore","login","mitra","onboarding","products","register","stores","forgot-password","manifest.json","favicon.ico","robots.txt","sitemap.xml"
+]);
+
+export function normalizeStoreSlug(input: string | null | undefined): string {
+  return String(input || "")
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+}

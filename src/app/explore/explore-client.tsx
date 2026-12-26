@@ -227,7 +227,7 @@ export function ExploreClient({ categories, initial }: { categories: (Category &
               <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">Rentang Harga</p>
               <div className="flex items-center gap-2">
                 <RupiahInput maxDigits={10} placeholder="Min" value={minPrice} onValueChange={(v) => { setMinPrice(v); setPage(1); }} aria-label="Harga minimum" />
-                <span className="text-muted">–</span>
+                <span className="text-muted">-</span>
                 <RupiahInput maxDigits={10} placeholder="Maks" value={maxPrice} onValueChange={(v) => { setMaxPrice(v); setPage(1); }} aria-label="Harga maksimum" />
               </div>
             </div>

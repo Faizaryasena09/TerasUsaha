@@ -1,7 +1,7 @@
 import { getDb, transaction } from "@/lib/db/connection";
 import { AppError } from "@/lib/errors";
 import { getPlanLimits } from "@/config/business";
-import { localDateKey } from "@/lib/format";
+import { localDateKey, normalizeStoreSlug, RESERVED_STORE_SLUGS } from "@/lib/format";
 import { getAll, getOne, writeAudit } from "./ledger.service";
 import { countOrdersByStatusForMitra } from "./order.service";
 import { newId } from "@/lib/utils";
@@ -30,6 +30,7 @@ export interface SaveProductInput {
   name: string;
   categoryId: string;
   description: string;
+  keywords?: string;
   price: number;
   stock: number;
   status?: "Tersedia" | "Habis" | "Nonaktif";
@@ -45,14 +46,26 @@ function assertImageUrl(url: string): string {
   return clean;
 }
 
+function normalizeKeywords(raw: string): string {
+  return raw
+    .split(/[,\n]/)
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+    .filter((s, i, arr) => arr.indexOf(s) === i)
+    .slice(0, 20)
+    .join(", ");
+}
+
 export function saveProduct(mitraId: string, input: SaveProductInput): Product {
   const name = input.name.trim();
   const description = input.description.trim();
+  const keywords = normalizeKeywords(input.keywords ?? "");
   const imageUrl = assertImageUrl(input.imageUrl);
   const price = Math.round(Number(input.price));
   const stock = Math.floor(Number(input.stock));
   if (name.length < 2) throw new AppError("INVALID_NAME", "Nama produk minimal 2 karakter.");
   if (name.length > 100) throw new AppError("INVALID_NAME", "Nama produk maksimal 100 karakter.");
+  if (keywords.length > 300) throw new AppError("INVALID_KEYWORDS", "Kata kunci terlalu panjang.");
   if (!Number.isFinite(price) || price < 0 || price > 100_000_000) throw new AppError("INVALID_PRICE", "Harga produk tidak valid.");
   if (!Number.isFinite(stock) || stock < 0 || stock > 100_000) throw new AppError("INVALID_STOCK", "Stok produk tidak valid.");
 
@@ -73,19 +86,19 @@ export function saveProduct(mitraId: string, input: SaveProductInput): Product {
 
     if (existing) {
       db.prepare(
-        `UPDATE products SET name = ?, categoryId = ?, description = ?, price = ?, stock = ?, status = ?, imageUrl = ?,
+        `UPDATE products SET name = ?, categoryId = ?, description = ?, keywords = ?, price = ?, stock = ?, status = ?, imageUrl = ?,
            isHighlighted = CASE WHEN ? = 'Nonaktif' OR ? <= 0 THEN 0 ELSE isHighlighted END,
            promotionExpiresAt = CASE WHEN ? = 'Nonaktif' OR ? <= 0 THEN NULL ELSE promotionExpiresAt END,
            updatedAt = ? WHERE id = ? AND mitraId = ?`,
-      ).run(name, input.categoryId, description, price, stock, status, imageUrl, status, stock, status, stock, nowIso, existing.id, mitraId);
+      ).run(name, input.categoryId, description, keywords, price, stock, status, imageUrl, status, stock, status, stock, nowIso, existing.id, mitraId);
       return getOne<Product>(db, "SELECT * FROM products WHERE id = ?", existing.id)!;
     }
 
     const id = newId("prd");
     db.prepare(
-      `INSERT INTO products (id, mitraId, categoryId, name, description, price, stock, status, imageUrl, createdAt, updatedAt)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).run(id, mitraId, input.categoryId, name, description, price, stock, status, imageUrl, nowIso, nowIso);
+      `INSERT INTO products (id, mitraId, categoryId, name, description, keywords, price, stock, status, imageUrl, createdAt, updatedAt)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(id, mitraId, input.categoryId, name, description, keywords, price, stock, status, imageUrl, nowIso, nowIso);
     return getOne<Product>(db, "SELECT * FROM products WHERE id = ?", id)!;
   });
 }
@@ -105,6 +118,7 @@ export function deleteProduct(mitraId: string, productId: string): void {
 
 export interface UpdateStoreInput {
   storeName: string;
+  storeSlug?: string;
   storeDesc: string;
   storePhoto: string;
   storeCover: string;
@@ -147,29 +161,79 @@ export function updateStore(mitraId: string, input: UpdateStoreInput): void {
   if (lat != null && (!Number.isFinite(lat) || lat < -90 || lat > 90)) throw new AppError("INVALID_COORDINATES", "Koordinat lintang tidak valid.");
   if (lon != null && (!Number.isFinite(lon) || lon < -180 || lon > 180)) throw new AppError("INVALID_COORDINATES", "Koordinat bujur tidak valid.");
 
-  const db = getDb();
-  db.prepare(
-    `UPDATE users SET storeName = ?, storeDesc = ?, storePhoto = ?, storeCover = ?, locationText = ?, lat = ?, lon = ?,
-       openTime = ?, closeTime = ?, phone = ?, danaNumber = ?, gopayNumber = ?, bankAccount = ?, qrisUrl = ?, updatedAt = ?
-     WHERE id = ? AND role = 'mitra'`,
-  ).run(
-    storeName,
-    storeDesc,
-    assertAsset(input.storePhoto) || null,
-    assertAsset(input.storeCover) || null,
-    locationText,
-    lat,
-    lon,
-    input.openTime,
-    input.closeTime,
-    phone,
-    input.danaNumber.trim() || null,
-    input.gopayNumber.trim() || null,
-    input.bankAccount.trim() || null,
-    assertAsset(input.qrisUrl) || null,
-    new Date().toISOString(),
-    mitraId,
-  );
+  transaction((db) => {
+    const current = getOne<User>(db, "SELECT * FROM users WHERE id = ? AND role = 'mitra'", mitraId);
+    if (!current) throw new AppError("STORE_NOT_FOUND", "Toko tidak ditemukan.", 404);
+
+    const limits = getPlanLimits(current);
+    const requestedRaw = (input.storeSlug ?? "").trim();
+    const requestedSlug = requestedRaw ? normalizeStoreSlug(requestedRaw) : "";
+    const currentSlug = normalizeStoreSlug(current.storeSlug);
+
+    let nextSlug: string | null = current.storeSlug ? currentSlug : null;
+    let nextSlugUpdatedAt: string | null = current.storeSlugUpdatedAt ?? null;
+    const now = new Date();
+    const nowIso = now.toISOString();
+
+    if (requestedRaw) {
+      if (requestedSlug.length < 3) {
+        throw new AppError("INVALID_SLUG", "URL toko minimal 3 karakter dan hanya boleh huruf, angka, atau tanda hubung.");
+      }
+      if (RESERVED_STORE_SLUGS.has(requestedSlug)) {
+        throw new AppError("INVALID_SLUG", "URL toko ini tidak dapat digunakan. Silakan pilih nama URL lain.");
+      }
+
+      const isChanging = requestedSlug !== currentSlug;
+      if (isChanging) {
+        if (current.storeSlugUpdatedAt) {
+          const last = new Date(current.storeSlugUpdatedAt).getTime();
+          if (Number.isFinite(last)) {
+            const nextAllowed = last + 30 * 24 * 60 * 60 * 1000;
+            if (now.getTime() < nextAllowed) {
+              const nextDate = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date(nextAllowed));
+              throw new AppError("SLUG_COOLDOWN", `URL toko hanya bisa diubah 1 kali dalam 30 hari. Anda bisa mengubahnya lagi setelah ${nextDate}.`);
+            }
+          }
+        }
+        const taken = getOne<{ id: string }>(db, "SELECT id FROM users WHERE storeSlug = ? AND id != ? AND role = 'mitra'", requestedSlug, mitraId);
+        if (taken) {
+          throw new AppError("SLUG_TAKEN", "URL toko sudah dipakai mitra lain. Silakan pilih URL yang berbeda.");
+        }
+        nextSlug = requestedSlug;
+        nextSlugUpdatedAt = nowIso;
+      } else {
+        nextSlug = currentSlug || requestedSlug;
+      }
+    } else {
+      // Kosongkan input: jika sudah punya custom slug, pertahankan; jika belum, biarkan null (pakai default nama toko).
+      nextSlug = currentSlug || null;
+    }
+
+    db.prepare(
+      `UPDATE users SET storeName = ?, storeSlug = ?, storeSlugUpdatedAt = ?, storeDesc = ?, storePhoto = ?, storeCover = ?, locationText = ?, lat = ?, lon = ?,
+         openTime = ?, closeTime = ?, phone = ?, danaNumber = ?, gopayNumber = ?, bankAccount = ?, qrisUrl = ?, updatedAt = ?
+       WHERE id = ? AND role = 'mitra'`,
+    ).run(
+      storeName,
+      nextSlug,
+      nextSlugUpdatedAt,
+      storeDesc,
+      assertAsset(input.storePhoto) || null,
+      assertAsset(input.storeCover) || null,
+      locationText,
+      lat,
+      lon,
+      input.openTime,
+      input.closeTime,
+      phone,
+      input.danaNumber.trim() || null,
+      input.gopayNumber.trim() || null,
+      input.bankAccount.trim() || null,
+      assertAsset(input.qrisUrl) || null,
+      nowIso,
+      mitraId,
+    );
+  });
 }
 
 export function toggleStoreClosed(mitraId: string, closed: boolean): { isClosed: boolean } {
@@ -320,5 +384,55 @@ export function auditStoreUpdate(actor: { id: string; name: string }): void {
     targetType: "user",
     targetId: actor.id,
     detail: "Mitra memperbarui pengaturan toko",
+  });
+}
+
+
+export function updateStoreSlug(mitraId: string, rawSlug: string): { slug: string; nextChangeAt: string } {
+  const slug = normalizeStoreSlug(rawSlug);
+  if (slug.length < 3) throw new AppError("INVALID_SLUG", "URL toko minimal 3 karakter (huruf/angka).");
+  if (slug.length > 60) throw new AppError("INVALID_SLUG", "URL toko terlalu panjang.");
+  if (RESERVED_STORE_SLUGS.has(slug)) throw new AppError("SLUG_RESERVED", "URL ini tidak bisa dipakai. Pilih nama lain.");
+
+  return transaction((db) => {
+    const user = getOne<User>(db, "SELECT * FROM users WHERE id = ? AND role = 'mitra' AND deletedAt IS NULL", mitraId);
+    if (!user) throw new AppError("USER_NOT_FOUND", "Akun mitra tidak ditemukan.", 404);
+
+    const current = normalizeStoreSlug((user as unknown as { storeSlug?: string | null }).storeSlug);
+    if (current && current === slug) {
+      const last = (user as unknown as { storeSlugUpdatedAt?: string | null }).storeSlugUpdatedAt;
+      const next = last ? new Date(new Date(last).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString() : new Date().toISOString();
+      return { slug, nextChangeAt: next };
+    }
+
+    const last = (user as unknown as { storeSlugUpdatedAt?: string | null }).storeSlugUpdatedAt;
+    if (last) {
+      const nextMs = new Date(last).getTime() + 30 * 24 * 60 * 60 * 1000;
+      if (Date.now() < nextMs) {
+        const nextDate = new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" }).format(new Date(nextMs));
+        throw new AppError("SLUG_COOLDOWN", `URL toko hanya bisa diganti 1 bulan sekali. Bisa diganti lagi setelah ${nextDate}.`);
+      }
+    }
+
+    const taken = getOne<{ id: string }>(
+      db,
+      "SELECT id FROM users WHERE id != ? AND role = 'mitra' AND deletedAt IS NULL AND lower(COALESCE(storeSlug, '')) = ?",
+      mitraId,
+      slug,
+    );
+    if (taken) throw new AppError("SLUG_TAKEN", "URL toko ini sudah dipakai mitra lain. Coba variasi lain.");
+
+    // Also block if another store's auto-slug name would conflict? best-effort: block exact match with existing storeName slug.
+    const others = getAll<{ id: string; storeName: string | null; storeSlug: string | null }>(
+      db,
+      "SELECT id, storeName, storeSlug FROM users WHERE id != ? AND role = 'mitra' AND deletedAt IS NULL",
+      mitraId,
+    );
+    const conflict = others.find((o) => (normalizeStoreSlug(o.storeSlug) || normalizeStoreSlug(o.storeName)) === slug);
+    if (conflict) throw new AppError("SLUG_TAKEN", "URL toko ini sudah dipakai mitra lain. Coba variasi lain.");
+
+    const now = new Date().toISOString();
+    db.prepare("UPDATE users SET storeSlug = ?, storeSlugUpdatedAt = ?, updatedAt = ? WHERE id = ?").run(slug, now, now, mitraId);
+    return { slug, nextChangeAt: new Date(new Date(now).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString() };
   });
 }

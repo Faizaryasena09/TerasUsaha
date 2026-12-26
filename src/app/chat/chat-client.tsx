@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, Loader2, MessageCircle, Send } from "lucide-react";
+import { ArrowLeft, Loader2, MapPin, MessageCircle, Paperclip, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,14 @@ type ChatMessage = {
   id: string;
   threadId: string;
   senderId: string;
+  kind: "text" | "image" | "file" | "location";
   body: string;
+  fileUrl: string | null;
+  fileName: string | null;
+  fileMime: string | null;
+  fileSize: number | null;
+  lat: number | null;
+  lon: number | null;
   createdAt: string;
   readAt: string | null;
 };
@@ -291,19 +298,22 @@ export function ChatClient({
     };
   }, [loadThreads, user.id]);
 
-  async function sendMessage() {
-    const body = draft.trim();
-    if (!body || !activeOtherId || sending) return;
+  async function sendPayload(payload: { kind?: ChatMessage["kind"]; body?: string; fileUrl?: string; fileName?: string; fileMime?: string; fileSize?: number; lat?: number; lon?: number }) {
+    if (!activeOtherId || sending) return;
+    const kind = payload.kind ?? "text";
+    const body = (payload.body ?? "").trim();
+    if (kind === "text" && !body) return;
     setSending(true);
     setChatError("");
     const clientId = `c_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const target = activeOtherId;
     const ws = wsRef.current;
-    if (ws && ws.readyState === WebSocket.OPEN) {
+    const full = { type: "send", to: target, clientId, kind, body, ...payload };
+
+    if (ws && ws.readyState === WebSocket.OPEN && kind === "text") {
       pendingRef.current = clientId;
       setDraft("");
-      ws.send(JSON.stringify({ type: "send", to: target, body, clientId }));
-      // Jaring pengaman bila ack/pesan tidak sampai dalam 12 detik.
+      ws.send(JSON.stringify(full));
       setTimeout(() => {
         if (pendingRef.current === clientId) {
           pendingRef.current = null;
@@ -314,12 +324,11 @@ export function ChatClient({
       return;
     }
 
-    // Fallback REST bila WebSocket sedang menyambung ulang.
     try {
       const res = await fetch("/api/chat/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ to: target, body, clientId }),
+        body: JSON.stringify({ to: target, clientId, kind, body, fileUrl: payload.fileUrl, fileName: payload.fileName, fileMime: payload.fileMime, fileSize: payload.fileSize, lat: payload.lat, lon: payload.lon }),
       });
       const json = (await res.json().catch(() => null)) as { ok?: boolean; message?: ChatMessage; error?: string } | null;
       if (!json?.ok || !json.message) {
@@ -337,12 +346,74 @@ export function ChatClient({
         const updated: ChatThread = { ...existing, lastMessage: msg, updatedAt: msg.createdAt, unreadCount: existing.unreadCount };
         return [updated, ...prev.filter((t) => t.other.id !== target)];
       });
-      setDraft("");
+      if (kind === "text") setDraft("");
     } catch {
       toast.error("Tidak dapat terhubung ke server chat. Coba lagi.");
     } finally {
       setSending(false);
+      pendingRef.current = null;
     }
+  }
+
+  async function sendMessage() {
+    await sendPayload({ kind: "text", body: draft });
+  }
+
+  async function handlePickFile(file: File | null) {
+    if (!file || !activeOtherId) return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Ukuran file maksimal 10 MB.");
+      return;
+    }
+    setSending(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("folder", "chat");
+      const res = await fetch("/api/upload", { method: "POST", body: form });
+      const json = (await res.json().catch(() => null)) as { ok?: boolean; url?: string; error?: string } | null;
+      if (!json?.ok || !json.url) {
+        toast.error(json?.error ?? "Gagal mengunggah file.");
+        return;
+      }
+      const isImage = (file.type || "").startsWith("image/");
+      await sendPayload({
+        kind: isImage ? "image" : "file",
+        body: draft.trim(),
+        fileUrl: json.url,
+        fileName: file.name,
+        fileMime: file.type,
+        fileSize: file.size,
+      });
+      setDraft("");
+    } catch {
+      toast.error("Gagal mengunggah file. Coba lagi.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function shareLocation() {
+    if (!activeOtherId) return;
+    if (!navigator.geolocation) {
+      toast.error("Perangkat ini tidak mendukung berbagi lokasi.");
+      return;
+    }
+    setSending(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          await sendPayload({ kind: "location", body: "Lokasi saya", lat: pos.coords.latitude, lon: pos.coords.longitude });
+        } finally {
+          setSending(false);
+        }
+      },
+      () => {
+        setSending(false);
+        toast.error("Lokasi tidak bisa diambil. Izinkan akses lokasi lalu coba lagi.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
   }
 
   function handleComposerKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -353,7 +424,7 @@ export function ChatClient({
   }
 
   const otherInitials = useMemo(() => (other ? initials(other.name) : ""), [other]);
-  const connectionLabel = wsStatus === "open" ? "Realtime aktif" : wsStatus === "connecting" ? "Menghubungkan…" : "Menyambung ulang…";
+  const connectionLabel = wsStatus === "open" ? "Realtime aktif" : wsStatus === "connecting" ? "Menghubungkan..." : "Menyambung ulang...";
 
   return (
     <div className="grid gap-5 lg:grid-cols-[330px_minmax(0,1fr)]">
@@ -499,8 +570,7 @@ export function ChatClient({
             <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-background/60 px-4 py-5 sm:px-5" aria-live="polite">
               {messagesLoading ? (
                 <p className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Memuat pesan…
-                </p>
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Memuat pesan...</p>
               ) : messages.length === 0 ? (
                 <div className="mx-auto max-w-sm py-12 text-center">
                   <MessageCircle className="mx-auto size-8 text-muted" aria-hidden="true" />
@@ -530,10 +600,25 @@ export function ChatClient({
                               : "rounded-bl-md border border-line bg-surface text-ink",
                           )}
                         >
-                          <p>{m.body}</p>
+                          {m.kind === "image" && m.fileUrl ? (
+                            <a href={m.fileUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg">
+                              <img src={m.fileUrl} alt={m.fileName || "Gambar"} className="max-h-64 w-full rounded-lg object-cover" />
+                            </a>
+                          ) : null}
+                          {m.kind === "file" && m.fileUrl ? (
+                            <a href={m.fileUrl} target="_blank" rel="noreferrer" className={cn("flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium underline-offset-2 hover:underline", mine ? "border-white/30 bg-white/10 text-white" : "border-line bg-background text-ink")}>
+                              <span className="min-w-0 truncate">{m.fileName || "File lampiran"}</span>
+                            </a>
+                          ) : null}
+                          {m.kind === "location" && m.lat != null && m.lon != null ? (
+                            <a href={`https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lon}`} target="_blank" rel="noreferrer" className={cn("block rounded-lg border px-3 py-2 text-xs font-medium underline-offset-2 hover:underline", mine ? "border-white/30 bg-white/10 text-white" : "border-line bg-background text-ink")}>
+                              Lihat lokasi di peta
+                            </a>
+                          ) : null}
+                          {m.body ? <p className={m.kind !== "text" ? "mt-2" : ""}>{m.body}</p> : null}
                           <p className={cn("mt-1 flex items-center justify-end gap-1.5 text-[10px]", mine ? "text-white/70" : "text-muted")}>
                             {formatTime(m.createdAt)}
-                            {mine ? <span>{m.readAt ? "· Dibaca" : "· Terkirim"}</span> : null}
+                            {mine ? <span>{m.readAt ? "Dibaca" : "Terkirim"}</span> : null}
                           </p>
                         </div>
                       </div>
@@ -554,7 +639,7 @@ export function ChatClient({
                   e.preventDefault();
                   void sendMessage();
                 }}
-                className="flex items-end gap-2"
+                className="space-y-2"
               >
                 <label htmlFor="chat-message" className="sr-only">
                   Tulis pesan
@@ -566,16 +651,37 @@ export function ChatClient({
                   onKeyDown={handleComposerKeyDown}
                   maxLength={2000}
                   rows={2}
-                  placeholder={`Tulis pesan untuk ${other.name}…`}
-                  className="min-h-[52px] flex-1 resize-none"
+                  placeholder={`Tulis pesan untuk ${other.name}...`}
+                  className="min-h-[52px] w-full resize-none"
                 />
-                <Button type="submit" disabled={!draft.trim() || sending} className="h-[52px] shrink-0 px-4">
-                  {sending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Send className="size-4" aria-hidden="true" />}
-                  <span className="hidden sm:inline">{sending ? "Mengirim…" : "Kirim"}</span>
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    id="chat-file"
+                    type="file"
+                    className="hidden"
+                    accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] ?? null;
+                      void handlePickFile(f);
+                      e.currentTarget.value = "";
+                    }}
+                  />
+                  <Button type="button" variant="outline" size="sm" onClick={() => document.getElementById("chat-file")?.click()} disabled={sending}>
+                    <Paperclip className="size-4" /> Lampiran
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" onClick={() => void shareLocation()} disabled={sending}>
+                    <MapPin className="size-4" /> Lokasi
+                  </Button>
+                  <div className="ml-auto">
+                    <Button type="submit" disabled={!draft.trim() || sending} className="h-10 shrink-0 px-4">
+                      {sending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Send className="size-4" aria-hidden="true" />}
+                      <span className="hidden sm:inline">{sending ? "Mengirim..." : "Kirim"}</span>
+                    </Button>
+                  </div>
+                </div>
               </form>
               <p className="mt-2 text-[11px] leading-relaxed text-muted">
-                Enter untuk mengirim · Shift+Enter untuk baris baru. Pesan dikirim real-time lewat WebSocket di web ini.
+                Enter untuk mengirim, Shift+Enter untuk baris baru. Bisa kirim gambar, file, atau lokasi.
               </p>
             </div>
           </>
