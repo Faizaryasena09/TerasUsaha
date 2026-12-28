@@ -34,6 +34,10 @@ index.html
 *.log
 .DS_Store
 
+# proyek video (Remotion) - tidak dipakai runtime Next.js
+video-production
+
+
 # berkas Docker itu sendiri
 Dockerfile*
 .dockerignore
