@@ -2,38 +2,20 @@ import { randomUUID } from "node:crypto";
 import { getDb, nowIso, transaction } from "@/lib/db/connection";
 import { AppError } from "@/lib/errors";
 import type { UserRole } from "@/constants/status";
+import {
+  REPORT_CATEGORIES,
+  REPORT_STATUSES,
+  type ReportCategory,
+  type ReportMessage,
+  type ReportStatus,
+  type ReportView,
+} from "@/types/report";
 
-export type ReportStatus = "open" | "in_review" | "resolved" | "rejected";
-export type ReportCategory = "penipuan" | "pembayaran" | "pesanan" | "produk" | "akun" | "lainnya";
+export type { ReportCategory, ReportMessage, ReportStatus, ReportView } from "@/types/report";
+export { REPORT_CATEGORIES, REPORT_STATUSES };
 
-export interface ReportMessage {
-  id: string;
-  reportId: string;
-  senderId: string;
-  senderRole: UserRole | "admin";
-  senderName: string;
-  message: string;
-  createdAt: string;
-}
-
-export interface ReportView {
-  id: string;
-  userId: string;
-  userRole: string;
-  userName: string;
-  subject: string;
-  category: ReportCategory;
-  description: string;
-  orderId: string | null;
-  status: ReportStatus;
-  createdAt: string;
-  updatedAt: string;
-  resolvedAt: string | null;
-  messages: ReportMessage[];
-}
-
-const CATEGORIES: ReportCategory[] = ["penipuan", "pembayaran", "pesanan", "produk", "akun", "lainnya"];
-const STATUSES: ReportStatus[] = ["open", "in_review", "resolved", "rejected"];
+const CATEGORIES = REPORT_CATEGORIES.map((c) => c.value);
+const STATUSES = REPORT_STATUSES.map((s) => s.value);
 
 function mapReport(row: any): Omit<ReportView, "messages"> {
   return {
@@ -152,19 +134,3 @@ export function updateReportStatus(input: { reportId: string; status: ReportStat
     return getReportById(input.reportId)!;
   });
 }
-
-export const REPORT_CATEGORIES: { value: ReportCategory; label: string }[] = [
-  { value: "penipuan", label: "Penipuan" },
-  { value: "pembayaran", label: "Pembayaran" },
-  { value: "pesanan", label: "Pesanan" },
-  { value: "produk", label: "Produk" },
-  { value: "akun", label: "Akun" },
-  { value: "lainnya", label: "Lainnya" },
-];
-
-export const REPORT_STATUSES: { value: ReportStatus; label: string }[] = [
-  { value: "open", label: "Baru" },
-  { value: "in_review", label: "Ditinjau" },
-  { value: "resolved", label: "Selesai" },
-  { value: "rejected", label: "Ditolak" },
-];

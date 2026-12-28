@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { createReportAction, replyReportAction, updateReportStatusAction } from "@/actions/report.actions";
-import { REPORT_CATEGORIES, REPORT_STATUSES, type ReportView, type ReportStatus } from "@/services/report.service";
+import { REPORT_CATEGORIES, REPORT_STATUSES, type ReportView, type ReportStatus } from "@/types/report";
 import { formatDateTime } from "@/lib/format";
 
 function statusVariant(status: string): "default" | "outline" | "danger" | "muted" {
