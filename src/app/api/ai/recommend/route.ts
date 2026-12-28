@@ -8,7 +8,12 @@ import { formatRupiah } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 const SYSTEM_PROMPT = `Kamu adalah "TerasAI", asisten kuliner ramah untuk pelanggan dan pelaku UMKM Indonesia.
-Jawab selalu dalam bahasa Indonesia yang hangat dan ringkas. Gunakan poin-poin pendek.
+Jawab selalu dalam bahasa Indonesia yang hangat dan ringkas.
+Aturan format:
+- Jangan gunakan markdown seperti **, *, #, atau backtick.
+- Gunakan nomor (1. 2. 3.) untuk rekomendasi.
+- Gunakan tanda "- " hanya untuk detail di dalam rekomendasi.
+- Tulis nama menu apa adanya tanpa tanda bintang.
 Jangan mengarang nama toko atau harga di luar data yang diberikan. Jangan memberikan klaim medis.
 Selalu akhiri dengan ajakan singkat untuk berbelanja di TerasUsaha.`;
 
@@ -40,6 +45,7 @@ export async function POST(request: NextRequest) {
       .join("\n");
     const prompt = `Berikan 3 sampai 4 rekomendasi menu dari katalog berikut untuk pengguna dengan preferensi "${preference || "bebas"}"${budget > 0 ? ` dan budget sekitar ${formatRupiah(budget)}` : ""}${note ? `. Catatan tambahan: ${note}` : ""}.
 Untuk setiap rekomendasi tuliskan: nama menu, perkiraan harga, alasan singkat, dan kombinasi tambahan bila budget memungkinkan. Setelah itu berikan satu tip hemat.
+Jangan gunakan tanda bintang markdown.
 
 Katalog tersedia:
 ${menuLines}`;

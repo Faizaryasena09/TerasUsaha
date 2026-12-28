@@ -15,6 +15,69 @@ export const OPEN_AI_EVENT = "teras:open-ai";
 type AiUsage = { used: number; limit: number; remaining: number; plan?: string };
 type AiStatus = { configured: boolean; usage: AiUsage; note: string };
 
+function cleanAiText(text: string): string {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/__(.*?)__/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^\s*[-*_]{3,}\s*$/gm, "")
+    .trim();
+}
+
+function AiAnswer({ text }: { text: string }) {
+  const lines = cleanAiText(text).split("\n");
+  const blocks: Array<{ type: "p" | "ul" | "ol"; items: string[] }> = [];
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    const trimmed = line.trim();
+    if (!trimmed) {
+      if (blocks.length && blocks[blocks.length - 1].items.length) blocks.push({ type: "p", items: [] });
+      continue;
+    }
+    const bullet = trimmed.match(/^[-*•]\s+(.*)$/);
+    const numbered = trimmed.match(/^\d+[.)]\s+(.*)$/);
+    if (bullet) {
+      const last = blocks[blocks.length - 1];
+      if (last?.type === "ul") last.items.push(bullet[1]);
+      else blocks.push({ type: "ul", items: [bullet[1]] });
+    } else if (numbered) {
+      const last = blocks[blocks.length - 1];
+      if (last?.type === "ol") last.items.push(numbered[1]);
+      else blocks.push({ type: "ol", items: [numbered[1]] });
+    } else {
+      const last = blocks[blocks.length - 1];
+      if (last?.type === "p" && last.items.length && !trimmed.endsWith(":")) {
+        last.items.push(trimmed);
+      } else {
+        blocks.push({ type: "p", items: [trimmed] });
+      }
+    }
+  }
+
+  return (
+    <div className="space-y-3 text-[15px] leading-relaxed text-ink">
+      {blocks.filter((b) => b.items.length).map((block, i) => {
+        if (block.type === "ul") {
+          return (
+            <ul key={i} className="list-disc space-y-1.5 pl-5 marker:text-primary/70">
+              {block.items.map((item, j) => <li key={j}>{item}</li>)}
+            </ul>
+          );
+        }
+        if (block.type === "ol") {
+          return (
+            <ol key={i} className="list-decimal space-y-1.5 pl-5 marker:font-medium marker:text-primary">
+              {block.items.map((item, j) => <li key={j}>{item}</li>)}
+            </ol>
+          );
+        }
+        return block.items.map((item, j) => <p key={`${i}-${j}`}>{item}</p>);
+      })}
+    </div>
+  );
+}
+
 export function AiLauncher({ user }: { user: SafeUser | null }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<AiStatus | null>(null);
@@ -204,11 +267,11 @@ export function AiLauncher({ user }: { user: SafeUser | null }) {
 
                 {answer ? (
                   <div className="mt-4 rounded-2xl border border-line bg-background p-4">
-                    <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+                    <p className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
                       <ChefHat className="size-3.5" aria-hidden="true" /> Saran TerasAI
                     </p>
-                    <div className="ai-prose">{answer}</div>
-                    <p className="mt-3 border-t border-line pt-2 text-[11px] leading-relaxed text-muted">
+                    <AiAnswer text={answer} />
+                    <p className="mt-4 border-t border-line pt-3 text-[11px] leading-relaxed text-muted">
                       Hasil AI dapat keliru. Cek kembali harga dan ketersediaan produk sebelum memesan.
                     </p>
                   </div>
