@@ -3,6 +3,8 @@ import { BadgeCheck, Clock, MapPin, Store } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getStoreViews } from "@/services/catalog.service";
+import { BUSINESS } from "@/config/business";
+import { formatRupiah } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Toko Mitra" };
@@ -69,7 +71,7 @@ export default async function StoresPage() {
         <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-line bg-primary-soft p-6 text-center sm:flex-row sm:text-left">
           <div>
             <h3 className="font-display text-lg font-extrabold tracking-tight text-ink">Punya usaha dan ingin punya halaman toko?</h3>
-            <p className="mt-1 text-sm text-muted">Daftar sebagai mitra lalu pilih paket TerasPlus (Rp15.000/7 hari) atau Go (Rp50.000/30 hari).</p>
+            <p className="mt-1 text-sm text-muted">Daftar sebagai mitra lalu pilih paket TerasPlus ({formatRupiah(BUSINESS.plans.plus.price)}/{BUSINESS.plans.plus.durationDays} hari) atau Go ({formatRupiah(BUSINESS.plans.go.price)}/{BUSINESS.plans.go.durationDays} hari).</p>
           </div>
           <Button asChild className="shrink-0"><Link href="/register?role=mitra">Daftarkan Usaha</Link></Button>
         </div>

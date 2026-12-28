@@ -113,7 +113,7 @@ export function MembershipClient({
     { label: "Biaya admin per porsi", reguler: formatRupiah(REGULER_LIMITS.adminFeePerPortion), plus: formatRupiah(plusDef.adminFeePerPortion), go: formatRupiah(goDef.adminFeePerPortion) },
     { label: "Halaman toko eksklusif", reguler: "Tidak tersedia", plus: "Termasuk", go: "Termasuk" },
     { label: "Slot produk di banner utama", reguler: "0", plus: `${plusDef.bannerSlots} slot`, go: `${goDef.bannerSlots} slot` },
-    { label: "Kuota TerasAI", reguler: `${REGULER_LIMITS.aiDailyLimit}Ã— / hari`, plus: `${plusDef.aiDailyLimit}Ã— / hari`, go: `${goDef.aiDailyLimit}Ã— / hari` },
+    { label: "Kuota TerasAI", reguler: `${REGULER_LIMITS.aiDailyLimit}x / hari`, plus: `${plusDef.aiDailyLimit}x / hari`, go: `${goDef.aiDailyLimit}x / hari` },
   ];
 
   return (
@@ -156,7 +156,7 @@ export function MembershipClient({
               </div>
               <div className="rounded-xl bg-white/10 px-3.5 py-3">
                 <p className="text-[11px] text-emerald-100">Kuota TerasAI</p>
-                <p className="mt-0.5 font-display text-lg font-extrabold">{limits.aiDailyLimit}Ã— <span className="text-xs font-medium text-emerald-100">/hari</span></p>
+                <p className="mt-0.5 font-display text-lg font-extrabold">{limits.aiDailyLimit}x <span className="text-xs font-medium text-emerald-100">/hari</span></p>
               </div>
               <div className="rounded-xl bg-white/10 px-3.5 py-3">
                 <p className="text-[11px] text-emerald-100">Halaman toko</p>
@@ -248,7 +248,7 @@ export function MembershipClient({
           ) : null}
           <Button className="mt-5 w-full" size="lg" variant={plan === "go" ? "outline" : "default"} onClick={() => openPurchase("go")}>
             <ArrowUpCircle className="size-4" />
-            {plan === "go" ? "Perpanjang Go" : goIsUpgrade ? `Upgrade ke Go Â· ${formatRupiah(prices.go)}` : "Pilih Go"}
+            {plan === "go" ? "Perpanjang Go" : goIsUpgrade ? `Upgrade ke Go (${formatRupiah(prices.go)})` : "Pilih Go"}
           </Button>
         </section>
       </div>
@@ -349,7 +349,7 @@ export function MembershipClient({
             <dl className="space-y-2.5 rounded-2xl border border-line bg-background p-4 text-sm">
               <div className="flex justify-between">
                 <dt className="text-muted">Paket</dt>
-                <dd className="font-semibold text-ink">{targetName} Â· {targetDuration} hari</dd>
+                <dd className="font-semibold text-ink">{targetName} ({targetDuration} hari)</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">Harga</dt>
@@ -386,7 +386,7 @@ export function MembershipClient({
             ) : (
               <Button onClick={() => void confirmPurchase()} disabled={buying}>
                 {buying ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
-                {buying ? "Memprosesâ€¦" : `Bayar ${formatRupiah(targetPrice)} dengan Saldo`}
+                {buying ? "Memproses..." : `Bayar ${formatRupiah(targetPrice)} dengan Saldo`}
               </Button>
             )}
           </DialogFooter>

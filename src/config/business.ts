@@ -44,7 +44,7 @@ export const BUSINESS = {
     extraPlusGoSlotCost: 200,
   },
   reguler: {
-    adminFeePerPortion: 1000,
+    adminFeePerPortion: 500,
     bannerSlots: 0,
     aiDailyLimit: 2,
   },
@@ -52,15 +52,15 @@ export const BUSINESS = {
     plus: {
       id: "plus",
       name: "TerasPlus",
-      price: 15000,
+      price: 5000,
       durationDays: 7,
-      adminFeePerPortion: 500,
+      adminFeePerPortion: 300,
       bannerSlots: 1,
       aiDailyLimit: 10,
       tagline: "Untuk warung yang siap mulai dikenal.",
       benefits: [
         "Halaman toko eksklusif di direktori TerasUsaha",
-        "Biaya admin Rp500 per porsi",
+        "Biaya admin Rp300 per porsi",
         "1 slot produk di banner utama",
         "Kuota TerasAI 10 kali per hari",
       ],
@@ -68,8 +68,8 @@ export const BUSINESS = {
     go: {
       id: "go",
       name: "TerasGo",
-      price: 50000,
-      upgradeFromPlusPrice: 35000,
+      price: 20000,
+      upgradeFromPlusPrice: 15000,
       durationDays: 30,
       adminFeePerPortion: 100,
       bannerSlots: 2,
@@ -178,10 +178,8 @@ export function getPlanLimits(user: PlanHolder, now: Date = new Date()): PlanLim
 
 /**
  * Harga langganan.
- * - Plus: Rp15.000 / 7 hari.
- * - Go: Rp50.000 / 30 hari, atau Rp35.000 bila mitra sedang aktif Plus (upgrade).
- * (Nilai Plus Rp35.000 / Go Rp50.000 pada brief berasal dari harga upgrade & harga dasar Go  - 
- *  angka aktual sumber adalah Plus Rp15.000 dan Go Rp50.000/Rp35.000; lihat README.)
+ * - Plus: Rp5.000 / 7 hari.
+ * - Go: Rp20.000 / 30 hari, atau Rp15.000 bila mitra sedang aktif Plus (upgrade).
  */
 export function getMembershipPrice(
   plan: "plus" | "go",
