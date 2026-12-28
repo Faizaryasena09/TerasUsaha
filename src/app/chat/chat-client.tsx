@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, Loader2, MapPin, MessageCircle, Paperclip, Send } from "lucide-react";
+import { ArrowLeft, Download, Loader2, MapPin, MessageCircle, Paperclip, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ type ChatPartner = {
   role: ChatRole;
   storeName: string | null;
   avatarUrl: string | null;
+  lastActiveAt: string | null;
 };
 
 type ChatMessage = {
@@ -34,6 +35,9 @@ type ChatMessage = {
   lon: number | null;
   createdAt: string;
   readAt: string | null;
+  replyToId: string | null;
+  replyBody: string | null;
+  replySenderName: string | null;
 };
 
 type ChatThread = {
@@ -83,6 +87,39 @@ function threadTime(iso: string): string {
   return sameDay(iso, new Date().toISOString()) ? formatTime(iso) : formatDate(iso);
 }
 
+function lastSeenLabel(iso: string | null): string {
+  if (!iso) return "";
+  const t = new Date(iso).getTime();
+  if (!Number.isFinite(t)) return "";
+  const diffMin = Math.floor((Date.now() - t) / 60000);
+  if (diffMin < 2) return "Aktif baru saja";
+  if (diffMin < 60) return `Terakhir aktif ${diffMin} menit lalu`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `Terakhir aktif ${diffHr} jam lalu`;
+  return `Terakhir aktif ${formatDate(iso)}`;
+}
+
+function renderMessageBody(text: string, mine: boolean) {
+  const urlRe = /(https?:\/\/[^\s<>"']+)/g;
+  const parts = text.split(urlRe);
+  return parts.map((part, i) => {
+    if (/^https?:\/\//.test(part)) {
+      return (
+        <a
+          key={i}
+          href={part}
+          target="_blank"
+          rel="noreferrer noopener"
+          className={cn("break-all underline underline-offset-2", mine ? "text-white" : "text-primary-dark")}
+        >
+          {part}
+        </a>
+      );
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
+
 export function ChatClient({
   user,
   initialWith,
@@ -100,6 +137,9 @@ export function ChatClient({
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [wsStatus, setWsStatus] = useState<"connecting" | "open" | "offline">("connecting");
+  const [previewImage, setPreviewImage] = useState<{ url: string; name: string } | null>(null);
+  const [pendingFile, setPendingFile] = useState<{ file: File; url: string; isImage: boolean } | null>(null);
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
   const activeOtherRef = useRef<string | null>(null);
@@ -298,7 +338,7 @@ export function ChatClient({
     };
   }, [loadThreads, user.id]);
 
-  async function sendPayload(payload: { kind?: ChatMessage["kind"]; body?: string; fileUrl?: string; fileName?: string; fileMime?: string; fileSize?: number; lat?: number; lon?: number }) {
+  async function sendPayload(payload: { kind?: ChatMessage["kind"]; body?: string; fileUrl?: string; fileName?: string; fileMime?: string; fileSize?: number; lat?: number; lon?: number; replyToId?: string | null }) {
     if (!activeOtherId || sending) return;
     const kind = payload.kind ?? "text";
     const body = (payload.body ?? "").trim();
@@ -308,11 +348,12 @@ export function ChatClient({
     const clientId = `c_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const target = activeOtherId;
     const ws = wsRef.current;
-    const full = { type: "send", to: target, clientId, kind, body, ...payload };
+    const full = { type: "send", to: target, clientId, kind, body, ...payload, replyToId: payload.replyToId ?? null };
 
     if (ws && ws.readyState === WebSocket.OPEN && kind === "text") {
       pendingRef.current = clientId;
       setDraft("");
+      setReplyTo(null);
       ws.send(JSON.stringify(full));
       setTimeout(() => {
         if (pendingRef.current === clientId) {
@@ -328,7 +369,7 @@ export function ChatClient({
       const res = await fetch("/api/chat/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ to: target, clientId, kind, body, fileUrl: payload.fileUrl, fileName: payload.fileName, fileMime: payload.fileMime, fileSize: payload.fileSize, lat: payload.lat, lon: payload.lon }),
+        body: JSON.stringify({ to: target, clientId, kind, body, fileUrl: payload.fileUrl, fileName: payload.fileName, fileMime: payload.fileMime, fileSize: payload.fileSize, lat: payload.lat, lon: payload.lon, replyToId: payload.replyToId ?? null }),
       });
       const json = (await res.json().catch(() => null)) as { ok?: boolean; message?: ChatMessage; error?: string } | null;
       if (!json?.ok || !json.message) {
@@ -347,6 +388,7 @@ export function ChatClient({
         return [updated, ...prev.filter((t) => t.other.id !== target)];
       });
       if (kind === "text") setDraft("");
+      setReplyTo(null);
     } catch {
       toast.error("Tidak dapat terhubung ke server chat. Coba lagi.");
     } finally {
@@ -356,7 +398,7 @@ export function ChatClient({
   }
 
   async function sendMessage() {
-    await sendPayload({ kind: "text", body: draft });
+    await sendPayload({ kind: "text", body: draft, replyToId: replyTo?.id ?? null });
   }
 
   async function handlePickFile(file: File | null) {
@@ -365,10 +407,17 @@ export function ChatClient({
       toast.error("Ukuran file maksimal 10 MB.");
       return;
     }
+    const isImage = (file.type || "").startsWith("image/");
+    const url = isImage ? URL.createObjectURL(file) : "";
+    setPendingFile({ file, url, isImage });
+  }
+
+  async function sendPendingFile() {
+    if (!pendingFile || !activeOtherId || sending) return;
     setSending(true);
     try {
       const form = new FormData();
-      form.append("file", file);
+      form.append("file", pendingFile.file);
       form.append("folder", "chat");
       const res = await fetch("/api/upload", { method: "POST", body: form });
       const json = (await res.json().catch(() => null)) as { ok?: boolean; url?: string; error?: string } | null;
@@ -376,16 +425,18 @@ export function ChatClient({
         toast.error(json?.error ?? "Gagal mengunggah file.");
         return;
       }
-      const isImage = (file.type || "").startsWith("image/");
       await sendPayload({
-        kind: isImage ? "image" : "file",
+        kind: pendingFile.isImage ? "image" : "file",
         body: draft.trim(),
         fileUrl: json.url,
-        fileName: file.name,
-        fileMime: file.type,
-        fileSize: file.size,
+        fileName: pendingFile.file.name,
+        fileMime: pendingFile.file.type,
+        fileSize: pendingFile.file.size,
+        replyToId: replyTo?.id ?? null,
       });
       setDraft("");
+      if (pendingFile.url) URL.revokeObjectURL(pendingFile.url);
+      setPendingFile(null);
     } catch {
       toast.error("Gagal mengunggah file. Coba lagi.");
     } finally {
@@ -419,12 +470,12 @@ export function ChatClient({
   function handleComposerKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      void sendMessage();
+      if (pendingFile) void sendPendingFile();
+      else void sendMessage();
     }
   }
 
   const otherInitials = useMemo(() => (other ? initials(other.name) : ""), [other]);
-  const connectionLabel = wsStatus === "open" ? "Realtime aktif" : wsStatus === "connecting" ? "Menghubungkan..." : "Menyambung ulang...";
 
   return (
     <div className="grid gap-5 lg:grid-cols-[330px_minmax(0,1fr)]">
@@ -559,12 +610,11 @@ export function ChatClient({
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="truncate font-display text-base font-bold text-ink">{other.name}</h2>
-                <p className="truncate text-xs text-muted">{partnerSubtitle(other)}</p>
+                <p className="truncate text-xs text-muted">
+                  {partnerSubtitle(other)}
+                  {other.lastActiveAt ? <span className="text-muted/80"> · {lastSeenLabel(other.lastActiveAt)}</span> : null}
+                </p>
               </div>
-              <Badge variant={wsStatus === "open" ? "default" : "outline"} className="hidden sm:inline-flex">
-                <span className={cn("size-1.5 rounded-full", wsStatus === "open" ? "bg-primary" : "bg-muted")} aria-hidden="true" />
-                {connectionLabel}
-              </Badge>
             </div>
 
             <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-background/60 px-4 py-5 sm:px-5" aria-live="polite">
@@ -600,26 +650,36 @@ export function ChatClient({
                               : "rounded-bl-md border border-line bg-surface text-ink",
                           )}
                         >
+                          {m.replyBody ? (
+                            <div className={cn("mb-2 rounded-lg border-l-2 px-2.5 py-1.5 text-xs", mine ? "border-white/50 bg-white/10 text-white/85" : "border-primary/40 bg-primary-soft/60 text-muted")}>
+                              <p className={cn("font-semibold", mine ? "text-white" : "text-primary-dark")}>{m.replySenderName || "Pesan"}</p>
+                              <p className="truncate">{m.replyBody}</p>
+                            </div>
+                          ) : null}
                           {m.kind === "image" && m.fileUrl ? (
-                            <a href={m.fileUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg">
-                              <img src={m.fileUrl} alt={m.fileName || "Gambar"} className="max-h-64 w-full rounded-lg object-cover" />
-                            </a>
+                            <button type="button" onClick={() => setPreviewImage({ url: m.fileUrl!, name: m.fileName || "Gambar" })} className="block w-full overflow-hidden rounded-lg text-left">
+                              <img src={m.fileUrl} alt={m.fileName || "Gambar"} className="max-h-72 w-full rounded-lg object-cover" />
+                            </button>
                           ) : null}
                           {m.kind === "file" && m.fileUrl ? (
-                            <a href={m.fileUrl} target="_blank" rel="noreferrer" className={cn("flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium underline-offset-2 hover:underline", mine ? "border-white/30 bg-white/10 text-white" : "border-line bg-background text-ink")}>
+                            <button type="button" onClick={() => setPreviewImage({ url: m.fileUrl!, name: m.fileName || "File lampiran" })} className={cn("flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-medium", mine ? "border-white/30 bg-white/10 text-white" : "border-line bg-background text-ink")}>
+                              <Paperclip className="size-4 shrink-0" />
                               <span className="min-w-0 truncate">{m.fileName || "File lampiran"}</span>
-                            </a>
+                            </button>
                           ) : null}
                           {m.kind === "location" && m.lat != null && m.lon != null ? (
-                            <a href={`https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lon}`} target="_blank" rel="noreferrer" className={cn("block rounded-lg border px-3 py-2 text-xs font-medium underline-offset-2 hover:underline", mine ? "border-white/30 bg-white/10 text-white" : "border-line bg-background text-ink")}>
+                            <a href={`https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lon}`} target="_blank" rel="noreferrer" className={cn("block rounded-lg border px-3 py-2 text-xs font-medium underline underline-offset-2", mine ? "border-white/30 bg-white/10 text-white" : "border-line bg-background text-primary-dark")}>
                               Lihat lokasi di peta
                             </a>
                           ) : null}
-                          {m.body ? <p className={m.kind !== "text" ? "mt-2" : ""}>{m.body}</p> : null}
-                          <p className={cn("mt-1 flex items-center justify-end gap-1.5 text-[10px]", mine ? "text-white/70" : "text-muted")}>
-                            {formatTime(m.createdAt)}
-                            {mine ? <span>{m.readAt ? "Dibaca" : "Terkirim"}</span> : null}
-                          </p>
+                          {m.body ? <p className={m.kind !== "text" ? "mt-2" : ""}>{renderMessageBody(m.body, mine)}</p> : null}
+                          <div className={cn("mt-1 flex items-center justify-between gap-3 text-[10px]", mine ? "text-white/70" : "text-muted")}>
+                            <button type="button" onClick={() => setReplyTo(m)} className={cn("underline-offset-2 hover:underline", mine ? "text-white/80" : "text-primary-dark")}>Balas</button>
+                            <span className="flex items-center gap-1.5">
+                              {formatTime(m.createdAt)}
+                              {mine ? <span>{m.readAt ? "Dibaca" : "Terkirim"}</span> : null}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -637,10 +697,38 @@ export function ChatClient({
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void sendMessage();
+                  if (pendingFile) void sendPendingFile();
+                  else void sendMessage();
                 }}
                 className="space-y-2"
               >
+                {replyTo ? (
+                  <div className="flex items-center gap-3 rounded-xl border border-line bg-background px-3 py-2">
+                    <div className="min-w-0 flex-1 border-l-2 border-primary/40 pl-2">
+                      <p className="text-[11px] font-semibold text-primary-dark">Membalas {replyTo.senderId === user.id ? "Anda" : other.name}</p>
+                      <p className="truncate text-xs text-muted">{replyTo.body || (replyTo.kind === "image" ? "Foto" : replyTo.kind === "file" ? (replyTo.fileName || "File") : "Pesan")}</p>
+                    </div>
+                    <button type="button" onClick={() => setReplyTo(null)} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface" aria-label="Batal balas">
+                      <X className="size-4" />
+                    </button>
+                  </div>
+                ) : null}
+                {pendingFile ? (
+                  <div className="flex items-center gap-3 rounded-xl border border-line bg-background p-3">
+                    {pendingFile.isImage ? (
+                      <img src={pendingFile.url} alt={pendingFile.file.name} className="size-14 rounded-lg object-cover" />
+                    ) : (
+                      <div className="grid size-14 place-items-center rounded-lg bg-primary-soft text-primary"><Paperclip className="size-5" /></div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-ink">{pendingFile.file.name}</p>
+                      <p className="text-xs text-muted">Tambahkan caption lalu kirim.</p>
+                    </div>
+                    <button type="button" onClick={() => { if (pendingFile.url) URL.revokeObjectURL(pendingFile.url); setPendingFile(null); }} className="grid size-9 place-items-center rounded-lg border border-line text-muted hover:bg-surface" aria-label="Batalkan lampiran">
+                      <X className="size-4" />
+                    </button>
+                  </div>
+                ) : null}
                 <label htmlFor="chat-message" className="sr-only">
                   Tulis pesan
                 </label>
@@ -651,7 +739,7 @@ export function ChatClient({
                   onKeyDown={handleComposerKeyDown}
                   maxLength={2000}
                   rows={2}
-                  placeholder={`Tulis pesan untuk ${other.name}...`}
+                  placeholder={pendingFile ? "Tulis caption (opsional)..." : `Tulis pesan untuk ${other.name}...`}
                   className="min-h-[52px] w-full resize-none"
                 />
                 <div className="flex flex-wrap items-center gap-2">
@@ -669,11 +757,11 @@ export function ChatClient({
                   <Button type="button" variant="outline" size="sm" onClick={() => document.getElementById("chat-file")?.click()} disabled={sending}>
                     <Paperclip className="size-4" /> Lampiran
                   </Button>
-                  <Button type="button" variant="outline" size="sm" onClick={() => void shareLocation()} disabled={sending}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => void shareLocation()} disabled={sending || Boolean(pendingFile)}>
                     <MapPin className="size-4" /> Lokasi
                   </Button>
                   <div className="ml-auto">
-                    <Button type="submit" disabled={!draft.trim() || sending} className="h-10 shrink-0 px-4">
+                    <Button type="submit" disabled={sending || (!pendingFile && !draft.trim())} className="h-10 shrink-0 px-4">
                       {sending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Send className="size-4" aria-hidden="true" />}
                       <span className="hidden sm:inline">{sending ? "Mengirim..." : "Kirim"}</span>
                     </Button>
@@ -681,7 +769,7 @@ export function ChatClient({
                 </div>
               </form>
               <p className="mt-2 text-[11px] leading-relaxed text-muted">
-                Enter untuk mengirim, Shift+Enter untuk baris baru. Bisa kirim gambar, file, atau lokasi.
+                Enter untuk mengirim, Shift+Enter untuk baris baru. Bisa kirim gambar, file, atau lokasi. Link akan bisa diklik otomatis.
               </p>
             </div>
           </>
@@ -697,6 +785,33 @@ export function ChatClient({
           </div>
         )}
       </section>
+
+      {previewImage ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Pratinjau lampiran" onClick={() => setPreviewImage(null)}>
+          <div className="relative w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between gap-3 text-white">
+              <p className="truncate text-sm font-medium">{previewImage.name}</p>
+              <div className="flex items-center gap-2">
+                <a href={previewImage.url} download={previewImage.name} className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-medium text-white hover:bg-white/20">
+                  <Download className="size-4" /> Unduh
+                </a>
+                <button type="button" onClick={() => setPreviewImage(null)} className="grid size-9 place-items-center rounded-lg border border-white/20 bg-white/10 text-white hover:bg-white/20" aria-label="Tutup pratinjau">
+                  <X className="size-4" />
+                </button>
+              </div>
+            </div>
+            {/\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(previewImage.url) || previewImage.url.startsWith("blob:") ? (
+              <img src={previewImage.url} alt={previewImage.name} className="max-h-[80vh] w-full rounded-2xl bg-black object-contain" />
+            ) : (
+              <div className="rounded-2xl border border-white/10 bg-surface p-8 text-center">
+                <Paperclip className="mx-auto size-10 text-primary" />
+                <p className="mt-3 font-display font-bold text-ink">{previewImage.name}</p>
+                <p className="mt-1 text-sm text-muted">Pratinjau tidak tersedia untuk tipe file ini. Gunakan tombol unduh untuk membuka file.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

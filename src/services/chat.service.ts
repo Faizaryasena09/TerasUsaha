@@ -9,6 +9,7 @@ export interface ChatPartner {
   role: UserRole;
   storeName: string | null;
   avatarUrl: string | null;
+  lastActiveAt: string | null;
 }
 
 export type ChatMessageKind = "text" | "image" | "file" | "location";
@@ -27,6 +28,9 @@ export interface ChatMessageView {
   lon: number | null;
   createdAt: string;
   readAt: string | null;
+  replyToId: string | null;
+  replyBody: string | null;
+  replySenderName: string | null;
 }
 
 export interface ChatThreadView {
@@ -43,6 +47,7 @@ type PartnerRow = {
   role: UserRole;
   storeName: string | null;
   avatarUrl: string | null;
+  lastActiveAt: string | null;
 };
 
 type ThreadRow = {
@@ -61,11 +66,19 @@ function pair(a: string, b: string): [string, string] {
   return a < b ? [a, b] : [b, a];
 }
 
+function touchLastActive(userId: string) {
+  try {
+    getDb().prepare("UPDATE users SET lastActiveAt = ? WHERE id = ?").run(nowIso(), userId);
+  } catch {
+    // kolom mungkin belum ada pada DB lama sebelum migrasi; abaikan.
+  }
+}
+
 function getPartnerOrThrow(userId: string, otherId: string): PartnerRow {
   if (!otherId) throw new AppError("VALIDATION_ERROR", "Pilih pengguna yang ingin dihubungi.", 400);
   if (otherId === userId) throw new AppError("VALIDATION_ERROR", "Tidak dapat memulai percakapan dengan diri sendiri.", 400);
   const row = getDb()
-    .prepare("SELECT id, name, role, storeName, avatarUrl FROM users WHERE id = ? AND status = 'active' AND deletedAt IS NULL")
+    .prepare("SELECT id, name, role, storeName, avatarUrl, lastActiveAt FROM users WHERE id = ? AND status = 'active' AND deletedAt IS NULL")
     .get(otherId) as PartnerRow | undefined;
   if (!row) throw new AppError("NOT_FOUND", "Pengguna tidak ditemukan atau sudah tidak aktif.", 404);
   return row;
@@ -95,7 +108,7 @@ function getOrCreateThread(userId: string, otherId: string): { thread: ThreadRow
 }
 
 function toPartner(row: PartnerRow): ChatPartner {
-  return { id: row.id, name: row.name, role: row.role, storeName: row.storeName ?? null, avatarUrl: row.avatarUrl ?? null };
+  return { id: row.id, name: row.name, role: row.role, storeName: row.storeName ?? null, avatarUrl: row.avatarUrl ?? null, lastActiveAt: row.lastActiveAt ?? null };
 }
 
 function mapMessage(row: any): ChatMessageView {
@@ -113,10 +126,14 @@ function mapMessage(row: any): ChatMessageView {
     lon: row.lon == null ? null : Number(row.lon),
     createdAt: row.createdAt,
     readAt: row.readAt ?? null,
+    replyToId: row.replyToId ?? null,
+    replyBody: row.replyBody ?? null,
+    replySenderName: row.replySenderName ?? null,
   };
 }
 
 export function listChatThreads(userId: string): ChatThreadView[] {
+  touchLastActive(userId);
   const rows = getDb()
     .prepare(
       `SELECT
@@ -127,6 +144,7 @@ export function listChatThreads(userId: string): ChatThreadView[] {
          u.role AS otherRole,
          u.storeName AS otherStoreName,
          u.avatarUrl AS otherAvatarUrl,
+         u.lastActiveAt AS otherLastActiveAt,
          lm.id AS lastId,
          lm.senderId AS lastSenderId,
          lm.kind AS lastKind,
@@ -161,6 +179,7 @@ export function listChatThreads(userId: string): ChatThreadView[] {
       role: row.otherRole,
       storeName: row.otherStoreName ?? null,
       avatarUrl: row.otherAvatarUrl ?? null,
+      lastActiveAt: row.otherLastActiveAt ?? null,
     },
     lastMessage:
       row.lastId && row.lastSenderId && row.lastCreatedAt
@@ -189,6 +208,7 @@ export function getChatMessages(
   userId: string,
   otherId: string,
 ): { threadId: string | null; other: ChatPartner; messages: ChatMessageView[]; readCount: number } {
+  touchLastActive(userId);
   const partner = getPartnerOrThrow(userId, otherId);
   return transaction((db) => {
     const thread = db
@@ -203,7 +223,7 @@ export function getChatMessages(
       .run(now, thread.id, userId);
     const messages = db
       .prepare(
-        "SELECT id, threadId, senderId, kind, body, fileUrl, fileName, fileMime, fileSize, lat, lon, createdAt, readAt FROM chat_messages WHERE threadId = ? ORDER BY createdAt ASC, rowid ASC",
+        "SELECT id, threadId, senderId, kind, body, fileUrl, fileName, fileMime, fileSize, lat, lon, createdAt, readAt, replyToId, replyBody, replySenderName FROM chat_messages WHERE threadId = ? ORDER BY createdAt ASC, rowid ASC",
       )
       .all(thread.id) as Array<any>;
     return {
@@ -225,6 +245,7 @@ export type SendChatInput = {
   lat?: unknown;
   lon?: unknown;
   clientId?: unknown;
+  replyToId?: unknown;
 };
 
 export function sendChatMessage(
@@ -244,6 +265,7 @@ export function sendChatMessage(
   const lat = payload.lat == null || payload.lat === "" ? null : Number(payload.lat);
   const lon = payload.lon == null || payload.lon === "" ? null : Number(payload.lon);
   const clientId = typeof payload.clientId === "string" ? payload.clientId : clientIdArg;
+  const replyToId = typeof payload.replyToId === "string" ? payload.replyToId.trim() : "";
 
   if (kind === "text") {
     if (!body) throw new AppError("VALIDATION_ERROR", "Pesan tidak boleh kosong.", 400);
@@ -261,8 +283,21 @@ export function sendChatMessage(
     throw new AppError("VALIDATION_ERROR", `Pesan terlalu panjang (maksimal ${MAX_MESSAGE_LENGTH} karakter).`, 400);
   }
 
+  touchLastActive(senderId);
   const { thread } = getOrCreateThread(senderId, recipientId);
   const now = nowIso();
+  const reply = replyToId
+    ? (getDb()
+        .prepare(
+          `SELECT m.id, m.body, m.kind, m.fileName, u.name AS senderName
+           FROM chat_messages m JOIN users u ON u.id = m.senderId
+           WHERE m.id = ? AND m.threadId = ? LIMIT 1`,
+        )
+        .get(replyToId, thread.id) as { id: string; body: string; kind: string; fileName: string | null; senderName: string } | undefined)
+    : undefined;
+  const replyBody = reply
+    ? (reply.body || (reply.kind === "image" ? "Foto" : reply.kind === "file" ? (reply.fileName || "File") : reply.kind === "location" ? "Lokasi" : "")).slice(0, 160)
+    : null;
   const message: ChatMessageView = {
     id: `msg_${randomUUID()}`,
     threadId: thread.id,
@@ -277,10 +312,13 @@ export function sendChatMessage(
     lon,
     createdAt: now,
     readAt: null,
+    replyToId: reply?.id ?? null,
+    replyBody,
+    replySenderName: reply?.senderName ?? null,
   };
   transaction((db) => {
     db.prepare(
-      "INSERT INTO chat_messages (id, threadId, senderId, kind, body, fileUrl, fileName, fileMime, fileSize, lat, lon, createdAt, readAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)",
+      "INSERT INTO chat_messages (id, threadId, senderId, kind, body, fileUrl, fileName, fileMime, fileSize, lat, lon, createdAt, readAt, replyToId, replyBody, replySenderName) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)",
     ).run(
       message.id,
       message.threadId,
@@ -294,6 +332,9 @@ export function sendChatMessage(
       message.lat,
       message.lon,
       message.createdAt,
+      message.replyToId,
+      message.replyBody,
+      message.replySenderName,
     );
     db.prepare("UPDATE chat_threads SET updatedAt = ? WHERE id = ?").run(now, thread.id);
   });

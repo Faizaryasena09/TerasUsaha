@@ -270,7 +270,17 @@ CREATE TABLE IF NOT EXISTS chat_messages (
   senderId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   body TEXT NOT NULL,
   createdAt TEXT NOT NULL,
-  readAt TEXT
+  readAt TEXT,
+  kind TEXT NOT NULL DEFAULT 'text',
+  fileUrl TEXT,
+  fileName TEXT,
+  fileMime TEXT,
+  fileSize INTEGER,
+  lat REAL,
+  lon REAL,
+  replyToId TEXT,
+  replyBody TEXT,
+  replySenderName TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_chat_messages_thread ON chat_messages(threadId, createdAt);
 

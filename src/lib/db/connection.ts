@@ -65,6 +65,10 @@ function runMigrations(db: DatabaseSync): void {
   safe("ALTER TABLE chat_messages ADD COLUMN fileSize INTEGER");
   safe("ALTER TABLE chat_messages ADD COLUMN lat REAL");
   safe("ALTER TABLE chat_messages ADD COLUMN lon REAL");
+  safe("ALTER TABLE chat_messages ADD COLUMN replyToId TEXT");
+  safe("ALTER TABLE chat_messages ADD COLUMN replyBody TEXT");
+  safe("ALTER TABLE chat_messages ADD COLUMN replySenderName TEXT");
+  safe("ALTER TABLE users ADD COLUMN lastActiveAt TEXT");
   safe("ALTER TABLE users ADD COLUMN memberCode TEXT");
   safe("ALTER TABLE users ADD COLUMN inviteCode TEXT");
   safe("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_member_code ON users(memberCode) WHERE memberCode IS NOT NULL");

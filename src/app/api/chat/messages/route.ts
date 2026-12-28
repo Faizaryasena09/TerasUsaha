@@ -46,6 +46,7 @@ export async function POST(request: NextRequest) {
       lat: body.lat,
       lon: body.lon,
       clientId: typeof body.clientId === "string" ? body.clientId : undefined,
+      replyToId: typeof body.replyToId === "string" ? body.replyToId : undefined,
     });
     broadcastChat([result.senderId, result.recipientId], {
       type: "message",
