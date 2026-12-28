@@ -51,7 +51,7 @@ export function StoreSettings({
   plan,
   canCustomSlug,
   isClosed,
-  slugUpdatedAt,
+  slugUpdatedAt: _slugUpdatedAt,
   nextSlugChangeAt,
   initial,
 }: {
@@ -65,6 +65,7 @@ export function StoreSettings({
 }) {
   const router = useRouter();
   const [form, setForm] = useState<StoreFormValues>(initial);
+  const [now] = useState(() => Date.now());
   const [coords, setCoords] = useState<LatLon | null>(
     initial.lat != null && initial.lon != null ? { lat: initial.lat, lon: initial.lon } : null,
   );
@@ -237,7 +238,7 @@ export function StoreSettings({
                 <div className="mt-2 space-y-1 text-xs text-muted">
                   <p>Pratinjau: <span className="font-medium text-ink">/{(form.storeSlug || "").trim() || "nama-toko-anda"}</span></p>
                   {canCustomSlug ? (
-                    nextSlugChangeAt && new Date(nextSlugChangeAt).getTime() > Date.now() ? (
+                    nextSlugChangeAt && new Date(nextSlugChangeAt).getTime() > now ? (
                       <p>Perubahan URL berikutnya bisa dilakukan setelah {new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date(nextSlugChangeAt))}.</p>
                     ) : (
                       <p>Anda bisa mengubah URL sekarang. Setelah disimpan, URL baru bisa diubah lagi setelah 30 hari.</p>
