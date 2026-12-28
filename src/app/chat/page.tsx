@@ -22,7 +22,7 @@ export default async function ChatPage({
           Chat Mitra &amp; Pembeli
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-          Percakapan tersimpan di TerasUsaha dan terkirim real-time lewat WebSocket, tanpa perlu keluar ke aplikasi lain.
+          Kirim pesan langsung ke pembeli atau mitra. Semua percakapan tersimpan rapi di TerasUsaha.
         </p>
       </div>
       <ChatClient user={{ id: user.id, name: user.name, role: user.role }} initialWith={initialWith} />

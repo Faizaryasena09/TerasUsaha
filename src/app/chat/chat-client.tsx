@@ -561,7 +561,7 @@ export function ChatClient({
                           ) : null}
                         </span>
                         <span className={cn("mt-1 block truncate text-xs", thread.unreadCount > 0 ? "font-semibold text-ink" : "text-muted")}>
-                          {last ? `${last.senderId === user.id ? "Anda: " : ""}${last.body}` : "Belum ada pesan"}
+                          {last ? `${last.senderId === user.id ? "Anda: " : ""}${last.body || (last.kind === "image" ? "Foto" : last.kind === "file" ? (last.fileName || "File") : last.kind === "location" ? "Lokasi" : "Pesan")}` : "Belum ada pesan"}
                         </span>
                       </span>
                     </button>
@@ -581,7 +581,7 @@ export function ChatClient({
         )}
         aria-label="Percakapan aktif"
       >
-        {other && activeOtherId ? (
+        {activeOtherId ? (
           <>
             <div className="flex items-center gap-3 border-b border-line px-4 py-3.5 sm:px-5">
               <button
@@ -602,17 +602,17 @@ export function ChatClient({
               <span
                 className={cn(
                   "grid size-10 shrink-0 place-items-center rounded-lg text-xs font-bold",
-                  other.role === "mitra" ? "bg-primary text-white" : other.role === "admin" ? "bg-amber-100 text-amber-800" : "bg-primary-light text-primary-dark",
+                  other?.role === "mitra" ? "bg-primary text-white" : other?.role === "admin" ? "bg-amber-100 text-amber-800" : "bg-primary-light text-primary-dark",
                 )}
                 aria-hidden="true"
               >
-                {otherInitials}
+                {other ? initials(other.name) : "?"}
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="truncate font-display text-base font-bold text-ink">{other.name}</h2>
+                <h2 className="truncate font-display text-base font-bold text-ink">{other?.name ?? "Memuat percakapan..."}</h2>
                 <p className="truncate text-xs text-muted">
-                  {partnerSubtitle(other)}
-                  {other.lastActiveAt ? <span className="text-muted/80"> · {lastSeenLabel(other.lastActiveAt)}</span> : null}
+                  {other ? partnerSubtitle(other) : "Mengambil detail percakapan"}
+                  {other?.lastActiveAt ? <span className="text-muted/80"> · {lastSeenLabel(other.lastActiveAt)}</span> : null}
                 </p>
               </div>
             </div>
@@ -626,7 +626,7 @@ export function ChatClient({
                   <MessageCircle className="mx-auto size-8 text-muted" aria-hidden="true" />
                   <p className="mt-3 font-display text-sm font-bold text-ink">Belum ada pesan</p>
                   <p className="mt-1.5 text-xs leading-relaxed text-muted">
-                    Tulis pesan pertama untuk {other.name}. Percakapan ini hanya terlihat oleh Anda berdua.
+                    Tulis pesan pertama untuk {other?.name ?? "pengguna ini"}. Percakapan ini hanya terlihat oleh Anda berdua.
                   </p>
                 </div>
               ) : (
@@ -705,7 +705,7 @@ export function ChatClient({
                 {replyTo ? (
                   <div className="flex items-center gap-3 rounded-xl border border-line bg-background px-3 py-2">
                     <div className="min-w-0 flex-1 border-l-2 border-primary/40 pl-2">
-                      <p className="text-[11px] font-semibold text-primary-dark">Membalas {replyTo.senderId === user.id ? "Anda" : other.name}</p>
+                      <p className="text-[11px] font-semibold text-primary-dark">Membalas {replyTo.senderId === user.id ? "Anda" : (other?.name ?? "pengguna")}</p>
                       <p className="truncate text-xs text-muted">{replyTo.body || (replyTo.kind === "image" ? "Foto" : replyTo.kind === "file" ? (replyTo.fileName || "File") : "Pesan")}</p>
                     </div>
                     <button type="button" onClick={() => setReplyTo(null)} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface" aria-label="Batal balas">
@@ -739,7 +739,7 @@ export function ChatClient({
                   onKeyDown={handleComposerKeyDown}
                   maxLength={2000}
                   rows={2}
-                  placeholder={pendingFile ? "Tulis caption (opsional)..." : `Tulis pesan untuk ${other.name}...`}
+                  placeholder={pendingFile ? "Tulis caption (opsional)..." : `Tulis pesan untuk ${other?.name ?? "pengguna ini"}...`}
                   className="min-h-[52px] w-full resize-none"
                 />
                 <div className="flex flex-wrap items-center gap-2">
