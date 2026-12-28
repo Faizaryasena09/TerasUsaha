@@ -69,7 +69,7 @@ async function requestGemini(model: string, key: string, system: string, prompt:
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.75, maxOutputTokens: 800, topP: 0.9 },
+          generationConfig: { temperature: 0.75, maxOutputTokens: 1600, topP: 0.9 },
         }),
         signal: AbortSignal.timeout(30_000),
       },
