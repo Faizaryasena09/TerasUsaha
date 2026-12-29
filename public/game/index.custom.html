@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="viewport-fit=cover, width=device-width, user-scalable=no, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>TerasUsaha - NUSANTARA UMKM</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#13261d;touch-action:none;overscroll-behavior:none;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+#canvas{display:block;width:100%;height:100%;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at top,#2f5a45 0%,#162b22 55%,#0f1d18 100%);color:#f6edd8;z-index:10;transition:opacity .35s ease}
+#loading.hide{opacity:0;pointer-events:none}
+.card{width:min(520px,calc(100vw - 40px));padding:28px 24px 22px;border-radius:24px;background:rgba(20,35,29,.72);border:1px solid rgba(233,180,76,.35);box-shadow:0 20px 60px rgba(0,0,0,.35);backdrop-filter:blur(8px);text-align:center}
+.badge{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(233,180,76,.14);border:1px solid rgba(233,180,76,.35);color:#f2d48f;font-size:12px;letter-spacing:.08em;font-weight:700;margin-bottom:14px}
+h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05;color:#f7f0df}
+h1 span{display:block;color:#e9b44c;font-size:.52em;letter-spacing:.08em;margin-top:8px}
+p{margin:14px 0 0;color:#d8d0bf;font-size:14px;line-height:1.5}
+.bar{margin-top:20px;height:12px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+#fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#e9b44c,#f6d27a);transition:width .2s ease}
+.row{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:13px;color:#efe6cf}
+#status{color:#d8d0bf}
+.tip{margin-top:16px;font-size:12px;color:#bfcabf;min-height:18px}
+#err{display:none;margin-top:14px;padding:12px;border-radius:12px;background:rgba(120,40,30,.35);border:1px solid rgba(255,140,120,.35);color:#ffe3dd;font-size:13px;line-height:1.45;text-align:left}
+#err button{margin-top:10px;background:#e9b44c;color:#2a2418;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.small{margin-top:14px;font-size:11px;color:#9fb0a6}
+</style>
+</head>
+<body>
+<canvas id="canvas">Browser tidak mendukung canvas.</canvas>
+<div id="loading">
+  <div class="card">
+    <div class="badge">TERASUSAHA</div>
+    <h1>NUSANTARA UMKM<span>Simulasi Bisnis Kampung</span></h1>
+    <p>Menyiapkan dunia game...</p>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="row"><div id="status">Memuat aset...</div><div id="pct">0%</div></div>
+    <div class="tip" id="tip">Tip: Beli bahan, masak, lalu buka warung.</div>
+    <div id="err"><div id="errText"></div><button onclick="location.reload()">Muat Ulang</button></div>
+    <div class="small">Kalau game web berat, coba mode grafis rendah atau buka di Chrome.</div>
+  </div>
+</div>
+<script src="index.js"></script>
+<script>
+const tips=[
+  "Tip: Beli bahan, masak, lalu buka warung.",
+  "Tip: Gunakan peta untuk mencari lokasi misi.",
+  "Tip: Kalau melenceng jauh, panah misi akan muncul.",
+  "Tip: Tidur di rumah untuk auto-save game."
+];
+let tipI=0; setInterval(()=>{tipI=(tipI+1)%tips.length; const t=document.getElementById('tip'); if(t) t.textContent=tips[tipI];},2600);
+const statusEl=document.getElementById('status');
+const pctEl=document.getElementById('pct');
+const fill=document.getElementById('fill');
+const loading=document.getElementById('loading');
+const errBox=document.getElementById('err');
+const errText=document.getElementById('errText');
+function showErr(msg){ if(statusEl) statusEl.textContent='Gagal memuat'; if(errText) errText.textContent=msg; if(errBox) errBox.style.display='block'; }
+function setProgress(v){
+  const p=Math.max(0,Math.min(100,Math.floor(v||0)));
+  if(fill) fill.style.width=p+'%';
+  if(pctEl) pctEl.textContent=p+'%';
+  if(statusEl){
+    if(p < 20) statusEl.textContent='Menyiapkan engine...';
+    else if(p < 70) statusEl.textContent='Memuat aset game...';
+    else if(p < 100) statusEl.textContent='Menyiapkan dunia...';
+    else statusEl.textContent='Siap!';
+  }
+}
+window.addEventListener('error', (e)=>{
+  const msg=(e && e.message)?e.message:String(e);
+  if(/webgl/i.test(msg) || /context/i.test(msg)) showErr('Browser/perangkat ini bermasalah saat menjalankan WebGL. Coba aktifkan Hardware Acceleration atau gunakan Chrome/Edge terbaru. Anda juga bisa main lewat versi EXE.');
+});
+
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":82280576,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const engine = new Engine(GODOT_CONFIG);
+
+engine.startGame({
+  onProgress: function(current,total){
+    if(total>0) setProgress((current/total)*100); else setProgress(current||0);
+  }
+}).then(()=>{ setProgress(100); setTimeout(()=>loading && loading.classList.add('hide'),250); })
+.catch((e)=>{ console.error(e); showErr('Game gagal dimuat. Coba muat ulang. Jika masih gagal, kemungkinan perangkat/browser belum mendukung WebGL2 dengan stabil.'); });
+</script>
+</body>
+</html>

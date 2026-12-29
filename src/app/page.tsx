@@ -64,7 +64,10 @@ export default async function HomePage({
               </Button>
             </form>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            <div className="mt-6 flex flex-wrap items-center gap-3 text-sm">
+              <Button asChild size="lg" className="h-11 rounded-lg px-6">
+                <Link href="/jelajah">Masuk Dunia Game</Link>
+              </Button>
               <Link href="/explore" className="font-semibold text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary">
                 Jelajahi semua produk
               </Link>

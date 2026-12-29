@@ -1,381 +1,86 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>NUSANTARA UMKM — TerasGame</title>
-		<style>
-html, body, #canvas { margin: 0; padding: 0; border: 0; }
-body {
-	color: #f3ecd9;
-	background: #132d24;
-	overflow: hidden;
-	touch-action: none;
-	font-family: Georgia, "Times New Roman", serif;
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="viewport-fit=cover, width=device-width, user-scalable=no, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>TerasUsaha - NUSANTARA UMKM</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#13261d;touch-action:none;overscroll-behavior:none;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+#canvas{display:block;width:100%;height:100%;outline:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at top,#2f5a45 0%,#162b22 55%,#0f1d18 100%);color:#f6edd8;z-index:10;transition:opacity .35s ease}
+#loading.hide{opacity:0;pointer-events:none}
+.card{width:min(520px,calc(100vw - 40px));padding:28px 24px 22px;border-radius:24px;background:rgba(20,35,29,.72);border:1px solid rgba(233,180,76,.35);box-shadow:0 20px 60px rgba(0,0,0,.35);backdrop-filter:blur(8px);text-align:center}
+.badge{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(233,180,76,.14);border:1px solid rgba(233,180,76,.35);color:#f2d48f;font-size:12px;letter-spacing:.08em;font-weight:700;margin-bottom:14px}
+h1{margin:0;font-size:clamp(30px,6vw,44px);line-height:1.05;color:#f7f0df}
+h1 span{display:block;color:#e9b44c;font-size:.52em;letter-spacing:.08em;margin-top:8px}
+p{margin:14px 0 0;color:#d8d0bf;font-size:14px;line-height:1.5}
+.bar{margin-top:20px;height:12px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+#fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#e9b44c,#f6d27a);transition:width .2s ease}
+.row{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:13px;color:#efe6cf}
+#status{color:#d8d0bf}
+.tip{margin-top:16px;font-size:12px;color:#bfcabf;min-height:18px}
+#err{display:none;margin-top:14px;padding:12px;border-radius:12px;background:rgba(120,40,30,.35);border:1px solid rgba(255,140,120,.35);color:#ffe3dd;font-size:13px;line-height:1.45;text-align:left}
+#err button{margin-top:10px;background:#e9b44c;color:#2a2418;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.small{margin-top:14px;font-size:11px;color:#9fb0a6}
+</style>
+</head>
+<body>
+<canvas id="canvas">Browser tidak mendukung canvas.</canvas>
+<div id="loading">
+  <div class="card">
+    <div class="badge">TERASUSAHA</div>
+    <h1>NUSANTARA UMKM<span>Simulasi Bisnis Kampung</span></h1>
+    <p>Menyiapkan dunia game...</p>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="row"><div id="status">Memuat aset...</div><div id="pct">0%</div></div>
+    <div class="tip" id="tip">Tip: Beli bahan, masak, lalu buka warung.</div>
+    <div id="err"><div id="errText"></div><button onclick="location.reload()">Muat Ulang</button></div>
+    <div class="small">Kalau game web berat, coba mode grafis rendah atau buka di Chrome.</div>
+  </div>
+</div>
+<script src="index.js"></script>
+<script>
+const tips=[
+  "Tip: Beli bahan, masak, lalu buka warung.",
+  "Tip: Gunakan peta untuk mencari lokasi misi.",
+  "Tip: Kalau melenceng jauh, panah misi akan muncul.",
+  "Tip: Tidur di rumah untuk auto-save game."
+];
+let tipI=0; setInterval(()=>{tipI=(tipI+1)%tips.length; const t=document.getElementById('tip'); if(t) t.textContent=tips[tipI];},2600);
+const statusEl=document.getElementById('status');
+const pctEl=document.getElementById('pct');
+const fill=document.getElementById('fill');
+const loading=document.getElementById('loading');
+const errBox=document.getElementById('err');
+const errText=document.getElementById('errText');
+function showErr(msg){ if(statusEl) statusEl.textContent='Gagal memuat'; if(errText) errText.textContent=msg; if(errBox) errBox.style.display='block'; }
+function setProgress(v){
+  const p=Math.max(0,Math.min(100,Math.floor(v||0)));
+  if(fill) fill.style.width=p+'%';
+  if(pctEl) pctEl.textContent=p+'%';
+  if(statusEl){
+    if(p < 20) statusEl.textContent='Menyiapkan engine...';
+    else if(p < 70) statusEl.textContent='Memuat aset game...';
+    else if(p < 100) statusEl.textContent='Menyiapkan dunia...';
+    else statusEl.textContent='Siap!';
+  }
 }
-#canvas { display: block; }
-#canvas:focus { outline: none; }
+window.addEventListener('error', (e)=>{
+  const msg=(e && e.message)?e.message:String(e);
+  if(/webgl/i.test(msg) || /context/i.test(msg)) showErr('Browser/perangkat ini bermasalah saat menjalankan WebGL. Coba aktifkan Hardware Acceleration atau gunakan Chrome/Edge terbaru. Anda juga bisa main lewat versi EXE.');
+});
 
-#status {
-	position: absolute;
-	inset: 0;
-	background: #132d24;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-	padding: 24px;
-	box-sizing: border-box;
-}
-/* bingkai sederhana */
-.frame {
-	position: absolute;
-	inset: 18px;
-	border: 1px solid rgba(233, 196, 106, 0.35);
-	pointer-events: none;
-}
-.frame::before {
-	content: "";
-	position: absolute;
-	inset: 6px;
-	border: 1px solid rgba(243, 236, 217, 0.10);
-}
-
-.panel {
-	position: relative;
-	width: min(520px, 100%);
-	text-align: center;
-	padding: 28px 20px 10px;
-}
-.kicker {
-	font-family: "Trebuchet MS", Arial, sans-serif;
-	font-size: 12px;
-	letter-spacing: 0.28em;
-	text-transform: uppercase;
-	color: #d8b86a;
-	margin-bottom: 18px;
-}
-.logo-wrap {
-	margin: 0 auto 18px;
-	width: 140px;
-	height: 140px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-#status-splash {
-	max-width: 140px;
-	max-height: 140px;
-	width: auto;
-	height: auto;
-	object-fit: contain;
-	display: block;
-}
-#status-splash.show-image--false { display: none; }
-#status-splash.use-filter--false { image-rendering: pixelated; }
-
-.brand {
-	margin: 0;
-	font-size: 52px;
-	line-height: 1;
-	font-weight: 700;
-	color: #f3ecd9;
-	letter-spacing: 0.01em;
-}
-.brand .accent { color: #e3be63; }
-.subtitle {
-	margin-top: 12px;
-	font-family: "Trebuchet MS", Arial, sans-serif;
-	font-size: 13px;
-	letter-spacing: 0.24em;
-	text-transform: uppercase;
-	color: #cfc6ad;
-}
-.rule {
-	width: 100%;
-	max-width: 360px;
-	height: 1px;
-	background: rgba(233, 196, 106, 0.35);
-	margin: 26px auto 22px;
-	position: relative;
-}
-.rule::before {
-	content: "";
-	position: absolute;
-	left: 50%;
-	top: 50%;
-	width: 7px; height: 7px;
-	background: #e3be63;
-	transform: translate(-50%, -50%) rotate(45deg);
-}
-
-.loading-row {
-	width: min(420px, 100%);
-	margin: 0 auto;
-	display: flex;
-	justify-content: space-between;
-	gap: 16px;
-	font-family: "Trebuchet MS", Arial, sans-serif;
-	font-size: 13px;
-	color: #ddd3b7;
-	margin-bottom: 10px;
-}
-#loading-text { letter-spacing: 0.02em; }
-#loading-percent {
-	color: #e3be63;
-	font-variant-numeric: tabular-nums;
-	min-width: 40px;
-	text-align: right;
-}
-.progress-track {
-	width: min(420px, 100%);
-	height: 10px;
-	margin: 0 auto;
-	background: rgba(243,236,217,0.10);
-	border: 1px solid rgba(243,236,217,0.14);
-	box-sizing: border-box;
-}
-#status-progress {
-	display: none;
-	width: 100%;
-	height: 100%;
-	-webkit-appearance: none;
-	appearance: none;
-	border: none;
-	background: transparent;
-	color: #e3be63;
-	display: block;
-}
-#status-progress::-webkit-progress-bar { background: transparent; }
-#status-progress::-webkit-progress-value {
-	background: #d8ae52;
-	transition: width 0.2s ease;
-}
-#status-progress::-moz-progress-bar { background: #d8ae52; }
-
-.tip {
-	width: min(420px, 100%);
-	margin: 18px auto 0;
-	font-family: "Trebuchet MS", Arial, sans-serif;
-	font-size: 12px;
-	line-height: 1.7;
-	color: #bdb59a;
-	min-height: 40px;
-}
-.tip strong { color: #ddd3b7; font-weight: 600; }
-#status-notice {
-	display: none;
-	margin: 16px auto 0;
-	width: min(420px, 100%);
-	background: #4a2d30;
-	border: 1px solid #8a4a50;
-	color: #f3e6e7;
-	font-family: "Trebuchet MS", Arial, sans-serif;
-	line-height: 1.5;
-	padding: 12px 14px;
-	text-align: left;
-	box-sizing: border-box;
-}
-.footer-note {
-	margin-top: 28px;
-	font-family: "Trebuchet MS", Arial, sans-serif;
-	font-size: 11px;
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
-	color: rgba(243,236,217,0.38);
-}
-@media (max-width: 520px) {
-	.brand { font-size: 42px; }
-	.logo-wrap, #status-splash { width: 110px; height: 110px; max-width: 110px; max-height: 110px; }
-	.frame { inset: 12px; }
-}
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-		<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-	</head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status">
-			<div class="frame"></div>
-			<div class="panel">
-				<div class="kicker">TerasUsaha Presents</div>
-				<div class="logo-wrap">
-					<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="Nusantara UMKM">
-				</div>
-				<h1 class="brand">Teras<span class="accent">Game</span></h1>
-				<div class="subtitle">Nusantara UMKM</div>
-				<div class="rule"></div>
-
-				<div class="loading-row">
-					<span id="loading-text">Memuat kampung...</span>
-					<span id="loading-percent">0%</span>
-				</div>
-				<div class="progress-track">
-					<progress id="status-progress" value="0" max="100"></progress>
-				</div>
-				<div class="tip" id="loading-tip"><strong>Tip:</strong> Beli bahan di toko, masak di dapur, lalu buka warung untuk mulai berjualan.</div>
-				<div id="status-notice"></div>
-				<div class="footer-note">Jelajah Kampung UMKM</div>
-			</div>
-		</div>
-
-		<script src="index.js"></script>
-		<script>
-// Bantu kasus WebGL context lost: coba reload otomatis sekali.
-(() => {
-	const canvas = document.getElementById('canvas');
-	let reloaded = false;
-	if (canvas) {
-		canvas.addEventListener('webglcontextlost', (e) => {
-			e.preventDefault();
-			const msg = 'Grafis browser terhenti (WebGL context lost).';
-			const n = document.getElementById('status-notice');
-			const o = document.getElementById('status');
-			if (o) o.style.visibility = 'visible';
-			if (n) {
-				n.style.display = 'block';
-				n.textContent = msg + ' Mencoba muat ulang...';
-			}
-			if (!reloaded) { reloaded = true; setTimeout(() => window.location.reload(), 1200); }
-		}, false);
-	}
-})();
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":82192340,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = false;
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":82280576,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const engine = new Engine(GODOT_CONFIG);
 
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-	const loadingText = document.getElementById('loading-text');
-	const loadingPercent = document.getElementById('loading-percent');
-	const loadingTip = document.getElementById('loading-tip');
-
-	const tips = [
-		'<strong>Tip:</strong> Beli bahan di toko, masak di dapur, lalu buka warung untuk mulai berjualan.',
-		'<strong>Tip:</strong> Buka Peta untuk mencari lokasi Pak Darmo dan tempat penting lainnya.',
-		'<strong>Tip:</strong> Jaga kepuasan pelanggan dengan harga yang pas dan pelayanan cepat.',
-		'<strong>Tip:</strong> Simpan barang ke Gudang saat tas tangan penuh.'
-	];
-	let tipIndex = 0;
-	setInterval(function () {
-		if (!loadingTip) return;
-		tipIndex = (tipIndex + 1) % tips.length;
-		loadingTip.innerHTML = tips[tipIndex];
-	}, 3200);
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('Terjadi kesalahan saat memuat game.');
-		}
-		const btn = document.createElement('button');
-		btn.textContent = 'Muat Ulang';
-		btn.style.cssText = 'margin-top:12px;padding:10px 14px;border:1px solid #d8b86a;background:#2a4a3e;color:#f3ecd9;cursor:pointer;font:inherit;';
-		btn.onclick = function(){ window.location.reload(); };
-		statusNotice.appendChild(document.createElement('br'));
-		statusNotice.appendChild(btn);
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			const missingMsg = 'Browser ini belum bisa menjalankan TerasGame.\n\nFitur yang kurang:\n' + missing.join('\n') + '\n\nCara mudah:\n1. Buka pakai Google Chrome atau Microsoft Edge versi terbaru.\n2. Pastikan Hardware Acceleration aktif (Settings > System).\n3. Cek WebGL2 di https://get.webgl.org/webgl2/\n4. Kalau pakai laptop lama, coba update driver grafis/browser.';
-			displayFailureNotice(missingMsg);
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-					const pct = Math.floor((current / total) * 100);
-					if (loadingPercent) loadingPercent.textContent = pct + '%';
-					if (loadingText) {
-						loadingText.textContent = pct < 30 ? 'Memuat kampung...' : (pct < 70 ? 'Memuat aset desa...' : (pct < 95 ? 'Hampir siap...' : 'Membuka TerasGame...'));
-					}
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-					if (loadingPercent) loadingPercent.textContent = '...';
-					if (loadingText) loadingText.textContent = 'Memuat kampung...';
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
-	}
-}());
-		</script>
-	</body>
+engine.startGame({
+  onProgress: function(current,total){
+    if(total>0) setProgress((current/total)*100); else setProgress(current||0);
+  }
+}).then(()=>{ setProgress(100); setTimeout(()=>loading && loading.classList.add('hide'),250); })
+.catch((e)=>{ console.error(e); showErr('Game gagal dimuat. Coba muat ulang. Jika masih gagal, kemungkinan perangkat/browser belum mendukung WebGL2 dengan stabil.'); });
+</script>
+</body>
 </html>
