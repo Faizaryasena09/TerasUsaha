@@ -40,7 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const user = await getCurrentUser().catch(() => null);
   return (
     <html lang="id" className={`${inter.variable} ${jakarta.variable}`}>
-      <body className="min-h-dvh bg-background font-sans text-ink antialiased">
+      <body suppressHydrationWarning className="min-h-dvh bg-background font-sans text-ink antialiased">
         <Providers userId={user?.id ?? null}>
           <div className="flex min-h-dvh flex-col">
             <SiteHeader user={user} />
