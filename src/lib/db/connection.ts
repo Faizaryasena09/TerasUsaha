@@ -71,6 +71,9 @@ function runMigrations(db: DatabaseSync): void {
   safe("ALTER TABLE users ADD COLUMN lastActiveAt TEXT");
   safe("ALTER TABLE users ADD COLUMN memberCode TEXT");
   safe("ALTER TABLE users ADD COLUMN inviteCode TEXT");
+  safe(
+    "CREATE TABLE IF NOT EXISTS game_saves (userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, slot INTEGER NOT NULL, data TEXT NOT NULL, updatedAt TEXT NOT NULL, PRIMARY KEY (userId, slot))",
+  );
   safe("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_member_code ON users(memberCode) WHERE memberCode IS NOT NULL");
   safe("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_invite_code ON users(inviteCode) WHERE inviteCode IS NOT NULL");
 }

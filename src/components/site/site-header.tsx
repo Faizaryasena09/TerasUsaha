@@ -41,6 +41,7 @@ const NAV = [
   { label: "Beranda", href: "/" },
   { label: "Jelajahi", href: "/explore" },
   { label: "Toko Mitra", href: "/stores" },
+  { label: "Jelajahi Dunia", href: "/jelajah" },
 ];
 
 export function SiteHeader({ user }: { user: SafeUser | null }) {
