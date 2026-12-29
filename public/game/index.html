@@ -1,98 +1,232 @@
-<!DOCTYPE html>
-<html lang="en">
+﻿<!DOCTYPE html>
+<html lang="id">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>NUSANTARA UMKM LIFE</title>
+		<title>NUSANTARA UMKM LIFE — TerasGame</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
 	padding: 0;
 	border: 0;
 }
-
 body {
-	color: white;
-	background-color: black;
+	color: #f6ead2;
+	background-color: #0f2a22;
 	overflow: hidden;
 	touch-action: none;
+	font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
 }
-
-#canvas {
-	display: block;
-}
-
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
+#canvas { display: block; }
+#canvas:focus { outline: none; }
 
 #status {
-	background-color: #143826;
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(ellipse 900px 500px at 50% 20%, rgba(233,180,76,0.16), transparent 70%),
+		radial-gradient(ellipse 700px 700px at 15% 85%, rgba(76,140,90,0.18), transparent 70%),
+		linear-gradient(180deg, #163a2d 0%, #0f2a22 45%, #0b1f19 100%);
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
 	visibility: hidden;
+	overflow: hidden;
 }
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
+#status::before, #status::after {
+	content: "";
+	position: absolute;
+	border-radius: 999px;
+	filter: blur(2px);
+	pointer-events: none;
 }
-
-#status-splash.show-image--false {
-	display: none;
+#status::before {
+	width: 420px; height: 420px;
+	top: -120px; right: -100px;
+	border: 1px solid rgba(233,180,76,0.12);
+	background: radial-gradient(circle at 30% 30%, rgba(233,180,76,0.10), transparent 65%);
 }
+#status::after {
+	width: 320px; height: 320px;
+	bottom: -80px; left: -60px;
+	border: 1px solid rgba(246,234,210,0.08);
+	background: radial-gradient(circle at 70% 70%, rgba(76,160,100,0.10), transparent 65%);
+}
+.bg-pattern {
+	position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
+	background-image:
+		linear-gradient(rgba(246,234,210,0.03) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(246,234,210,0.03) 1px, transparent 1px);
+	background-size: 48px 48px;
+}
+.corner {
+	position: absolute; width: 72px; height: 72px; pointer-events: none; opacity: 0.7;
+}
+.corner.tl { top: 24px; left: 24px; border-top: 2px solid rgba(233,180,76,0.55); border-left: 2px solid rgba(233,180,76,0.55); }
+.corner.tr { top: 24px; right: 24px; border-top: 2px solid rgba(233,180,76,0.55); border-right: 2px solid rgba(233,180,76,0.55); }
+.corner.bl { bottom: 24px; left: 24px; border-bottom: 2px solid rgba(233,180,76,0.55); border-left: 2px solid rgba(233,180,76,0.55); }
+.corner.br { bottom: 24px; right: 24px; border-bottom: 2px solid rgba(233,180,76,0.55); border-right: 2px solid rgba(233,180,76,0.55); }
 
-#status-splash.fullsize--true {
-	height: 100%;
+.panel {
+	position: relative;
+	width: min(560px, calc(100vw - 48px));
+	padding: 36px 32px 28px;
+	border-radius: 20px;
+	background: linear-gradient(180deg, rgba(18,48,38,0.88), rgba(10,30,24,0.92));
+	border: 1px solid rgba(233,180,76,0.28);
+	box-shadow: 0 20px 60px rgba(0,0,0,0.35), 0 0 0 1px rgba(246,234,210,0.05) inset;
+	text-align: center;
+	backdrop-filter: blur(4px);
+}
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 14px;
+	border-radius: 999px;
+	background: rgba(233,180,76,0.10);
+	border: 1px solid rgba(233,180,76,0.28);
+	color: #e9b44c;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	margin-bottom: 18px;
+}
+.badge-dot {
+	width: 7px; height: 7px; border-radius: 50%; background: #7fdc8a;
+	box-shadow: 0 0 0 4px rgba(127,220,138,0.12);
+	animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:.5} }
+
+.logo-wrap {
+	margin: 0 auto 10px;
+	width: 96px; height: 96px;
+	border-radius: 24px;
+	background: linear-gradient(180deg, rgba(233,180,76,0.18), rgba(233,180,76,0.04));
+	border: 1px solid rgba(233,180,76,0.28);
+	display: flex; align-items: center; justify-content: center;
+	box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+}
+.logo-wrap img {
+	width: 72px; height: 72px; object-fit: contain;
+	filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35));
+}
+#status-splash.show-image--false { display: none; }
+#status-splash.fullsize--true { width: 72px; height: 72px; object-fit: contain; }
+#status-splash.use-filter--false { image-rendering: pixelated; }
+
+.brand {
+	font-size: 40px;
+	line-height: 1.05;
+	font-weight: 800;
+	letter-spacing: 0.01em;
+	color: #f6ead2;
+	margin: 10px 0 6px;
+	text-shadow: 0 4px 18px rgba(0,0,0,0.25);
+}
+.brand span { color: #e9b44c; }
+.subtitle {
+	font-size: 14px;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	color: rgba(246,234,210,0.72);
+	margin-bottom: 22px;
+}
+.divider {
+	height: 1px;
+	background: linear-gradient(90deg, transparent, rgba(233,180,76,0.45), transparent);
+	margin: 0 auto 22px;
+	width: 80%;
+}
+.loading-label {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 12px;
+	font-size: 13px;
+	color: rgba(246,234,210,0.82);
+	margin-bottom: 10px;
+}
+#loading-text { font-weight: 600; }
+#loading-percent { color: #e9b44c; font-variant-numeric: tabular-nums; min-width: 42px; text-align: right; }
+
+.progress-track {
 	width: 100%;
-	object-fit: contain;
+	height: 12px;
+	background: rgba(255,255,255,0.08);
+	border-radius: 999px;
+	padding: 2px;
+	box-shadow: inset 0 1px 4px rgba(0,0,0,0.35);
+	border: 1px solid rgba(246,234,210,0.08);
 }
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
 #status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
+	display: none;
+	width: 100%;
+	height: 100%;
+	-webkit-appearance: none;
+	appearance: none;
+	border: none;
+	border-radius: 999px;
+	overflow: hidden;
+	background: transparent;
+	color: #e9b44c;
 }
+#status-progress::-webkit-progress-bar {
+	background: transparent;
+	border-radius: 999px;
+}
+#status-progress::-webkit-progress-value {
+	background: linear-gradient(90deg, #b8831f, #e9b44c 55%, #f7d98a);
+	border-radius: 999px;
+	box-shadow: 0 0 14px rgba(233,180,76,0.45);
+	transition: width 0.25s ease;
+}
+#status-progress::-moz-progress-bar {
+	background: linear-gradient(90deg, #b8831f, #e9b44c 55%, #f7d98a);
+	border-radius: 999px;
+}
+
+.tip {
+	margin-top: 18px;
+	font-size: 13px;
+	line-height: 1.6;
+	color: rgba(246,234,210,0.62);
+	min-height: 42px;
+}
+.tip strong { color: rgba(246,234,210,0.86); }
 
 #status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
+	display: none;
+	background-color: #5b2f35;
+	border-radius: 10px;
+	border: 1px solid #a14a52;
+	color: #f3e6e7;
+	font-family: 'Segoe UI', Arial, sans-serif;
+	line-height: 1.45;
+	margin: 16px 0 0;
 	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
+	padding: 14px 16px;
+	text-align: left;
+}
+.footer-note {
+	margin-top: 18px;
+	font-size: 11px;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: rgba(246,234,210,0.32);
+}
+@media (max-width: 520px) {
+	.panel { padding: 28px 20px 22px; }
+	.brand { font-size: 32px; }
+	.subtitle { font-size: 12px; letter-spacing: 0.16em; }
+	.corner { width: 42px; height: 42px; }
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<style>#status-progress{accent-color:#e9b44c}</style>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -104,9 +238,32 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+			<div class="bg-pattern"></div>
+			<div class="corner tl"></div>
+			<div class="corner tr"></div>
+			<div class="corner bl"></div>
+			<div class="corner br"></div>
+
+			<div class="panel">
+				<div class="badge"><span class="badge-dot"></span>Memuat Dunia</div>
+				<div class="logo-wrap">
+					<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="TerasGame">
+				</div>
+				<h1 class="brand">Teras<span>Game</span></h1>
+				<div class="subtitle">Nusantara UMKM Life</div>
+				<div class="divider"></div>
+
+				<div class="loading-label">
+					<span id="loading-text">Menyiapkan kampung...</span>
+					<span id="loading-percent">0%</span>
+				</div>
+				<div class="progress-track">
+					<progress id="status-progress"></progress>
+				</div>
+				<div class="tip" id="loading-tip"><strong>Tip:</strong> Beli bahan di toko, masak di dapur, lalu buka warung untuk mulai berjualan.</div>
+				<div id="status-notice"></div>
+				<div class="footer-note">TerasUsaha &bull; Jelajah Kampung UMKM</div>
+			</div>
 		</div>
 
 		<script src="index.js"></script>
@@ -119,6 +276,22 @@ const engine = new Engine(GODOT_CONFIG);
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
+	const loadingText = document.getElementById('loading-text');
+	const loadingPercent = document.getElementById('loading-percent');
+	const loadingTip = document.getElementById('loading-tip');
+
+	const tips = [
+		'<strong>Tip:</strong> Beli bahan di toko, masak di dapur, lalu buka warung untuk mulai berjualan.',
+		'<strong>Tip:</strong> Buka Peta untuk menemukan lokasi Pak Darmo dan tempat penting lainnya.',
+		'<strong>Tip:</strong> Jaga kepuasan pelanggan dengan harga yang pas dan pelayanan cepat.',
+		'<strong>Tip:</strong> Simpan barang ke Gudang saat tas tangan penuh.'
+	];
+	let tipIndex = 0;
+	setInterval(function () {
+		if (!loadingTip) return;
+		tipIndex = (tipIndex + 1) % tips.length;
+		loadingTip.innerHTML = tips[tipIndex];
+	}, 3200);
 
 	let initializing = true;
 	let statusMode = '';
@@ -156,7 +329,7 @@ const engine = new Engine(GODOT_CONFIG);
 		} else if (typeof err === 'string') {
 			setStatusNotice(err);
 		} else {
-			setStatusNotice('An unknown error occurred.');
+			setStatusNotice('Terjadi kesalahan saat memuat game.');
 		}
 		setStatusMode('notice');
 		initializing = false;
@@ -204,9 +377,16 @@ const engine = new Engine(GODOT_CONFIG);
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
 					statusProgress.max = total;
+					const pct = Math.floor((current / total) * 100);
+					if (loadingPercent) loadingPercent.textContent = pct + '%';
+					if (loadingText) {
+						loadingText.textContent = pct < 30 ? 'Menyiapkan kampung...' : (pct < 70 ? 'Memuat aset desa...' : (pct < 95 ? 'Hampir siap...' : 'Membuka TerasGame...'));
+					}
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
+					if (loadingPercent) loadingPercent.textContent = '...';
+					if (loadingText) loadingText.textContent = 'Menyiapkan kampung...';
 				}
 			},
 		}).then(() => {
@@ -217,4 +397,3 @@ const engine = new Engine(GODOT_CONFIG);
 		</script>
 	</body>
 </html>
-
