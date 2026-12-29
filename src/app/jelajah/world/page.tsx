@@ -1,8 +1,9 @@
-import { existsSync } from "node:fs";
+﻿import { existsSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/session";
+import { GameFrame } from "./GameFrame";
 
 export const metadata: Metadata = { title: "Dunia TerasUsaha" };
 
@@ -22,12 +23,7 @@ export default async function DuniaPage() {
         <p className="hidden text-xs text-white/55 sm:block">Progres tersimpan di akunmu</p>
       </div>
       {tersedia ? (
-        <iframe
-          src="/game/index.html"
-          title="Permainan Jelajah Kampung TerasUsaha"
-          allow="fullscreen; autoplay"
-          className="block h-[calc(100dvh-57px)] w-full bg-black"
-        />
+        <GameFrame />
       ) : (
         <div className="p-6">
           <p className="rounded-lg border border-white/10 bg-white/5 p-6 text-sm text-white/75">
