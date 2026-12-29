@@ -237,7 +237,7 @@ export function SiteHeader({ user }: { user: SafeUser | null }) {
           {[
             { href: "/", label: "Beranda", icon: Store },
             { href: "/explore", label: "Jelajahi", icon: Search },
-            { href: "/stores", label: "Toko", icon: MapPin },
+            { href: "/jelajah", label: "Dunia", icon: MapPin },
             { href: user ? "/customer/orders" : "/login", label: "Pesanan", icon: Package },
             { href: user ? "/customer/profile" : "/login", label: "Akun", icon: UserIcon },
           ].map((item) => {
