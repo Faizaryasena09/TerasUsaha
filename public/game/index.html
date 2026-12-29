@@ -229,6 +229,25 @@ body {
 
 		<script src="index.js"></script>
 		<script>
+// Bantu kasus WebGL context lost: coba reload otomatis sekali.
+(() => {
+	const canvas = document.getElementById('canvas');
+	let reloaded = false;
+	if (canvas) {
+		canvas.addEventListener('webglcontextlost', (e) => {
+			e.preventDefault();
+			const msg = 'Grafis browser terhenti (WebGL context lost).';
+			const n = document.getElementById('status-notice');
+			const o = document.getElementById('status');
+			if (o) o.style.visibility = 'visible';
+			if (n) {
+				n.style.display = 'block';
+				n.textContent = msg + ' Mencoba muat ulang...';
+			}
+			if (!reloaded) { reloaded = true; setTimeout(() => window.location.reload(), 1200); }
+		}, false);
+	}
+})();
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":82183172,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
