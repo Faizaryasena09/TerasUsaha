@@ -5,17 +5,13 @@
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>NUSANTARA UMKM LIFE — TerasGame</title>
 		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
 body {
-	color: #f6ead2;
-	background-color: #0f2a22;
+	color: #f3ecd9;
+	background: #132d24;
 	overflow: hidden;
 	touch-action: none;
-	font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+	font-family: Georgia, "Times New Roman", serif;
 }
 #canvas { display: block; }
 #canvas:focus { outline: none; }
@@ -23,144 +19,122 @@ body {
 #status {
 	position: absolute;
 	inset: 0;
-	background:
-		radial-gradient(ellipse 900px 500px at 50% 20%, rgba(233,180,76,0.16), transparent 70%),
-		radial-gradient(ellipse 700px 700px at 15% 85%, rgba(76,140,90,0.18), transparent 70%),
-		linear-gradient(180deg, #163a2d 0%, #0f2a22 45%, #0b1f19 100%);
+	background: #132d24;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
 	visibility: hidden;
-	overflow: hidden;
+	padding: 24px;
+	box-sizing: border-box;
 }
-#status::before, #status::after {
-	content: "";
+/* bingkai sederhana */
+.frame {
 	position: absolute;
-	border-radius: 999px;
-	filter: blur(2px);
+	inset: 18px;
+	border: 1px solid rgba(233, 196, 106, 0.35);
 	pointer-events: none;
 }
-#status::before {
-	width: 420px; height: 420px;
-	top: -120px; right: -100px;
-	border: 1px solid rgba(233,180,76,0.12);
-	background: radial-gradient(circle at 30% 30%, rgba(233,180,76,0.10), transparent 65%);
+.frame::before {
+	content: "";
+	position: absolute;
+	inset: 6px;
+	border: 1px solid rgba(243, 236, 217, 0.10);
 }
-#status::after {
-	width: 320px; height: 320px;
-	bottom: -80px; left: -60px;
-	border: 1px solid rgba(246,234,210,0.08);
-	background: radial-gradient(circle at 70% 70%, rgba(76,160,100,0.10), transparent 65%);
-}
-.bg-pattern {
-	position: absolute; inset: 0; pointer-events: none; opacity: 0.35;
-	background-image:
-		linear-gradient(rgba(246,234,210,0.03) 1px, transparent 1px),
-		linear-gradient(90deg, rgba(246,234,210,0.03) 1px, transparent 1px);
-	background-size: 48px 48px;
-}
-.corner {
-	position: absolute; width: 72px; height: 72px; pointer-events: none; opacity: 0.7;
-}
-.corner.tl { top: 24px; left: 24px; border-top: 2px solid rgba(233,180,76,0.55); border-left: 2px solid rgba(233,180,76,0.55); }
-.corner.tr { top: 24px; right: 24px; border-top: 2px solid rgba(233,180,76,0.55); border-right: 2px solid rgba(233,180,76,0.55); }
-.corner.bl { bottom: 24px; left: 24px; border-bottom: 2px solid rgba(233,180,76,0.55); border-left: 2px solid rgba(233,180,76,0.55); }
-.corner.br { bottom: 24px; right: 24px; border-bottom: 2px solid rgba(233,180,76,0.55); border-right: 2px solid rgba(233,180,76,0.55); }
 
 .panel {
 	position: relative;
-	width: min(560px, calc(100vw - 48px));
-	padding: 36px 32px 28px;
-	border-radius: 20px;
-	background: linear-gradient(180deg, rgba(18,48,38,0.88), rgba(10,30,24,0.92));
-	border: 1px solid rgba(233,180,76,0.28);
-	box-shadow: 0 20px 60px rgba(0,0,0,0.35), 0 0 0 1px rgba(246,234,210,0.05) inset;
+	width: min(520px, 100%);
 	text-align: center;
-	backdrop-filter: blur(4px);
+	padding: 28px 20px 10px;
 }
-.badge {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	padding: 7px 14px;
-	border-radius: 999px;
-	background: rgba(233,180,76,0.10);
-	border: 1px solid rgba(233,180,76,0.28);
-	color: #e9b44c;
+.kicker {
+	font-family: "Trebuchet MS", Arial, sans-serif;
 	font-size: 12px;
-	font-weight: 700;
-	letter-spacing: 0.18em;
+	letter-spacing: 0.28em;
 	text-transform: uppercase;
+	color: #d8b86a;
 	margin-bottom: 18px;
 }
-.badge-dot {
-	width: 7px; height: 7px; border-radius: 50%; background: #7fdc8a;
-	box-shadow: 0 0 0 4px rgba(127,220,138,0.12);
-	animation: pulse 1.8s ease-in-out infinite;
-}
-@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:.5} }
-
 .logo-wrap {
-	margin: 0 auto 10px;
-	width: 96px; height: 96px;
-	border-radius: 24px;
-	background: linear-gradient(180deg, rgba(233,180,76,0.18), rgba(233,180,76,0.04));
-	border: 1px solid rgba(233,180,76,0.28);
-	display: flex; align-items: center; justify-content: center;
-	box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+	margin: 0 auto 18px;
+	width: 140px;
+	height: 140px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
-.logo-wrap img {
-	width: 72px; height: 72px; object-fit: contain;
-	filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35));
+#status-splash {
+	max-width: 140px;
+	max-height: 140px;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+	display: block;
 }
 #status-splash.show-image--false { display: none; }
-#status-splash.fullsize--true { width: 72px; height: 72px; object-fit: contain; }
 #status-splash.use-filter--false { image-rendering: pixelated; }
 
 .brand {
-	font-size: 40px;
-	line-height: 1.05;
-	font-weight: 800;
+	margin: 0;
+	font-size: 52px;
+	line-height: 1;
+	font-weight: 700;
+	color: #f3ecd9;
 	letter-spacing: 0.01em;
-	color: #f6ead2;
-	margin: 10px 0 6px;
-	text-shadow: 0 4px 18px rgba(0,0,0,0.25);
 }
-.brand span { color: #e9b44c; }
+.brand .accent { color: #e3be63; }
 .subtitle {
-	font-size: 14px;
-	letter-spacing: 0.22em;
+	margin-top: 12px;
+	font-family: "Trebuchet MS", Arial, sans-serif;
+	font-size: 13px;
+	letter-spacing: 0.24em;
 	text-transform: uppercase;
-	color: rgba(246,234,210,0.72);
-	margin-bottom: 22px;
+	color: #cfc6ad;
 }
-.divider {
+.rule {
+	width: 100%;
+	max-width: 360px;
 	height: 1px;
-	background: linear-gradient(90deg, transparent, rgba(233,180,76,0.45), transparent);
-	margin: 0 auto 22px;
-	width: 80%;
+	background: rgba(233, 196, 106, 0.35);
+	margin: 26px auto 22px;
+	position: relative;
 }
-.loading-label {
+.rule::before {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 7px; height: 7px;
+	background: #e3be63;
+	transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.loading-row {
+	width: min(420px, 100%);
+	margin: 0 auto;
 	display: flex;
 	justify-content: space-between;
-	align-items: baseline;
-	gap: 12px;
+	gap: 16px;
+	font-family: "Trebuchet MS", Arial, sans-serif;
 	font-size: 13px;
-	color: rgba(246,234,210,0.82);
+	color: #ddd3b7;
 	margin-bottom: 10px;
 }
-#loading-text { font-weight: 600; }
-#loading-percent { color: #e9b44c; font-variant-numeric: tabular-nums; min-width: 42px; text-align: right; }
-
+#loading-text { letter-spacing: 0.02em; }
+#loading-percent {
+	color: #e3be63;
+	font-variant-numeric: tabular-nums;
+	min-width: 40px;
+	text-align: right;
+}
 .progress-track {
-	width: 100%;
-	height: 12px;
-	background: rgba(255,255,255,0.08);
-	border-radius: 999px;
-	padding: 2px;
-	box-shadow: inset 0 1px 4px rgba(0,0,0,0.35);
-	border: 1px solid rgba(246,234,210,0.08);
+	width: min(420px, 100%);
+	height: 10px;
+	margin: 0 auto;
+	background: rgba(243,236,217,0.10);
+	border: 1px solid rgba(243,236,217,0.14);
+	box-sizing: border-box;
 }
 #status-progress {
 	display: none;
@@ -169,64 +143,56 @@ body {
 	-webkit-appearance: none;
 	appearance: none;
 	border: none;
-	border-radius: 999px;
-	overflow: hidden;
 	background: transparent;
-	color: #e9b44c;
+	color: #e3be63;
+	display: block;
 }
-#status-progress::-webkit-progress-bar {
-	background: transparent;
-	border-radius: 999px;
-}
+#status-progress::-webkit-progress-bar { background: transparent; }
 #status-progress::-webkit-progress-value {
-	background: linear-gradient(90deg, #b8831f, #e9b44c 55%, #f7d98a);
-	border-radius: 999px;
-	box-shadow: 0 0 14px rgba(233,180,76,0.45);
-	transition: width 0.25s ease;
+	background: #d8ae52;
+	transition: width 0.2s ease;
 }
-#status-progress::-moz-progress-bar {
-	background: linear-gradient(90deg, #b8831f, #e9b44c 55%, #f7d98a);
-	border-radius: 999px;
-}
+#status-progress::-moz-progress-bar { background: #d8ae52; }
 
 .tip {
-	margin-top: 18px;
-	font-size: 13px;
-	line-height: 1.6;
-	color: rgba(246,234,210,0.62);
-	min-height: 42px;
+	width: min(420px, 100%);
+	margin: 18px auto 0;
+	font-family: "Trebuchet MS", Arial, sans-serif;
+	font-size: 12px;
+	line-height: 1.7;
+	color: #bdb59a;
+	min-height: 40px;
 }
-.tip strong { color: rgba(246,234,210,0.86); }
-
+.tip strong { color: #ddd3b7; font-weight: 600; }
 #status-notice {
 	display: none;
-	background-color: #5b2f35;
-	border-radius: 10px;
-	border: 1px solid #a14a52;
+	margin: 16px auto 0;
+	width: min(420px, 100%);
+	background: #4a2d30;
+	border: 1px solid #8a4a50;
 	color: #f3e6e7;
-	font-family: 'Segoe UI', Arial, sans-serif;
-	line-height: 1.45;
-	margin: 16px 0 0;
-	overflow: hidden;
-	padding: 14px 16px;
+	font-family: "Trebuchet MS", Arial, sans-serif;
+	line-height: 1.5;
+	padding: 12px 14px;
 	text-align: left;
+	box-sizing: border-box;
 }
 .footer-note {
-	margin-top: 18px;
+	margin-top: 28px;
+	font-family: "Trebuchet MS", Arial, sans-serif;
 	font-size: 11px;
-	letter-spacing: 0.12em;
+	letter-spacing: 0.18em;
 	text-transform: uppercase;
-	color: rgba(246,234,210,0.32);
+	color: rgba(243,236,217,0.38);
 }
 @media (max-width: 520px) {
-	.panel { padding: 28px 20px 22px; }
-	.brand { font-size: 32px; }
-	.subtitle { font-size: 12px; letter-spacing: 0.16em; }
-	.corner { width: 42px; height: 42px; }
+	.brand { font-size: 42px; }
+	.logo-wrap, #status-splash { width: 110px; height: 110px; max-width: 110px; max-height: 110px; }
+	.frame { inset: 12px; }
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+		<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -238,31 +204,26 @@ body {
 		</noscript>
 
 		<div id="status">
-			<div class="bg-pattern"></div>
-			<div class="corner tl"></div>
-			<div class="corner tr"></div>
-			<div class="corner bl"></div>
-			<div class="corner br"></div>
-
+			<div class="frame"></div>
 			<div class="panel">
-				<div class="badge"><span class="badge-dot"></span>Memuat Dunia</div>
+				<div class="kicker">TerasUsaha Presents</div>
 				<div class="logo-wrap">
-					<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="TerasGame">
+					<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="Nusantara UMKM Life">
 				</div>
-				<h1 class="brand">Teras<span>Game</span></h1>
+				<h1 class="brand">Teras<span class="accent">Game</span></h1>
 				<div class="subtitle">Nusantara UMKM Life</div>
-				<div class="divider"></div>
+				<div class="rule"></div>
 
-				<div class="loading-label">
-					<span id="loading-text">Menyiapkan kampung...</span>
+				<div class="loading-row">
+					<span id="loading-text">Memuat kampung...</span>
 					<span id="loading-percent">0%</span>
 				</div>
 				<div class="progress-track">
-					<progress id="status-progress"></progress>
+					<progress id="status-progress" value="0" max="100"></progress>
 				</div>
 				<div class="tip" id="loading-tip"><strong>Tip:</strong> Beli bahan di toko, masak di dapur, lalu buka warung untuk mulai berjualan.</div>
 				<div id="status-notice"></div>
-				<div class="footer-note">TerasUsaha &bull; Jelajah Kampung UMKM</div>
+				<div class="footer-note">Jelajah Kampung UMKM</div>
 			</div>
 		</div>
 
@@ -282,7 +243,7 @@ const engine = new Engine(GODOT_CONFIG);
 
 	const tips = [
 		'<strong>Tip:</strong> Beli bahan di toko, masak di dapur, lalu buka warung untuk mulai berjualan.',
-		'<strong>Tip:</strong> Buka Peta untuk menemukan lokasi Pak Darmo dan tempat penting lainnya.',
+		'<strong>Tip:</strong> Buka Peta untuk mencari lokasi Pak Darmo dan tempat penting lainnya.',
 		'<strong>Tip:</strong> Jaga kepuasan pelanggan dengan harga yang pas dan pelayanan cepat.',
 		'<strong>Tip:</strong> Simpan barang ke Gudang saat tas tangan penuh.'
 	];
@@ -347,7 +308,6 @@ const engine = new Engine(GODOT_CONFIG);
 			} catch (err) {
 				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
 			}
-			// There's a chance that installing the service worker would fix the issue
 			Promise.race([
 				serviceWorkerRegistrationPromise.then((registration) => {
 					if (registration != null) {
@@ -355,18 +315,15 @@ const engine = new Engine(GODOT_CONFIG);
 					}
 					return registration;
 				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
 				new Promise((resolve) => {
 					setTimeout(() => resolve(), 2000);
 				}),
 			]).then(() => {
-				// Reload if there was no error.
 				window.location.reload();
 			}).catch((err) => {
 				console.error('Error while registering service worker:', err);
 			});
 		} else {
-			// Display the message as usual
 			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
 			displayFailureNotice(missingMsg + missing.join('\n'));
 		}
@@ -380,13 +337,13 @@ const engine = new Engine(GODOT_CONFIG);
 					const pct = Math.floor((current / total) * 100);
 					if (loadingPercent) loadingPercent.textContent = pct + '%';
 					if (loadingText) {
-						loadingText.textContent = pct < 30 ? 'Menyiapkan kampung...' : (pct < 70 ? 'Memuat aset desa...' : (pct < 95 ? 'Hampir siap...' : 'Membuka TerasGame...'));
+						loadingText.textContent = pct < 30 ? 'Memuat kampung...' : (pct < 70 ? 'Memuat aset desa...' : (pct < 95 ? 'Hampir siap...' : 'Membuka TerasGame...'));
 					}
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
 					if (loadingPercent) loadingPercent.textContent = '...';
-					if (loadingText) loadingText.textContent = 'Menyiapkan kampung...';
+					if (loadingText) loadingText.textContent = 'Memuat kampung...';
 				}
 			},
 		}).then(() => {
