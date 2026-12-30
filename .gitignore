@@ -42,3 +42,4 @@ client_secret_*.json
 /_check.js
 /_fix*.js
 /_tmp_*.txt
+"public/game/" 
